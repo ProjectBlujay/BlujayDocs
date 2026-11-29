@@ -17,6 +17,7 @@ import { readSettings, type Settings } from './lib/settings.ts';
 import { type IndexedModule, readSiteIndex, type SiteIndex } from './lib/site-index.ts';
 import { drawDiagrams, mermaidSources, withDiagrams } from './sync/diagrams.ts';
 import { generatedLanding, generatedSummary, homePage, landingSections, type ModuleCard } from './sync/generated.ts';
+import type { DrawnDiagram } from './sync/mermaid-renderer.ts';
 import { type ConvertedPage, convertPage } from './sync/page.ts';
 
 const imageFile = /\.(png|jpe?g|gif|svg|webp|avif)$/i;
@@ -41,7 +42,7 @@ function moduleTitle(module: IndexedModule): string {
 export interface SyncInputs {
     readonly index: SiteIndex | undefined;
     readonly changes: ReadonlyMap<string, Date>;
-    readonly diagrams: ReadonlyMap<string, string>;
+    readonly diagrams: ReadonlyMap<string, DrawnDiagram>;
 }
 
 /** Everything a sync writes, from the engine's docs and what else it read. */
@@ -140,7 +141,7 @@ export async function syncDocs(settings: Settings): Promise<Result<RunReport>> {
     const plan = planSync(settings, {
         index: index.value,
         changes: changes.ok ? changes.value : new Map(),
-        diagrams: diagrams.svgs,
+        diagrams: diagrams.drawings,
     });
     applySync(settings.contentRoot, plan);
     return ok({

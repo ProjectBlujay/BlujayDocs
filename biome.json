@@ -107,6 +107,16 @@
             "formatter": {
                 "enabled": false
             }
+        },
+        {
+            "includes": ["src/styles/theme.css"],
+            "linter": {
+                "rules": {
+                    "complexity": {
+                        "noImportantStyles": "off"
+                    }
+                }
+            }
         }
     ]
 }

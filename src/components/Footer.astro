@@ -1,5 +1,6 @@
 ---
-// Starlight's footer (edit link, last update, previous and next), with the engine commit the site was built from.
+// Starlight's footer (edit link, last update, previous and next), with the engine commit the site was built from. It
+// also loads the diagram viewer, which every page with a diagram needs and the rest skip at no cost.
 import Default from '@astrojs/starlight/components/Footer.astro';
 
 const builtFrom = import.meta.env.BLUJAY_BUILT_FROM;
@@ -7,3 +8,9 @@ const builtFrom = import.meta.env.BLUJAY_BUILT_FROM;
 
 <Default />
 {builtFrom && <p class="built-from">{builtFrom}</p>}
+
+<script>
+    import { setupDiagramViewers } from '../diagram-viewer.ts';
+
+    setupDiagramViewers(document);
+</script>

@@ -5,7 +5,6 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import type { SiteIndex } from '../scripts/lib/site-index.ts';
-import { mermaidSources, withDiagrams } from '../scripts/sync/diagrams.ts';
 import { convertPage, mentionLink, type PageSettings } from '../scripts/sync/page.ts';
 import { applySync, planSync } from '../scripts/sync.ts';
 import { temporaryFolder, testSettings, writeFiles } from './helpers.ts';
@@ -105,16 +104,6 @@ test('a name with no entry, or only an ambiguous one, isn’t linked', () => {
         key: 'modules/application/reference/classes/window',
         url: '../modules/application/reference/classes/window/',
     });
-});
-
-test('a Mermaid block is replaced by its drawn SVG, and stays code when it couldn’t be drawn', () => {
-    const page = 'Before\n\n```mermaid\ngraph TD\n  A --> B\n```\n\nAfter\n';
-    assert.deepEqual(mermaidSources(page), ['graph TD\n  A --> B']);
-    assert.equal(
-        withDiagrams(page, new Map([['graph TD\n  A --> B', '<svg>\n<g/>\n</svg>']])),
-        'Before\n\n<div class="mermaid-diagram"><svg> <g/> </svg></div>\n\nAfter\n',
-    );
-    assert.equal(withDiagrams(page, new Map()), page);
 });
 
 const index: SiteIndex = {

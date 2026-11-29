@@ -73,8 +73,8 @@ why for people; blank lines space code into steps; and you search for what exist
 - `tsconfig.json` is Astro's strict configuration with `isolatedDeclarations` on; `npm run typecheck` reports nothing.
 - The scripts are run by Node as they are (`node scripts/sync.ts`), so they use only TypeScript that erases to
   JavaScript: no `enum`, no `namespace`, no parameter properties; an import names the `.ts` file it imports.
-- A React component's props are an interface named `<Component>Props`; a component returns `JSX.Element` (or
-  `ReactNode`); an Astro component types its props with `interface Props`.
+- A React component's props are an interface named `<Component>Props`, and the component returns `ReactElement`; an
+  Astro component types its props with `interface Props`.
 - Data read from outside is checked where it's read: parsed JSON through a function that returns a `Result`.
 
 ## Reuse
@@ -96,8 +96,9 @@ why for people; blank lines space code into steps; and you search for what exist
 
 - The site's Markdown (`README.md`, `AGENTS.md`, this file) wraps at 120 columns. Pages are never written here: they
   come from the engine's `docs/` folder.
-- CSS uses Starlight's custom properties (`--sl-color-*`) and the site's one accent variable, `--blujay-accent-hue`, so
-  both themes follow; a new color is a token on `:root` and `:root[data-theme='light']`, never a literal in a rule.
+- CSS takes every color from the custom properties at the top of `src/styles/theme.css` (and Starlight's, which they
+  set), so both color schemes follow; a new color is a property on `:root` and `:root[data-theme='light']`, never a
+  literal in a rule. `!important` only where Mermaid's id-scoped styles or Starlight's own must lose.
 
 ## What the engine's rules leave out here, and why
 

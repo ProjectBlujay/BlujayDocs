@@ -1,33 +1,308 @@
-/* Starlight's own theme, with the accent from one variable: its hue, in OKLCH degrees (235 is a blue jay's blue). */
+/*
+ * The site's look: dark and dense like Maya's and Houdini's editors (charcoal and slate, crisp 1 px bevels, compact
+ * rows, small precise type, a slate-blue accent), with Windows 7's glass where it reads as chrome (the header, the
+ * page banner, the home page's tiles and cards, the search box, code-block headers and callouts). Where people read
+ * (body text, tables, code) it stays plain and solid, for contrast. Tune it with the custom properties right below:
+ * every color, the glass and the bevels come from them, in both color schemes.
+ */
+
+/* The knobs ------------------------------------------------------------------------------------------------------- */
+
 :root {
-    --blujay-accent-hue: 235;
-    --sl-color-accent-low: oklch(0.3 0.08 var(--blujay-accent-hue));
-    --sl-color-accent: oklch(0.65 0.15 var(--blujay-accent-hue));
-    --sl-color-accent-high: oklch(0.9 0.05 var(--blujay-accent-hue));
-    --blujay-experimental: oklch(0.72 0.15 60);
-    --blujay-beta: oklch(0.72 0.13 200);
-    --blujay-stable: oklch(0.72 0.15 150);
-    --blujay-deprecated: oklch(0.65 0.18 25);
-    --blujay-diagram-background: oklch(0.97 0 0);
+    /* The accent's hue, in OKLCH degrees: slate blue. Aqua is the glass's highlight. */
+    --blujay-accent-hue: 250;
+    --blujay-accent: oklch(0.7 0.12 var(--blujay-accent-hue));
+    --blujay-accent-strong: oklch(0.6 0.15 var(--blujay-accent-hue));
+    --blujay-accent-low: oklch(0.32 0.06 var(--blujay-accent-hue));
+    --blujay-aqua: oklch(0.82 0.11 210);
+
+    /* Surfaces, darkest to lightest: the page, panels (sidebar, header), raised rows and table headers, code. */
+    --blujay-surface-page: #1d2026;
+    --blujay-surface-panel: #23272e;
+    --blujay-surface-raised: #2c3139;
+    --blujay-surface-code: #181b20;
+
+    /* Text: headings, body, quiet. Each passes WCAG AA on the page and panel surfaces. */
+    --blujay-text-strong: #f1f4f8;
+    --blujay-text: #d3d9e1;
+    --blujay-text-quiet: #9aa5b3;
+    --blujay-link: oklch(0.8 0.1 var(--blujay-accent-hue));
+
+    /* Bevels: a light top edge and a dark bottom one, 1 px each, and the lines between rows. */
+    --blujay-bevel-light: rgb(255 255 255 / 0.07);
+    --blujay-bevel-dark: rgb(0 0 0 / 0.55);
+    --blujay-line: #363c45;
+
+    /* Glass: a translucent fill, its solid stand-in, its edge, its blur, and the sheen on its top half. */
+    --blujay-glass: rgb(58 74 96 / 0.42);
+    --blujay-glass-solid: #313a47;
+    --blujay-glass-edge: rgb(170 205 255 / 0.2);
+    --blujay-glass-blur: 14px;
+    --blujay-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.03) 48%, transparent 50%);
+    --blujay-gloss-button: linear-gradient(
+        180deg,
+        oklch(0.62 0.12 var(--blujay-accent-hue)) 0%,
+        oklch(0.5 0.13 var(--blujay-accent-hue)) 50%,
+        oklch(0.44 0.13 var(--blujay-accent-hue)) 51%,
+        oklch(0.5 0.12 var(--blujay-accent-hue)) 100%
+    );
+    --blujay-selected: linear-gradient(180deg, #5f8fd8 0%, #3f6fbf 50%, #335fae 51%, #3a68b6 100%);
+    --blujay-page-backdrop: radial-gradient(1200px 500px at 70% -10%, rgb(80 120 170 / 0.18), transparent 70%);
+
+    /* Layout: the "On this page" column's width, and the width of body text. Code and tables may go wider. */
+    --blujay-toc-width: 14.5rem;
+    --blujay-reading-width: 52rem;
+
+    /* Statuses and labels. */
+    --blujay-experimental: oklch(0.8 0.13 70);
+    --blujay-beta: oklch(0.8 0.1 210);
+    --blujay-stable: oklch(0.8 0.13 150);
+    --blujay-deprecated: oklch(0.75 0.15 25);
+
+    /* Diagrams: nodes (a gloss from top to bottom), their border, text, edges and subgraph frames. */
+    --blujay-diagram-node-top: #4a5563;
+    --blujay-diagram-node: #2f3744;
+    --blujay-diagram-node-bottom: #29303b;
+    --blujay-diagram-node-border: #5d6b7e;
+    --blujay-diagram-text: var(--blujay-text-strong);
+    --blujay-diagram-edge: var(--blujay-accent);
+    --blujay-diagram-cluster: rgb(90 120 160 / 0.12);
+    --blujay-diagram-cluster-border: rgb(160 195 240 / 0.28);
 }
 
 :root[data-theme="light"] {
-    --sl-color-accent-low: oklch(0.92 0.04 var(--blujay-accent-hue));
-    --sl-color-accent: oklch(0.5 0.16 var(--blujay-accent-hue));
-    --sl-color-accent-high: oklch(0.3 0.1 var(--blujay-accent-hue));
-    --blujay-experimental: oklch(0.55 0.15 60);
-    --blujay-beta: oklch(0.5 0.12 200);
-    --blujay-stable: oklch(0.5 0.14 150);
-    --blujay-deprecated: oklch(0.52 0.19 25);
+    --blujay-accent: oklch(0.5 0.14 var(--blujay-accent-hue));
+    --blujay-accent-strong: oklch(0.45 0.15 var(--blujay-accent-hue));
+    --blujay-accent-low: oklch(0.9 0.04 var(--blujay-accent-hue));
+    --blujay-aqua: oklch(0.62 0.12 215);
+
+    --blujay-surface-page: #f3f7fb;
+    --blujay-surface-panel: #e8eff6;
+    --blujay-surface-raised: #dde6f0;
+    --blujay-surface-code: #fbfcfe;
+
+    --blujay-text-strong: #0f1722;
+    --blujay-text: #222c38;
+    --blujay-text-quiet: #4f5b69;
+    --blujay-link: oklch(0.45 0.15 var(--blujay-accent-hue));
+
+    --blujay-bevel-light: rgb(255 255 255 / 0.9);
+    --blujay-bevel-dark: rgb(40 60 90 / 0.22);
+    --blujay-line: #c9d5e2;
+
+    --blujay-glass: rgb(255 255 255 / 0.55);
+    --blujay-glass-solid: #f4f8fc;
+    --blujay-glass-edge: rgb(255 255 255 / 0.95);
+    --blujay-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.25) 48%, transparent 50%);
+    --blujay-page-backdrop: linear-gradient(180deg, #d6e8f7 0, #eaf3fb 420px, var(--blujay-surface-page) 900px);
+
+    --blujay-experimental: oklch(0.5 0.13 60);
+    --blujay-beta: oklch(0.48 0.1 220);
+    --blujay-stable: oklch(0.48 0.13 150);
+    --blujay-deprecated: oklch(0.5 0.17 25);
+
+    --blujay-diagram-node-top: #ffffff;
+    --blujay-diagram-node: #eef3f9;
+    --blujay-diagram-node-bottom: #e2eaf3;
+    --blujay-diagram-node-border: #8ea3bb;
+    --blujay-diagram-cluster: rgb(120 160 210 / 0.1);
+    --blujay-diagram-cluster-border: rgb(90 130 180 / 0.35);
 }
 
-/* The page banner: breadcrumbs, title, status and summary on a band of the accent's low tone. */
+/* Starlight's colors, from the knobs ------------------------------------------------------------------------------ */
+
+:root,
+:root[data-theme="light"] {
+    --sl-color-accent-low: var(--blujay-accent-low);
+    --sl-color-accent: var(--blujay-accent-strong);
+    --sl-color-accent-high: var(--blujay-link);
+    --sl-color-text: var(--blujay-text);
+    --sl-color-text-accent: var(--blujay-link);
+    --sl-color-white: var(--blujay-text-strong);
+    --sl-color-gray-2: var(--blujay-text);
+    --sl-color-gray-3: var(--blujay-text-quiet);
+    --sl-color-bg: var(--blujay-surface-page);
+    --sl-color-bg-nav: var(--blujay-surface-panel);
+    --sl-color-bg-sidebar: var(--blujay-surface-panel);
+    --sl-color-bg-inline-code: var(--blujay-surface-raised);
+    --sl-color-hairline: var(--blujay-line);
+    --sl-color-hairline-light: var(--blujay-line);
+    --sl-color-hairline-shade: var(--blujay-bevel-dark);
+    --sl-text-sm: 0.8125rem;
+    --sl-nav-height: 3rem;
+}
+
+body {
+    background: var(--blujay-page-backdrop), var(--blujay-surface-page);
+    background-attachment: fixed;
+}
+
+.sl-markdown-content a,
+.page-banner a {
+    color: var(--blujay-link);
+}
+
+/* The layout: a slim "On this page" column, and the content taking the width it frees ----------------------------- */
+
+@media (min-width: 72rem) {
+    :root {
+        --sl-content-width: 72rem;
+    }
+
+    .right-sidebar-container {
+        width: var(--blujay-toc-width);
+    }
+
+    [data-has-sidebar][data-has-toc] .main-pane {
+        width: calc(100% - var(--blujay-toc-width));
+    }
+}
+
+/* Body text keeps a comfortable line length; code, tables and diagrams may use the full width. */
+.sl-markdown-content
+    > :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6, dl, details, .starlight-aside, .undocumented-callout) {
+    max-width: var(--blujay-reading-width);
+}
+
+.right-sidebar-panel {
+    padding-inline: 0.75rem;
+}
+
+.right-sidebar-panel :is(h2, a) {
+    font-size: var(--sl-text-xs);
+}
+
+/* Glass: chrome only ---------------------------------------------------------------------------------------------- */
+
+header.header,
+.page-banner,
+.reader-tile,
+.module-card,
+site-search button[data-open-modal],
+.expressive-code .frame .header,
+.starlight-aside,
+.diagram-dialog-toolbar {
+    background: var(--blujay-sheen), var(--blujay-glass);
+    -webkit-backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+    backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+    border: 1px solid var(--blujay-glass-edge);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 1px 2px var(--blujay-bevel-dark);
+}
+
+header.header {
+    border-width: 0 0 1px;
+}
+
+/* Without backdrop-filter, or when the reader asks for less transparency, glass is a solid panel. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    header.header,
+    .page-banner,
+    .reader-tile,
+    .module-card,
+    site-search button[data-open-modal],
+    .expressive-code .frame .header,
+    .starlight-aside,
+    .diagram-dialog-toolbar {
+        background: var(--blujay-sheen), var(--blujay-glass-solid);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    header.header,
+    .page-banner,
+    .reader-tile,
+    .module-card,
+    site-search button[data-open-modal],
+    .expressive-code .frame .header,
+    .starlight-aside,
+    .diagram-dialog-toolbar {
+        background: var(--blujay-glass-solid);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    body {
+        background: var(--blujay-surface-page);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+site-search button[data-open-modal] {
+    border-radius: 3px;
+    color: var(--blujay-text);
+}
+
+/* The sidebar: compact rows, domain headers in small capitals, the current page lit like a selected outliner row -- */
+
+.sidebar-content {
+    --sl-sidebar-item-padding-inline: 0.4rem;
+    font-size: var(--sl-text-sm);
+}
+
+.sidebar-content .large {
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+}
+
+.sidebar-content a,
+.sidebar-content summary {
+    padding-block: 0.12em;
+    line-height: 1.35;
+    border-radius: 2px;
+}
+
+.sidebar-content a:hover,
+.sidebar-content summary:hover {
+    background: rgb(127 127 127 / 0.1);
+}
+
+.sidebar-content .top-level > li + li {
+    margin-top: 0.35rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--blujay-line);
+}
+
+/* The domains under Modules: small uppercase headers. */
+.sidebar-content .top-level > li > details > ul > li > details > summary .large {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--blujay-text-quiet);
+}
+
+.sidebar-content .caret {
+    width: 1rem;
+    height: 1rem;
+}
+
+.sidebar-content [aria-current="page"],
+.sidebar-content [aria-current="page"]:hover,
+.sidebar-content [aria-current="page"]:focus {
+    color: #fff;
+    background: var(--blujay-selected);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.25),
+        0 0 0 1px rgb(0 0 0 / 0.35);
+    text-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+}
+
+/* The page banner ------------------------------------------------------------------------------------------------- */
+
 .page-banner {
     margin: 1rem 0 0;
-    padding: 1rem 1.25rem;
-    border-radius: 0.5rem;
-    border-inline-start: 4px solid var(--sl-color-accent);
-    background: var(--sl-color-accent-low);
+    padding: 0.75rem 1rem 0.85rem;
+    border-radius: 4px;
 }
 
 .breadcrumbs ol {
@@ -37,22 +312,22 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: var(--sl-text-sm);
+    font-size: var(--sl-text-xs);
 }
 
 .breadcrumbs li + li::before {
     content: "\203A";
     margin-inline-end: 0.25rem;
-    color: var(--sl-color-gray-3);
+    color: var(--blujay-text-quiet);
 }
 
-.breadcrumbs a {
-    color: var(--sl-color-gray-2);
+.page-banner .breadcrumbs a {
+    color: var(--blujay-text-quiet);
     text-decoration: none;
 }
 
-.breadcrumbs a:hover {
-    color: var(--sl-color-white);
+.page-banner .breadcrumbs a:hover {
+    color: var(--blujay-text-strong);
     text-decoration: underline;
 }
 
@@ -60,31 +335,35 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.6rem;
 }
 
 .page-banner h1 {
-    margin: 0.25rem 0 0;
-    font-size: var(--sl-text-h1);
+    margin: 0.2rem 0 0;
+    font-size: var(--sl-text-h2);
     line-height: var(--sl-line-height-headings);
     font-weight: 600;
-    color: var(--sl-color-white);
+    color: var(--blujay-text-strong);
 }
 
 .page-banner-summary {
-    margin: 0.5rem 0 0;
-    color: var(--sl-color-gray-2);
+    margin: 0.35rem 0 0;
+    color: var(--blujay-text);
+    font-size: var(--sl-text-sm);
 }
 
-/* A status (Experimental, Beta, Stable) and the Deprecated label. */
+/* Labels ---------------------------------------------------------------------------------------------------------- */
+
 .status-badge,
 .badge-deprecated {
     display: inline-block;
-    padding: 0.05rem 0.5rem;
+    padding: 0 0.45rem;
     border: 1px solid currentColor;
-    border-radius: 999px;
-    font-size: var(--sl-text-xs);
-    font-weight: 600;
+    border-radius: 2px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     vertical-align: middle;
 }
 
@@ -106,75 +385,265 @@
 
 /* A declaration without a doc comment: a gap to see, not an error. */
 .undocumented {
-    color: var(--sl-color-gray-3);
+    color: var(--blujay-text-quiet);
     font-style: italic;
 }
 
 .undocumented-callout {
-    padding: 0.5rem 0.75rem;
-    border-inline-start: 3px solid var(--sl-color-gray-5);
-    color: var(--sl-color-gray-3);
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--blujay-line);
+    border-inline-start: 3px solid var(--blujay-text-quiet);
+    border-radius: 2px;
+    color: var(--blujay-text-quiet);
     font-size: var(--sl-text-sm);
 }
 
-/* The home page's tiles for each kind of reader, and the modules' cards. */
+/* Reading surfaces: solid tables and code ------------------------------------------------------------------------- */
+
+.sl-markdown-content table {
+    font-size: var(--sl-text-sm);
+    border-collapse: collapse;
+    border: 1px solid var(--blujay-line);
+}
+
+.sl-markdown-content :is(th, td) {
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--blujay-line);
+}
+
+.sl-markdown-content th {
+    background: linear-gradient(180deg, var(--blujay-surface-raised), var(--blujay-surface-panel));
+    box-shadow: inset 0 1px 0 var(--blujay-bevel-light);
+    color: var(--blujay-text-strong);
+    font-weight: 600;
+    text-align: start;
+}
+
+.sl-markdown-content tr:nth-child(even) td {
+    background: rgb(127 127 127 / 0.05);
+}
+
+.expressive-code {
+    --ec-frm-edBg: var(--blujay-surface-code);
+    --ec-brdRad: 3px;
+}
+
+/* The home page: tiles for each reader, and the modules' cards --------------------------------------------------- */
+
 .reader-tiles,
 .module-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.75rem;
 }
 
 .reader-tile,
 .module-card {
-    padding: 1rem;
-    border: 1px solid var(--sl-color-gray-5);
-    border-radius: 0.5rem;
-    background: var(--sl-color-black);
+    padding: 0.85rem 1rem;
+    border-radius: 4px;
 }
 
 .reader-tile h3 {
     margin: 0;
-    font-size: var(--sl-text-lg);
+    font-size: var(--sl-text-base);
+    color: var(--blujay-text-strong);
 }
 
 .reader-tile p {
-    margin: 0.5rem 0;
-    color: var(--sl-color-gray-2);
+    margin: 0.35rem 0 0.5rem;
+    color: var(--blujay-text);
+    font-size: var(--sl-text-sm);
 }
 
 .reader-tile ul {
     margin: 0;
-    padding-inline-start: 1.1rem;
+    padding-inline-start: 1rem;
+    font-size: var(--sl-text-sm);
 }
 
-.module-card {
+.sl-markdown-content .module-card {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    color: var(--sl-color-gray-2);
+    gap: 0.2rem;
+    color: var(--blujay-text);
+    font-size: var(--sl-text-sm);
     text-decoration: none;
 }
 
 .module-card strong {
-    color: var(--sl-color-white);
+    color: var(--blujay-text-strong);
 }
 
 .module-card:hover {
-    border-color: var(--sl-color-accent);
+    border-color: var(--blujay-aqua);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 0 0 1px var(--blujay-aqua),
+        0 2px 10px rgb(60 160 220 / 0.25);
 }
 
-/* Mermaid's diagrams are drawn for a light background, so they sit on one in both themes. */
-pre.mermaid,
-.sl-markdown-content svg[id^="mermaid"] {
-    padding: 1rem;
-    border-radius: 0.5rem;
-    background: var(--blujay-diagram-background);
+/* Diagrams: drawn at build time, colored here for either scheme. Mermaid scopes its own styles by the SVG's id,
+   so these need !important to win, as the reduced-motion rule above does over Starlight's transitions. -- */
+
+.diagram {
+    margin-inline: 0;
+}
+
+.diagram-canvas {
+    overflow-x: auto;
+    padding: 0.5rem 0;
+}
+
+/* The natural width when it fits; shrunk to fit only down to 80 % (13 px text), then the canvas scrolls. */
+.diagram-canvas svg {
+    display: block;
+    width: min(var(--diagram-width), max(100%, calc(var(--diagram-width) * 0.8))) !important;
+    max-width: none !important;
+    height: auto;
+    margin-inline: auto;
+}
+
+.diagram :is(.node rect, .node polygon, .node circle, .node path) {
+    stroke: var(--blujay-diagram-node-border) !important;
+    stroke-width: 1px !important;
+}
+
+.diagram :is(.nodeLabel, .label, .edgeLabel, text) {
+    color: var(--blujay-diagram-text) !important;
+    fill: var(--blujay-diagram-text) !important;
+}
+
+.diagram .cluster rect {
+    fill: var(--blujay-diagram-cluster) !important;
+    stroke: var(--blujay-diagram-cluster-border) !important;
+    stroke-width: 1px !important;
+}
+
+.diagram .cluster-label :is(span, p, .nodeLabel) {
+    font-size: 0.8125rem;
+    font-variant: small-caps;
+    letter-spacing: 0.06em;
+    color: var(--blujay-text-quiet) !important;
+}
+
+.diagram :is(.flowchart-link, .edgePath path, path.relation) {
+    stroke: var(--blujay-diagram-edge) !important;
+    stroke-width: 1.5px !important;
+}
+
+.diagram :is(marker path, .marker, .arrowheadPath) {
+    fill: var(--blujay-diagram-edge) !important;
+    stroke: var(--blujay-diagram-edge) !important;
+}
+
+.diagram :is(.edgeLabel, .labelBkg) {
+    background-color: var(--blujay-surface-page) !important;
+}
+
+.diagram-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+    font-size: var(--sl-text-xs);
+}
+
+.diagram-button {
+    padding: 0.15rem 0.7rem;
+    border: 1px solid rgb(0 0 0 / 0.45);
+    border-radius: 3px;
+    background: var(--blujay-gloss-button);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
+    color: #fff;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    text-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+    cursor: pointer;
+}
+
+.diagram .diagram-source summary {
+    padding: 0.15rem 0.4rem;
+    color: var(--blujay-text-quiet);
+    cursor: pointer;
+}
+
+.diagram-button:focus-visible,
+.diagram .diagram-source summary:focus-visible {
+    outline: 2px solid var(--blujay-aqua);
+    outline-offset: 2px;
+}
+
+.diagram-source pre {
+    max-height: 24rem;
+    overflow: auto;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--blujay-line);
+    border-radius: 3px;
+    background: var(--blujay-surface-code);
+    color: var(--blujay-text);
+    font-size: var(--sl-text-xs);
+}
+
+.diagram-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100vh;
+    max-height: 100vh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--blujay-surface-page);
+    color: var(--blujay-text);
+}
+
+.diagram-dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
+}
+
+.diagram-dialog-toolbar {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 1;
+    display: flex;
+    gap: 0.4rem;
+    padding: 0.35rem;
+    border-radius: 4px;
+}
+
+.diagram-viewport {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+}
+
+.diagram-viewport:active {
+    cursor: grabbing;
+}
+
+.diagram-stage {
+    transform-origin: 0 0;
 }
 
 .built-from {
     margin-top: 1rem;
     font-size: var(--sl-text-xs);
-    color: var(--sl-color-gray-3);
+    color: var(--blujay-text-quiet);
     text-align: center;
+}
+
+/* Starlight spaces every block after another; the tiles and cards sit in a grid instead, and the diagram's source
+   toggle isn't a page section. */
+.sl-markdown-content :is(.reader-tiles, .module-cards) > * {
+    margin-top: 0;
+}
+
+.sl-markdown-content .diagram-source {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
 }

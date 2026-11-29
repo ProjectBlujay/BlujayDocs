@@ -45,8 +45,6 @@ runs, restart it to see the reference in the sidebar.
 | `BLUJAY_SOURCE_URL` | unset | A source browser's base URL, such as a GitHub blob URL (`https://github.com/<owner>/<repo>/blob/main`). Links into the engine's code go there, with `#L12` line anchors kept. Unset, they become the path as code text, so nothing links to a page that isn't there. |
 | `BLUJAY_EDIT_URL` | unset | An editor's base URL for the engine's files (`https://github.com/<owner>/<repo>/edit/main`). Set, each page has an "Edit page" link to its source: a page its file under `docs/`, a reference page its header. |
 
-The look is `src/styles/theme.css`, driven by the custom properties at its top.
-
 ## The layout
 
 - **The sidebar** (`scripts/sidebar.ts`): Home, Learn, the modules grouped by domain, then the whole engine's
@@ -120,10 +118,30 @@ and classes, and every name a page may link.
 
 ## Diagrams
 
-Each ```` ```mermaid ```` block in the engine's pages is drawn when the site is synced, by
-[mermaid-isomorphic](https://github.com/remcohaszing/mermaid-isomorphic) in a headless Chromium that `npm install`
-puts in `node_modules`. Each drawing is kept in `.cache/diagrams/` by its source's hash, so only a new or changed
-diagram starts the browser. A diagram that can't be drawn stays a code block, and the sync warns.
+The engine's pages keep their diagrams as Mermaid, which GitHub renders too. The site draws them when it syncs
+(`scripts/sync/mermaid-renderer.ts`): Mermaid 12 with its ELK layout (`@mermaid-js/layout-elk`) in a headless
+Chromium that `npm install` puts in `node_modules`, for orthogonal edges, fewer crossings and subgraphs laid out as
+blocks. Drawing at build time, not in the browser, keeps the pages static and lets one drawing serve both color
+schemes: the SVG takes its colors from the theme's custom properties (`--blujay-diagram-*`). Each drawing is kept in
+`.cache/diagrams/` by a hash of its source and the drawing settings, so only a new or changed diagram starts the
+browser; one that can't be drawn stays a code block, and the sync warns.
+
+Each diagram is a figure (`scripts/sync/diagrams.ts`) named by its `title:` or the heading above it: the SVG at its
+natural size, shrunk to fit no further than 80 % (so its text stays at 13 px or more; past that it scrolls), a
+"View source" toggle that works without scripts, and a "Full screen" button that `src/diagram-viewer.ts` brings to
+life: pan with a drag, zoom with the wheel, a pinch or the buttons, Reset to fit, Escape or Close to leave.
+
+## The look
+
+`src/styles/theme.css`: dark first, dense like a DCC editor's chrome, with glass (translucent, blurred, a light top
+edge) on the header, the page banner, the home page's tiles and cards, the search box, code-block headers and
+callouts; body text, tables and code stay solid. The custom properties at its top drive all of it, in both schemes.
+Glass falls back to solid panels without `backdrop-filter` and under `prefers-reduced-transparency`, and nothing
+moves under `prefers-reduced-motion`. The "On this page" column is `--blujay-toc-width` wide, and body text keeps to
+`--blujay-reading-width` while code, tables and diagrams use the content's full width.
+
+`node scripts/take-screenshots.ts`, after a build, takes screenshots of a few pages at 1280, 1600, 2000 and 2560 px
+and a phone's width, in dark and light, into `screenshots/` (git-ignored).
 
 ## Demos, later
 
