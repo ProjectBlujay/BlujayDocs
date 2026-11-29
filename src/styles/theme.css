@@ -445,16 +445,19 @@ site-search button[data-open-modal]:hover {
     isolation: isolate;
     padding: 2rem 2.75rem 2.75rem;
     border-radius: 6px;
+    background: var(--blujay-sheet);
     box-shadow: 0 0 0 1px var(--blujay-sheet-edge);
 }
 
-/* The fill is full up to the outline, then fades into the backdrop outside it, eased, over a feather around the
-   sheet. */
+/* Outside the outline, the fill's shade fades into the backdrop, eased, over a feather around the sheet. The layer
+   covers only that ring (its content box, the sheet itself, is cut out of the mask), so the fill inside stays the
+   sheet's own. */
 .content-panel + .content-panel > .sl-container::before {
     content: "";
     position: absolute;
     z-index: -1;
     inset: calc(-1 * var(--blujay-sheet-feather));
+    padding: var(--blujay-sheet-feather);
     background: var(--blujay-sheet);
     pointer-events: none;
     -webkit-mask-image:
@@ -483,8 +486,10 @@ site-search button[data-open-modal]:hover {
             rgb(0 0 0 / 0.5) calc(100% - var(--blujay-sheet-feather) * 0.6),
             rgb(0 0 0 / 0.15) calc(100% - var(--blujay-sheet-feather) * 0.3),
             transparent
-        );
-    -webkit-mask-composite: source-in;
+        ),
+        linear-gradient(#000 0 0);
+    -webkit-mask-clip: border-box, border-box, content-box;
+    -webkit-mask-composite: source-in, source-out;
     mask-image:
         linear-gradient(
             to right,
@@ -511,8 +516,10 @@ site-search button[data-open-modal]:hover {
             rgb(0 0 0 / 0.5) calc(100% - var(--blujay-sheet-feather) * 0.6),
             rgb(0 0 0 / 0.15) calc(100% - var(--blujay-sheet-feather) * 0.3),
             transparent
-        );
-    mask-composite: intersect;
+        ),
+        linear-gradient(#000 0 0);
+    mask-clip: border-box, border-box, content-box;
+    mask-composite: intersect, subtract;
 }
 
 /* Wide screens: the page as a frame in the middle, its side columns floating panels near the content, so nothing is a
