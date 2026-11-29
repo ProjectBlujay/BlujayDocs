@@ -39,7 +39,7 @@
     --blujay-glass-solid: #313a47;
     --blujay-glass-edge: rgb(170 205 255 / 0.2);
     --blujay-glass-blur: 14px;
-    /* The sidebar: darker glass than the rest of the chrome, and its solid stand-in. */
+    /* The side columns: darker glass than the rest of the chrome, and its solid stand-in. */
     --blujay-sidebar-glass: rgb(16 19 24 / 0.72);
     --blujay-sidebar-solid: #15181d;
 
@@ -266,18 +266,25 @@ header.header {
 }
 
 /* Later than the glass and its stand-ins, so the sidebar keeps its darker tint in every case. */
-:root .sidebar-pane {
+:root :is(.sidebar-pane, .right-sidebar) {
     background: var(--blujay-sidebar-glass);
 }
 
+/* "On this page" matches the sidebar: the same glass and blur. */
+:root .right-sidebar {
+    -webkit-backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+    backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+    border-inline-start: 1px solid var(--blujay-glass-edge);
+}
+
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    :root .sidebar-pane {
+    :root :is(.sidebar-pane, .right-sidebar) {
         background: var(--blujay-sidebar-solid);
     }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-    :root .sidebar-pane {
+    :root :is(.sidebar-pane, .right-sidebar) {
         background: var(--blujay-sidebar-solid);
     }
 }
