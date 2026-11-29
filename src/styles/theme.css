@@ -370,7 +370,7 @@ header.header {
 }
 
 /* Motion, kept small and quick as a tool's UI is: things rise a few pixels into place as a page opens, pointed-at tiles
-   lift a little, glossy controls catch a sweep of light as Windows 7's did, and pages change with a short cross-fade
+   lift a little, glossy buttons catch a sweep of light as Windows 7's did, and pages change with a short cross-fade
    while the header and side columns hold still. The rule above turns all of it off for readers who ask for less. */
 
 @keyframes blujay-rise {
@@ -427,6 +427,20 @@ header.header {
 
 ::view-transition-new(root) {
     animation: 280ms var(--blujay-settle) both blujay-page-in;
+}
+
+/* The header and side columns swap at once rather than cross-fade: two see-through snapshots fading over each other
+   dip in the middle, which reads as a flicker. */
+::view-transition-old(blujay-header),
+::view-transition-old(blujay-sidebar),
+::view-transition-old(blujay-toc) {
+    display: none;
+}
+
+::view-transition-new(blujay-header),
+::view-transition-new(blujay-sidebar),
+::view-transition-new(blujay-toc) {
+    animation: none;
 }
 
 site-search button[data-open-modal] {
@@ -500,8 +514,6 @@ site-search button[data-open-modal]:hover {
 .sidebar-content [aria-current="page"],
 .sidebar-content [aria-current="page"]:hover,
 .sidebar-content [aria-current="page"]:focus {
-    position: relative;
-    overflow: hidden;
     color: var(--blujay-gloss-text);
     background: var(--blujay-selected);
     box-shadow:
@@ -1003,8 +1015,7 @@ site-search button[data-open-modal]:hover {
         0 0 10px var(--blujay-glow-strong);
 }
 
-.diagram-button::after,
-.sidebar-content a[aria-current="page"]::after {
+.diagram-button::after {
     content: "";
     position: absolute;
     inset: 0 auto 0 0;
@@ -1016,10 +1027,6 @@ site-search button[data-open-modal]:hover {
 
 .diagram-button:hover::after {
     animation: blujay-sheen 650ms var(--blujay-settle);
-}
-
-.sidebar-content a[aria-current="page"]::after {
-    animation: blujay-sheen 900ms var(--blujay-settle) 350ms;
 }
 
 .diagram .diagram-source summary {
