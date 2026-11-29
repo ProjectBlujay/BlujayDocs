@@ -39,6 +39,9 @@
     --blujay-glass-solid: #313a47;
     --blujay-glass-edge: rgb(170 205 255 / 0.2);
     --blujay-glass-blur: 14px;
+    /* The sidebar: darker glass than the rest of the chrome, and its solid stand-in. */
+    --blujay-sidebar-glass: rgb(16 19 24 / 0.72);
+    --blujay-sidebar-solid: #15181d;
 
     /* Tiles and cards: solid and darker than the page, so they read apart from the glass banner, with a title strip
        like a Houdini pane's. */
@@ -121,6 +124,8 @@
     --blujay-glass: rgb(255 255 255 / 0.55);
     --blujay-glass-solid: #f4f8fc;
     --blujay-glass-edge: rgb(255 255 255 / 0.95);
+    --blujay-sidebar-glass: rgb(226 234 243 / 0.75);
+    --blujay-sidebar-solid: #e2eaf3;
 
     --blujay-tile: #f7f9fc;
     --blujay-tile-edge: #b9c7d6;
@@ -258,6 +263,23 @@ header.header {
 .sidebar-pane {
     border-width: 0 1px 0 0;
     box-shadow: none;
+}
+
+/* Later than the glass and its stand-ins, so the sidebar keeps its darker tint in every case. */
+:root .sidebar-pane {
+    background: var(--blujay-sidebar-glass);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root .sidebar-pane {
+        background: var(--blujay-sidebar-solid);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    :root .sidebar-pane {
+        background: var(--blujay-sidebar-solid);
+    }
 }
 
 /* Without backdrop-filter, or when the reader asks for less transparency, glass is a solid panel. */
