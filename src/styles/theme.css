@@ -171,6 +171,14 @@
     --blujay-tint-stripe: rgb(127 127 127 / 0.05);
     --blujay-card-glow: rgb(60 120 220 / 0.25);
     --blujay-scrim: rgb(0 0 0 / 0.6);
+
+    /* Glow and motion: the soft light an element gives off when it's pointed at or focused, and how fast it comes. */
+    --blujay-glow-soft: oklch(0.72 0.12 var(--blujay-accent-hue) / 0.28);
+    --blujay-glow-strong: oklch(0.72 0.12 var(--blujay-accent-hue) / 0.45);
+    --blujay-ease: 180ms cubic-bezier(0.2, 0, 0, 1);
+    --blujay-fade:
+        background-color var(--blujay-ease), border-color var(--blujay-ease), box-shadow var(--blujay-ease),
+        color var(--blujay-ease), text-shadow var(--blujay-ease);
 }
 
 /* Starlight's colors, from the knobs ------------------------------------------------------------------------------ */
@@ -204,6 +212,7 @@ body {
 .sl-markdown-content a,
 .page-banner a {
     color: var(--blujay-link);
+    transition: var(--blujay-fade);
 }
 
 /* The layout: a slim "On this page" column, and the content taking the width it frees ----------------------------- */
@@ -236,6 +245,7 @@ body {
 
 .right-sidebar-panel :is(h2, a) {
     font-size: var(--sl-text-xs);
+    transition: var(--blujay-fade);
 }
 
 /* Glass: chrome only ---------------------------------------------------------------------------------------------- */
@@ -332,6 +342,15 @@ header.header {
 site-search button[data-open-modal] {
     border-radius: 3px;
     color: var(--blujay-text);
+    transition: var(--blujay-fade);
+}
+
+site-search button[data-open-modal]:hover {
+    border-color: var(--blujay-accent);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 0 0 1px var(--blujay-glow-soft),
+        0 0 14px var(--blujay-glow-soft);
 }
 
 /* The sidebar: compact rows, domain headers in small capitals, the current page lit like a selected outliner row -- */
@@ -351,11 +370,21 @@ site-search button[data-open-modal] {
     padding-block: 0.12em;
     line-height: 1.35;
     border-radius: 2px;
+    transition: var(--blujay-fade);
 }
 
 .sidebar-content a:hover,
 .sidebar-content summary:hover {
     background: var(--blujay-tint-hover);
+    box-shadow:
+        inset 0 0 0 1px var(--blujay-glow-soft),
+        0 0 8px var(--blujay-glow-soft);
+}
+
+/* What can be pointed at lights up softly and fades back, rather than switching (the reduced-motion rule turns
+   the fading off): the sidebar's rows above, and here the links of the page and of "On this page". */
+:is(.sl-markdown-content, .right-sidebar-panel) a:hover {
+    text-shadow: 0 0 8px var(--blujay-glow-strong);
 }
 
 .sidebar-content .top-level > li + li {
@@ -385,7 +414,8 @@ site-search button[data-open-modal] {
     background: var(--blujay-selected);
     box-shadow:
         inset 0 1px 0 var(--blujay-gloss-highlight),
-        0 0 0 1px var(--blujay-gloss-ring);
+        0 0 0 1px var(--blujay-gloss-ring),
+        0 0 12px var(--blujay-glow-soft);
     text-shadow: 0 1px 0 var(--blujay-gloss-ring);
 }
 
@@ -413,7 +443,9 @@ site-search button[data-open-modal] {
     color: var(--blujay-text-quiet);
 }
 
+/* Breadcrumbs fade like the other links. */
 .page-banner .breadcrumbs a {
+    transition: var(--blujay-fade);
     color: var(--blujay-text-quiet);
     text-decoration: none;
 }
@@ -421,6 +453,7 @@ site-search button[data-open-modal] {
 .page-banner .breadcrumbs a:hover {
     color: var(--blujay-text-strong);
     text-decoration: underline;
+    text-shadow: 0 0 8px var(--blujay-glow-strong);
 }
 
 .page-banner-title {
@@ -535,6 +568,7 @@ site-search button[data-open-modal] {
 .reader-tile,
 .module-card {
     overflow: hidden;
+    transition: var(--blujay-fade);
     border: 1px solid var(--blujay-tile-edge);
     border-radius: 3px;
     background: var(--blujay-tile);
@@ -594,6 +628,14 @@ site-search button[data-open-modal] {
 
 .module-card:hover strong {
     background: var(--blujay-tile-strip-hover);
+}
+
+.reader-tile:hover {
+    border-color: var(--blujay-accent-strong);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 0 0 1px var(--blujay-glow-soft),
+        0 4px 16px var(--blujay-glow-soft);
 }
 
 /* Diagrams: drawn at build time, colored here for either scheme. Mermaid scopes its own styles by the SVG's id,
@@ -674,6 +716,13 @@ site-search button[data-open-modal] {
     font-weight: 600;
     text-shadow: 0 1px 0 var(--blujay-gloss-ring);
     cursor: pointer;
+    transition: var(--blujay-fade);
+}
+
+.diagram-button:hover {
+    box-shadow:
+        inset 0 1px 0 var(--blujay-gloss-highlight),
+        0 0 10px var(--blujay-glow-strong);
 }
 
 .diagram .diagram-source summary {
