@@ -92,6 +92,12 @@
     /* Layout: the "On this page" column's width. Text, code and tables all fill the content column. */
     --blujay-toc-width: 14.5rem;
 
+    /* Headings in the content: calm sizes for a dense page, and the thin rule under each h2. */
+    --blujay-heading-2: 1.45rem;
+    --blujay-heading-3: 1.15rem;
+    --blujay-heading-4: 1rem;
+    --blujay-heading-rule: oklch(0.62 0.1 var(--blujay-accent-hue) / 0.45);
+
     /* Statuses and labels. */
     --blujay-experimental: oklch(0.8 0.13 70);
     --blujay-beta: oklch(0.8 0.1 210);
@@ -157,6 +163,8 @@
         radial-gradient(700px 600px at -4% 46%, rgb(110 215 225 / 0.2), transparent 70%),
         radial-gradient(900px 600px at 70% 112%, rgb(150 190 240 / 0.225), transparent 70%),
         linear-gradient(180deg, #d6e8f7 0, #eaf3fb 60%, var(--blujay-surface-page) 100%);
+
+    --blujay-heading-rule: oklch(0.5 0.12 var(--blujay-accent-hue) / 0.35);
 
     --blujay-experimental: oklch(0.5 0.13 60);
     --blujay-beta: oklch(0.48 0.1 220);
@@ -670,6 +678,46 @@ site-search button[data-open-modal]:hover {
     margin: 0.35rem 0 0;
     color: var(--blujay-text);
     font-size: var(--sl-text-sm);
+}
+
+/* Headings in the content: smaller and tighter than Starlight's, each h2 over a thin accent rule with a bevel under
+   it, a heading close to what it introduces and further from what came before. Starlight sizes both the heading and
+   the wrapper that holds its anchor link, so both are set. The banner's title keeps its own size. ------------------ */
+
+.sl-markdown-content :is(.sl-heading-wrapper.level-h2, .sl-heading-wrapper.level-h2 > h2, h2) {
+    font-size: var(--blujay-heading-2);
+}
+
+.sl-markdown-content :is(.sl-heading-wrapper.level-h3, .sl-heading-wrapper.level-h3 > h3, h3) {
+    font-size: var(--blujay-heading-3);
+}
+
+.sl-markdown-content :is(.sl-heading-wrapper.level-h4, .sl-heading-wrapper.level-h4 > h4, h4) {
+    font-size: var(--blujay-heading-4);
+}
+
+.sl-markdown-content :is(h2, h3, h4) {
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    line-height: 1.25;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--blujay-heading-rule);
+    box-shadow: 0 1px 0 var(--blujay-bevel-light);
+}
+
+.sl-markdown-content :not(.sl-heading-wrapper) + .sl-heading-wrapper.level-h2 {
+    margin-top: 2.25rem;
+}
+
+.sl-markdown-content :not(.sl-heading-wrapper) + .sl-heading-wrapper:is(.level-h3, .level-h4) {
+    margin-top: 1.6rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper + * {
+    margin-top: 0.55rem;
 }
 
 /* Labels ---------------------------------------------------------------------------------------------------------- */
