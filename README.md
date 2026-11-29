@@ -148,8 +148,8 @@ life: pan with a drag, zoom with the wheel, a pinch or the buttons, Reset to fit
 edge) on the header, the page banner, the home page's tiles and cards, the search box, code-block headers and
 callouts; body text, tables and code stay solid. The custom properties at its top drive all of it, in both schemes.
 Glass falls back to solid panels without `backdrop-filter` and under `prefers-reduced-transparency`, and nothing
-moves under `prefers-reduced-motion`. The "On this page" column is `--blujay-toc-width` wide, and body text keeps to
-`--blujay-reading-width` while code, tables and diagrams use the content's full width.
+moves under `prefers-reduced-motion`. The "On this page" column is `--blujay-toc-width` wide, and text, code, tables
+and diagrams all fill the content column (`--sl-content-width`).
 
 `node scripts/take-screenshots.ts`, after a build, takes screenshots of a few pages at 1280, 1600, 2000 and 2560 px
 and a phone's width, in dark and light, into `screenshots/` (git-ignored).
