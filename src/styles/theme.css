@@ -91,7 +91,7 @@
 
     /* Layout: the "On this page" column's width, and the width of body text. Code and tables may go wider. */
     --blujay-toc-width: 14.5rem;
-    --blujay-reading-width: 52rem;
+    --blujay-reading-width: 40rem;
 
     /* Statuses and labels. */
     --blujay-experimental: oklch(0.8 0.13 70);
@@ -245,7 +245,7 @@ body {
 
 @media (min-width: 72rem) {
     :root {
-        --sl-content-width: 72rem;
+        --sl-content-width: 60rem;
     }
 
     .right-sidebar-container {
@@ -261,7 +261,14 @@ body {
 
 /* Body text keeps a comfortable line length; code, tables and diagrams may use the full width. */
 .sl-markdown-content
-    > :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6, dl, details, .starlight-aside, .undocumented-callout) {
+    > :is(p, blockquote, h1, h2, h3, h4, h5, h6, dl, details, .starlight-aside, .undocumented-callout) {
+    max-width: var(--blujay-reading-width);
+}
+
+/* A list's text keeps the same line length, but a code block or table inside a list item may use the column's width:
+   an item without one is capped whole, and one with one caps its paragraphs and nested lists. */
+.sl-markdown-content :is(ul, ol) > li:not(:has(.expressive-code, table, figure)),
+.sl-markdown-content :is(ul, ol) > li > :is(p, ul, ol) {
     max-width: var(--blujay-reading-width);
 }
 
