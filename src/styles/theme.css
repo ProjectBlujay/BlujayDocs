@@ -45,9 +45,9 @@
     /* Soft edges: a wide shadow in the panels' own dark color, so their edges fade into the page instead of
        stopping. Brighter glows are kept for buttons and selections. */
     --blujay-soft-edge: rgb(12 14 18 / 0.6);
-    /* The sheet the page's content sits on: a faint shade over the backdrop, with an edge just as faint. */
+    /* The sheet the page's content sits on: a faint shade over the backdrop, its edges feathered into it. */
     --blujay-sheet: rgb(14 17 22 / 0.42);
-    --blujay-sheet-edge: rgb(255 255 255 / 0.04);
+    --blujay-sheet-feather: 2.5rem;
 
     /* Tiles and cards: solid and darker than the page, so they read apart from the glass banner, with a title strip
        like a Houdini pane's. */
@@ -134,7 +134,6 @@
     --blujay-sidebar-solid: #e2eaf3;
     --blujay-soft-edge: rgb(110 135 165 / 0.28);
     --blujay-sheet: rgb(255 255 255 / 0.55);
-    --blujay-sheet-edge: rgb(120 145 175 / 0.18);
 
     --blujay-tile: #f7f9fc;
     --blujay-tile-edge: #b9c7d6;
@@ -440,12 +439,51 @@ site-search button[data-open-modal]:hover {
 }
 
 .content-panel + .content-panel > .sl-container {
+    position: relative;
+    isolation: isolate;
     padding: 1.25rem 1.75rem 2rem;
-    border-radius: 6px;
+}
+
+/* The shade has no edge: it's full where the sheet was, then fades into the backdrop over a feather around it. */
+.content-panel + .content-panel > .sl-container::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--blujay-sheet-feather));
     background: var(--blujay-sheet);
-    box-shadow:
-        0 0 0 1px var(--blujay-sheet-edge),
-        0 2px 18px var(--blujay-soft-edge);
+    pointer-events: none;
+    -webkit-mask-image:
+        linear-gradient(
+            to right,
+            transparent,
+            #000 var(--blujay-sheet-feather),
+            #000 calc(100% - var(--blujay-sheet-feather)),
+            transparent
+        ),
+        linear-gradient(
+            to bottom,
+            transparent,
+            #000 var(--blujay-sheet-feather),
+            #000 calc(100% - var(--blujay-sheet-feather)),
+            transparent
+        );
+    -webkit-mask-composite: source-in;
+    mask-image:
+        linear-gradient(
+            to right,
+            transparent,
+            #000 var(--blujay-sheet-feather),
+            #000 calc(100% - var(--blujay-sheet-feather)),
+            transparent
+        ),
+        linear-gradient(
+            to bottom,
+            transparent,
+            #000 var(--blujay-sheet-feather),
+            #000 calc(100% - var(--blujay-sheet-feather)),
+            transparent
+        );
+    mask-composite: intersect;
 }
 
 /* Wide screens: the page as a frame in the middle, its side columns floating panels near the content, so nothing is a
