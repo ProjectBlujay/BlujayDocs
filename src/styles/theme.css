@@ -89,7 +89,7 @@
 
     /* Layout: the "On this page" column's width, and the width of body text. Code and tables may go wider. */
     --blujay-toc-width: 14.5rem;
-    --blujay-reading-width: 64rem;
+    --blujay-reading-width: 52rem;
 
     /* Statuses and labels. */
     --blujay-experimental: oklch(0.8 0.13 70);
@@ -229,7 +229,7 @@ body {
 
 @media (min-width: 72rem) {
     :root {
-        --sl-content-width: 84rem;
+        --sl-content-width: 72rem;
     }
 
     .right-sidebar-container {
@@ -450,8 +450,8 @@ site-search button[data-open-modal]:hover {
 }
 
 /* Outside the outline, the fill's shade fades into the backdrop, eased, over a feather around the sheet. The layer
-   covers only that ring (its content box, the sheet itself, is cut out of the mask), so the fill inside stays the
-   sheet's own. */
+   covers only that ring (its content box, the sheet itself, is cut out of the mask as a rectangle with the sheet's
+   rounded corners), so the fill inside stays the sheet's own. */
 .content-panel + .content-panel > .sl-container::before {
     content: "";
     position: absolute;
@@ -487,8 +487,14 @@ site-search button[data-open-modal]:hover {
             rgb(0 0 0 / 0.15) calc(100% - var(--blujay-sheet-feather) * 0.3),
             transparent
         ),
-        linear-gradient(#000 0 0);
+        url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='6'/></svg>");
     -webkit-mask-clip: border-box, border-box, content-box;
+    -webkit-mask-origin: border-box, border-box, content-box;
+    -webkit-mask-size:
+        auto,
+        auto,
+        100% 100%;
+    -webkit-mask-repeat: no-repeat;
     -webkit-mask-composite: source-in, source-out;
     mask-image:
         linear-gradient(
@@ -517,8 +523,14 @@ site-search button[data-open-modal]:hover {
             rgb(0 0 0 / 0.15) calc(100% - var(--blujay-sheet-feather) * 0.3),
             transparent
         ),
-        linear-gradient(#000 0 0);
+        url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='6'/></svg>");
     mask-clip: border-box, border-box, content-box;
+    mask-origin: border-box, border-box, content-box;
+    mask-size:
+        auto,
+        auto,
+        100% 100%;
+    mask-repeat: no-repeat;
     mask-composite: intersect, subtract;
 }
 
