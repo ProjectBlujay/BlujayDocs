@@ -543,6 +543,7 @@ site-search button[data-open-modal]:hover {
     border-collapse: collapse;
     width: fit-content;
     max-width: 100%;
+    box-shadow: 0 2px 14px var(--blujay-soft-edge);
 }
 
 .sl-markdown-content :is(th, td) {
@@ -565,6 +566,17 @@ site-search button[data-open-modal]:hover {
 .expressive-code {
     --ec-frm-edBg: var(--blujay-surface-code);
     --ec-brdRad: 3px;
+}
+
+/* Code blocks and callouts fade into the page like the panels do. */
+.sl-markdown-content .expressive-code .frame {
+    box-shadow: 0 2px 16px var(--blujay-soft-edge);
+}
+
+.sl-markdown-content .starlight-aside {
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 2px 14px var(--blujay-soft-edge);
 }
 
 /* The home page: tiles for each reader, and the modules' cards --------------------------------------------------- */
