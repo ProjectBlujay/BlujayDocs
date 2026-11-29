@@ -448,12 +448,13 @@ site-search button[data-open-modal]:hover {
         0 2px 18px var(--blujay-soft-edge);
 }
 
-/* Wide screens: the page as a frame in the middle, its side columns floating panels near the content, so nothing is
-   a reach away at the screen's edges. Below this width the columns stay against the edges as before. ------------- */
+/* Wide screens: the page as a frame in the middle, its side columns floating panels near the content, so nothing is a
+   reach away at the screen's edges. Only past 2,800 px or so (ultrawide and 5K screens): below, up to 2,560 px wide,
+   the columns stay docked to the edges. */
 
-@media (min-width: 116rem) {
+@media (min-width: 175rem) {
     :root {
-        --blujay-frame-width: 110rem;
+        --blujay-frame-width: 150rem;
         --blujay-gutter: calc((100vw - var(--blujay-frame-width)) / 2);
         --blujay-float-gap: 0.75rem;
     }
