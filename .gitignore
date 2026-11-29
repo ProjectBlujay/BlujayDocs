@@ -19,3 +19,8 @@ pnpm-debug.log*
 
 # macOS-specific files
 .DS_Store
+
+# generated: the pages synced from the engine's docs and the generated reference
+src/content/docs/
+# Doxygen's output
+.cache/

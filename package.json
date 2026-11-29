@@ -1,12 +1,15 @@
 {
-  "name": "blujaydocs",
+  "name": "blujay-docs",
   "type": "module",
   "version": "0.0.1",
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro build",
+    "sync": "node scripts/sync.ts",
+    "reference": "node scripts/reference.ts",
+    "dev": "npm run sync && astro dev",
+    "build": "npm run sync && npm run reference && astro build && npm run check-links",
     "preview": "astro preview",
+    "check-links": "node scripts/check-links.ts",
+    "typecheck": "astro sync && tsc --noEmit",
     "astro": "astro"
   },
   "dependencies": {
@@ -18,5 +21,11 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "^0.35.3"
-  }
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "fast-xml-parser": "^5.12.1",
+    "typescript": "^7.0.2"
+  },
+  "private": true
 }
