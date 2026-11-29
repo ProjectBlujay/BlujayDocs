@@ -1,9 +1,10 @@
 /*
  * The site's look: dark and dense like Maya's and Houdini's editors (charcoal and slate, crisp 1 px bevels, compact
- * rows, small precise type, a slate-blue accent), with Windows 7's glass where it reads as chrome (the header, the
- * page banner, the home page's tiles and cards, the search box, code-block headers and callouts). Where people read
- * (body text, tables, code) it stays plain and solid, for contrast. Tune it with the custom properties right below:
- * every color, the glass and the bevels come from them, in both color schemes.
+ * rows, small precise type, a slate-blue accent), with Windows 7's glass where it reads as chrome (the header, the page
+ * banner, the search box, code-block headers and callouts). Where people read (body text, tables, code) it stays plain
+ * and solid, for contrast. Tune it with the custom properties right below: every color, the glass and the bevels come
+ * from them, in both color schemes. The home page's tiles and cards are solid and darker, with a title strip, so they
+ * stand apart from the banner.
  */
 
 /* The knobs ------------------------------------------------------------------------------------------------------- */
@@ -38,6 +39,13 @@
     --blujay-glass-solid: #313a47;
     --blujay-glass-edge: rgb(170 205 255 / 0.2);
     --blujay-glass-blur: 14px;
+
+    /* Tiles and cards: solid and darker than the page, so they read apart from the glass banner, with a title strip
+       like a Houdini pane's. */
+    --blujay-tile: #15181d;
+    --blujay-tile-edge: #0c0e11;
+    --blujay-tile-strip: linear-gradient(180deg, #2b323c 0%, #222830 100%);
+    --blujay-tile-strip-hover: linear-gradient(180deg, #3a5f96 0%, #2d4e80 100%);
     --blujay-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.03) 48%, transparent 50%);
     --blujay-gloss-button: linear-gradient(
         180deg,
@@ -47,7 +55,27 @@
         oklch(0.5 0.12 var(--blujay-accent-hue)) 100%
     );
     --blujay-selected: linear-gradient(180deg, #5f8fd8 0%, #3f6fbf 50%, #335fae 51%, #3a68b6 100%);
-    --blujay-page-backdrop: radial-gradient(1200px 500px at 70% -10%, rgb(80 120 170 / 0.18), transparent 70%);
+    /* The art behind everything, fixed to the window, for the glass to blur: soft lights and two ribbons, as Windows 7's
+       wallpapers had. Kept dim where text sits, so body text keeps its contrast. */
+    --blujay-page-backdrop:
+        linear-gradient(
+            118deg,
+            transparent 18%,
+            rgb(110 180 255 / 0.1) 26%,
+            rgb(140 210 255 / 0.16) 29%,
+            rgb(110 180 255 / 0.06) 33%,
+            transparent 42%
+        ),
+        linear-gradient(
+            128deg,
+            transparent 52%,
+            rgb(80 220 230 / 0.07) 60%,
+            rgb(120 235 240 / 0.12) 62%,
+            transparent 70%
+        ),
+        radial-gradient(900px 520px at 88% -6%, rgb(70 130 230 / 0.38), transparent 70%),
+        radial-gradient(700px 600px at -4% 46%, rgb(40 170 200 / 0.26), transparent 70%),
+        radial-gradient(900px 600px at 70% 112%, rgb(90 80 200 / 0.24), transparent 70%);
 
     /* Layout: the "On this page" column's width, and the width of body text. Code and tables may go wider. */
     --blujay-toc-width: 14.5rem;
@@ -93,8 +121,25 @@
     --blujay-glass: rgb(255 255 255 / 0.55);
     --blujay-glass-solid: #f4f8fc;
     --blujay-glass-edge: rgb(255 255 255 / 0.95);
+
+    --blujay-tile: #f7f9fc;
+    --blujay-tile-edge: #b9c7d6;
+    --blujay-tile-strip: linear-gradient(180deg, #dfe7f0 0%, #d0dbe7 100%);
+    --blujay-tile-strip-hover: linear-gradient(180deg, #cfe2f8 0%, #b8d3f2 100%);
     --blujay-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.25) 48%, transparent 50%);
-    --blujay-page-backdrop: linear-gradient(180deg, #d6e8f7 0, #eaf3fb 420px, var(--blujay-surface-page) 900px);
+    --blujay-page-backdrop:
+        linear-gradient(
+            118deg,
+            transparent 18%,
+            rgb(255 255 255 / 0.5) 27%,
+            rgb(255 255 255 / 0.75) 29%,
+            rgb(255 255 255 / 0.3) 32%,
+            transparent 42%
+        ),
+        radial-gradient(900px 520px at 88% -6%, rgb(120 180 245 / 0.55), transparent 70%),
+        radial-gradient(700px 600px at -4% 46%, rgb(110 215 225 / 0.4), transparent 70%),
+        radial-gradient(900px 600px at 70% 112%, rgb(150 190 240 / 0.45), transparent 70%),
+        linear-gradient(180deg, #d6e8f7 0, #eaf3fb 60%, var(--blujay-surface-page) 100%);
 
     --blujay-experimental: oklch(0.5 0.13 60);
     --blujay-beta: oklch(0.48 0.1 220);
@@ -107,6 +152,20 @@
     --blujay-diagram-node-border: #8ea3bb;
     --blujay-diagram-cluster: rgb(120 160 210 / 0.1);
     --blujay-diagram-cluster-border: rgb(90 130 180 / 0.35);
+}
+
+/* Gloss, tints and shades the same in both schemes: on a blue gloss (the selected row, the diagram's buttons) and over
+   any surface. */
+:root,
+:root[data-theme="light"] {
+    --blujay-gloss-text: #ffffff;
+    --blujay-gloss-highlight: rgb(255 255 255 / 0.28);
+    --blujay-gloss-ring: rgb(0 0 0 / 0.35);
+    --blujay-gloss-border: rgb(0 0 0 / 0.45);
+    --blujay-tint-hover: rgb(127 127 127 / 0.1);
+    --blujay-tint-stripe: rgb(127 127 127 / 0.05);
+    --blujay-card-glow: rgb(60 120 220 / 0.25);
+    --blujay-scrim: rgb(0 0 0 / 0.6);
 }
 
 /* Starlight's colors, from the knobs ------------------------------------------------------------------------------ */
@@ -122,8 +181,8 @@
     --sl-color-gray-2: var(--blujay-text);
     --sl-color-gray-3: var(--blujay-text-quiet);
     --sl-color-bg: var(--blujay-surface-page);
-    --sl-color-bg-nav: var(--blujay-surface-panel);
-    --sl-color-bg-sidebar: var(--blujay-surface-panel);
+    --sl-color-bg-nav: transparent;
+    --sl-color-bg-sidebar: transparent;
     --sl-color-bg-inline-code: var(--blujay-surface-raised);
     --sl-color-hairline: var(--blujay-line);
     --sl-color-hairline-light: var(--blujay-line);
@@ -175,9 +234,8 @@ body {
 /* Glass: chrome only ---------------------------------------------------------------------------------------------- */
 
 header.header,
+.sidebar-pane,
 .page-banner,
-.reader-tile,
-.module-card,
 site-search button[data-open-modal],
 .expressive-code .frame .header,
 .starlight-aside,
@@ -195,12 +253,16 @@ header.header {
     border-width: 0 0 1px;
 }
 
+.sidebar-pane {
+    border-width: 0 1px 0 0;
+    box-shadow: none;
+}
+
 /* Without backdrop-filter, or when the reader asks for less transparency, glass is a solid panel. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     header.header,
+    .sidebar-pane,
     .page-banner,
-    .reader-tile,
-    .module-card,
     site-search button[data-open-modal],
     .expressive-code .frame .header,
     .starlight-aside,
@@ -211,9 +273,8 @@ header.header {
 
 @media (prefers-reduced-transparency: reduce) {
     header.header,
+    .sidebar-pane,
     .page-banner,
-    .reader-tile,
-    .module-card,
     site-search button[data-open-modal],
     .expressive-code .frame .header,
     .starlight-aside,
@@ -263,7 +324,7 @@ site-search button[data-open-modal] {
 
 .sidebar-content a:hover,
 .sidebar-content summary:hover {
-    background: rgb(127 127 127 / 0.1);
+    background: var(--blujay-tint-hover);
 }
 
 .sidebar-content .top-level > li + li {
@@ -289,12 +350,12 @@ site-search button[data-open-modal] {
 .sidebar-content [aria-current="page"],
 .sidebar-content [aria-current="page"]:hover,
 .sidebar-content [aria-current="page"]:focus {
-    color: #fff;
+    color: var(--blujay-gloss-text);
     background: var(--blujay-selected);
     box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.25),
-        0 0 0 1px rgb(0 0 0 / 0.35);
-    text-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+        inset 0 1px 0 var(--blujay-gloss-highlight),
+        0 0 0 1px var(--blujay-gloss-ring);
+    text-shadow: 0 1px 0 var(--blujay-gloss-ring);
 }
 
 /* The page banner ------------------------------------------------------------------------------------------------- */
@@ -400,10 +461,13 @@ site-search button[data-open-modal] {
 
 /* Reading surfaces: solid tables and code ------------------------------------------------------------------------- */
 
+/* Starlight makes a table a scrolling block, so a border on it would wrap the whole block beside the cells' own: the
+   cells draw every line, and the block shrinks to them. */
 .sl-markdown-content table {
     font-size: var(--sl-text-sm);
     border-collapse: collapse;
-    border: 1px solid var(--blujay-line);
+    width: fit-content;
+    max-width: 100%;
 }
 
 .sl-markdown-content :is(th, td) {
@@ -420,7 +484,7 @@ site-search button[data-open-modal] {
 }
 
 .sl-markdown-content tr:nth-child(even) td {
-    background: rgb(127 127 127 / 0.05);
+    background: var(--blujay-tint-stripe);
 }
 
 .expressive-code {
@@ -439,24 +503,40 @@ site-search button[data-open-modal] {
 
 .reader-tile,
 .module-card {
-    padding: 0.85rem 1rem;
-    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--blujay-tile-edge);
+    border-radius: 3px;
+    background: var(--blujay-tile);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 1px 2px var(--blujay-bevel-dark);
+}
+
+/* The title strip: a tile's heading, a card's name. */
+.reader-tile h3,
+.module-card strong {
+    display: block;
+    padding: 0.4rem 0.85rem;
+    border-bottom: 1px solid var(--blujay-tile-edge);
+    background: var(--blujay-tile-strip);
+    box-shadow: inset 0 1px 0 var(--blujay-bevel-light);
+    color: var(--blujay-text-strong);
 }
 
 .reader-tile h3 {
     margin: 0;
-    font-size: var(--sl-text-base);
-    color: var(--blujay-text-strong);
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
 }
 
 .reader-tile p {
-    margin: 0.35rem 0 0.5rem;
+    margin: 0.55rem 0.85rem 0.45rem;
     color: var(--blujay-text);
     font-size: var(--sl-text-sm);
 }
 
 .reader-tile ul {
-    margin: 0;
+    margin: 0 0.85rem 0.7rem;
     padding-inline-start: 1rem;
     font-size: var(--sl-text-sm);
 }
@@ -464,22 +544,25 @@ site-search button[data-open-modal] {
 .sl-markdown-content .module-card {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
     color: var(--blujay-text);
     font-size: var(--sl-text-sm);
     text-decoration: none;
 }
 
-.module-card strong {
-    color: var(--blujay-text-strong);
+.module-card span {
+    padding: 0.5rem 0.85rem 0.7rem;
 }
 
 .module-card:hover {
-    border-color: var(--blujay-aqua);
+    border-color: var(--blujay-accent-strong);
     box-shadow:
         inset 0 1px 0 var(--blujay-bevel-light),
-        0 0 0 1px var(--blujay-aqua),
-        0 2px 10px rgb(60 160 220 / 0.25);
+        0 0 0 1px var(--blujay-accent-strong),
+        0 2px 10px var(--blujay-card-glow);
+}
+
+.module-card:hover strong {
+    background: var(--blujay-tile-strip-hover);
 }
 
 /* Diagrams: drawn at build time, colored here for either scheme. Mermaid scopes its own styles by the SVG's id,
@@ -551,14 +634,14 @@ site-search button[data-open-modal] {
 
 .diagram-button {
     padding: 0.15rem 0.7rem;
-    border: 1px solid rgb(0 0 0 / 0.45);
+    border: 1px solid var(--blujay-gloss-border);
     border-radius: 3px;
     background: var(--blujay-gloss-button);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
-    color: #fff;
+    box-shadow: inset 0 1px 0 var(--blujay-gloss-highlight);
+    color: var(--blujay-gloss-text);
     font-size: var(--sl-text-xs);
     font-weight: 600;
-    text-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+    text-shadow: 0 1px 0 var(--blujay-gloss-ring);
     cursor: pointer;
 }
 
@@ -598,7 +681,7 @@ site-search button[data-open-modal] {
 }
 
 .diagram-dialog::backdrop {
-    background: rgb(0 0 0 / 0.6);
+    background: var(--blujay-scrim);
 }
 
 .diagram-dialog-toolbar {
