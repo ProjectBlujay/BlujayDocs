@@ -1,6 +1,7 @@
 ---
 // Replaces Starlight's title with the page banner: breadcrumbs that follow the sidebar's tree, the title, the page's
-// summary (its description) and its status.
+// summary (its description, when it's the page's own) and its status.
+import { bannerSummary } from '../banner.ts';
 import { breadcrumbsOf } from '../breadcrumbs.ts';
 import { PageBanner } from './PageBanner.tsx';
 
@@ -12,6 +13,6 @@ const crumbs = breadcrumbsOf(route.sidebar, import.meta.env.BASE_URL);
     crumbs={crumbs}
     title={route.entry.data.title}
     titleId="_top"
-    summary={route.entry.data.description}
+    summary={bannerSummary(route.entry.data)}
     status={route.entry.data.status}
 />

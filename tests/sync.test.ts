@@ -22,8 +22,18 @@ test('a page without front matter takes its title from its first heading, which 
     assert.equal(page.summary, 'Tours of the code.');
     assert.equal(
         page.text,
-        '---\ntitle: "Learning the engine"\ndescription: "Tours of the code."\n---\n\nTours of the code. More.\n',
+        '---\ntitle: "Learning the engine"\ndescription: "Tours of the code."\nexcerpt: true\n---\n\nTours of the code. More.\n',
     );
+});
+
+test('a page’s own description is its summary, not marked an excerpt', () => {
+    const page = convertPage(
+        'learn/page.md',
+        '---\ntitle: Page\ndescription: Its own words.\n---\n\nFirst. Second.\n',
+        plain,
+    );
+    assert.equal(page.summary, 'Its own words.');
+    assert.equal(page.text, '---\ntitle: Page\ndescription: Its own words.\n---\n\nFirst. Second.\n');
 });
 
 test('a page with front matter keeps it and gains its summary, last change and edit link', () => {
@@ -166,7 +176,7 @@ test('a sync writes the pages, adds the module sections, generates missing modul
     assert.match(application, /## Classes\n[\s\S]*\| \[`Window`\]\(reference\/classes\/window\/\) \| A window\. \|/);
 
     const tick = content('modules/tick/index.md');
-    assert.match(tick, /^---\ntitle: "Tick"\ndescription: "Runs work each frame\."\n---/);
+    assert.match(tick, /^---\ntitle: "Tick"\ndescription: "Runs work each frame\."\nexcerpt: true\n---/);
     assert.doesNotMatch(tick, /Using the module/);
 
     const home = content('index.md');

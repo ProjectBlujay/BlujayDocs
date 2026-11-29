@@ -102,6 +102,8 @@ function pageFrontMatter(
     return formatFrontMatter({
         title: fields.title,
         description: fields.summary || undefined,
+        // Each reference page's summary is the first sentence of what it shows first, so the banner leaves it out.
+        excerpt: fields.summary ? true : undefined,
         status: fields.status || undefined,
         sidebar: fields.order === undefined ? { label: fields.label } : { label: fields.label, order: fields.order },
         editUrl: context.editUrl && fields.header ? `${context.editUrl}/${fields.header}` : undefined,
@@ -672,6 +674,7 @@ export function referenceOverviewPage(allPages: readonly ModulePages[]): string 
         formatFrontMatter({
             title: 'API reference',
             description: "Every module's API, generated from the doc comments in the engine's public headers.",
+            excerpt: true,
             sidebar: { label: 'Overview', order: 0 },
         }),
         "Every module's API, generated from the doc comments in the engine's public headers. " +

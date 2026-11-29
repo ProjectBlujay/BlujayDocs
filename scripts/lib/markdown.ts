@@ -2,8 +2,8 @@
 // text, and links into the engine's code.
 import { existsSync, readFileSync } from 'node:fs';
 
-/** A value of a front matter field: text, a number, a date (written as a YAML timestamp) or a map of those. */
-export type FrontMatterValue = string | number | Date | { readonly [key: string]: string | number };
+/** A value of a front matter field: text, a number, a flag, a date (a YAML timestamp) or a map of those. */
+export type FrontMatterValue = string | number | boolean | Date | { readonly [key: string]: string | number };
 
 /** A page's front matter split from its body: its raw text, its flat `key: value` fields, and the rest. */
 export interface ParsedPage {
@@ -30,9 +30,9 @@ export function escapeHtml(text: string): string {
     return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function formatValue(value: string | number | Date): string {
+function formatValue(value: string | number | boolean | Date): string {
     if (value instanceof Date) return value.toISOString();
-    return typeof value === 'number' ? String(value) : JSON.stringify(value);
+    return typeof value === 'string' ? JSON.stringify(value) : String(value);
 }
 
 /** Front matter between `---` lines; fields left undefined are left out. */

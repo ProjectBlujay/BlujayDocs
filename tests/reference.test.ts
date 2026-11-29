@@ -111,7 +111,7 @@ test('a class page marks what has no comment quietly, what is deprecated, and de
     const page = classPage(button, pages, context(model));
     assert.match(
         page,
-        /^---\ntitle: "Blu::Widgets::Button"\ndescription: "A button that can be pressed\."\nstatus: "Beta"\n/,
+        /^---\ntitle: "Blu::Widgets::Button"\ndescription: "A button that can be pressed\."\nexcerpt: true\nstatus: "Beta"\n/,
     );
     assert.match(page, /\| \[`Release`\]\(#m-release\) \| <span class="undocumented">Not documented yet<\/span> \|/);
     assert.match(

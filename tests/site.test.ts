@@ -6,6 +6,7 @@ import type { StarlightRouteData } from '@astrojs/starlight/route-data';
 import { fallbackModuleId, placeModule, placementOfGroup } from '../scripts/lib/domains.ts';
 import { planSidebar } from '../scripts/sidebar.ts';
 import { homeTiles } from '../scripts/sync/generated.ts';
+import { bannerSummary } from '../src/banner.ts';
 import { breadcrumbsOf } from '../src/breadcrumbs.ts';
 import { trimmedSidebar, trimReferences } from '../src/routeData.ts';
 import { temporaryFolder, writeFiles } from './helpers.ts';
@@ -156,4 +157,11 @@ test('the home page’s tiles link only pages that exist, and a "Coming from" ti
     const comingFrom = homeTiles({ titles: withUnreal, cards: [], hasReference: true }, new Set(['writing-a-page']));
     assert.equal(comingFrom[1]?.title, 'Coming from Unreal or Unity');
     assert.ok(comingFrom.some((tile) => tile.title === 'Look up the API'));
+});
+
+test('the banner shows a page\u2019s own description, never an excerpt of its first sentence', () => {
+    assert.equal(bannerSummary({ description: 'Its own words.' }), 'Its own words.');
+    assert.equal(bannerSummary({ description: 'The first sentence.', excerpt: true }), undefined);
+    assert.equal(bannerSummary({}), undefined);
+    assert.equal(bannerSummary({ description: '' }), undefined);
 });

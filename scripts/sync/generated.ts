@@ -56,6 +56,7 @@ export function generatedLanding(module: IndexedModule, title: string): string {
         formatFrontMatter({
             title,
             description: generatedSummary(module),
+            excerpt: module.overview ? true : undefined,
             status: module.status || undefined,
         }),
         module.overview,

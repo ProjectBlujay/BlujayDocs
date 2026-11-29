@@ -896,9 +896,11 @@ site-search button[data-open-modal]:hover {
     margin-inline: auto;
 }
 
+/* Mermaid's look draws a light gray shadow under each node, made for a white page; here it's the theme's dark edge. */
 .diagram :is(.node rect, .node polygon, .node circle, .node path) {
     stroke: var(--blujay-diagram-node-border) !important;
     stroke-width: 1px !important;
+    filter: drop-shadow(0 2px 4px var(--blujay-soft-edge)) !important;
 }
 
 .diagram :is(.nodeLabel, .label, .edgeLabel, text) {

@@ -32,13 +32,15 @@ export function convertPage(docsPath: string, source: string, settings: PageSett
     // The first "# " heading, when it opens the page, is the title Starlight already shows.
     const first = /^\s*# (.+)\n+/.exec(page.body);
     const heading = first?.[1]?.trim() ?? '';
-    const body = first ? page.body.slice(first[0].length) : page.body;
+    const body = (first ? page.body.slice(first[0].length) : page.body).replace(/^\n+/, '');
     const title = page.fields.get('title') ?? (heading || path.posix.basename(docsPath, '.md'));
     const summary = page.fields.get('description') ?? firstSentence(body);
 
     const added = formatFrontMatter({
         title: page.fields.has('title') ? undefined : title,
         description: page.fields.has('description') || !summary ? undefined : summary,
+        // A summary taken from the page's own first sentence is for search and link previews; the banner leaves it out.
+        excerpt: page.fields.has('description') || !summary ? undefined : true,
         lastUpdated: page.fields.has('lastUpdated') ? undefined : settings.lastUpdated,
         editUrl: page.fields.has('editUrl') || !settings.editUrl ? undefined : `${settings.editUrl}/docs/${docsPath}`,
     })

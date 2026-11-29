@@ -1,10 +1,13 @@
 // Takes screenshots of the built site for review: a few pages at several widths, in dark and light, into screenshots/
-// (git-ignored). It serves dist/ itself, so run it after npm run build.
+// (git-ignored). It serves dist/ itself, so run it after npm run build. With --set=features it takes the newer
+// features instead, at 1600 and 1920 px: the banner and headings, a code block's file tab, an API name's hover card
+// and a guide's steps.
 //
-//     node scripts/take-screenshots.ts
+//     node scripts/take-screenshots.ts [--set=features]
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import path from 'node:path';
+import { parseArgs } from 'node:util';
 import { nodeModulesChromium } from './lib/browser.ts';
 import { ok } from './lib/result.ts';
 import { finishRun } from './lib/run.ts';
@@ -48,7 +51,47 @@ await new Promise<void>((resolve) => server.listen(4399, '127.0.0.1', resolve));
 const browser = await (await nodeModulesChromium()).launch();
 mkdirSync(output, { recursive: true });
 const shots: string[] = [];
-for (const theme of ['dark', 'light'] as const) {
+const { values: options } = parseArgs({ options: { set: { type: 'string', default: 'pages' } } });
+
+// The newer features, each at the two widths they were checked at, in both schemes.
+const guide = '/modules/framework/guides/log-from-your-module/';
+const features = options.set === 'features';
+for (const theme of features ? (['dark', 'light'] as const) : []) {
+    for (const width of [1600, 1920]) {
+        const context = await browser.newContext({ viewport: { width, height: 1000 }, colorScheme: theme });
+        await context.addInitScript((chosen) => localStorage.setItem('starlight-theme', chosen), theme);
+        const tab = await context.newPage();
+        const shoot = async (name: string): Promise<void> => {
+            const file = path.join(output, `feature-${name}-${width}-${theme}.png`);
+            await tab.screenshot({ path: file });
+            shots.push(file);
+        };
+
+        await tab.goto(`http://127.0.0.1:4399${guide}`, { waitUntil: 'networkidle' });
+        await shoot('banner-and-steps');
+
+        const frame = tab.locator('.expressive-code .frame.has-title').first();
+        if ((await frame.count()) > 0) {
+            await frame.scrollIntoViewIfNeeded();
+            await frame.hover();
+            await tab.waitForTimeout(250);
+            await shoot('code-tab');
+        }
+
+        const apiLink = tab.locator('a.api-link').first();
+        if ((await apiLink.count()) > 0) {
+            await apiLink.scrollIntoViewIfNeeded();
+            await tab.mouse.move(0, 0);
+            await apiLink.hover();
+            await tab.waitForTimeout(700);
+            await shoot('hover-card');
+        }
+
+        await context.close();
+    }
+}
+
+for (const theme of features ? [] : (['dark', 'light'] as const)) {
     const sizes = [
         ...widths.map((width) => ({ name: String(width), width, height: 1100 })),
         { name: 'phone', width: 390, height: 844 },
@@ -83,6 +126,13 @@ for (const theme of ['dark', 'light'] as const) {
 }
 
 // The full-screen viewer, once, in dark.
+if (features) {
+    await browser.close();
+    server.close();
+    finishRun(ok({ summary: shots, warnings: [] }));
+    process.exit();
+}
+
 const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, colorScheme: 'dark' });
 const tab = await context.newPage();
 await tab.goto('http://127.0.0.1:4399/learn/01-a-frame-end-to-end/', { waitUntil: 'networkidle' });
