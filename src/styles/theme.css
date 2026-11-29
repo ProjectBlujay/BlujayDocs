@@ -445,18 +445,16 @@ site-search button[data-open-modal]:hover {
     isolation: isolate;
     padding: 2rem 2.75rem 2.75rem;
     border-radius: 6px;
-    box-shadow:
-        0 0 0 1px var(--blujay-sheet-edge),
-        0 2px 18px var(--blujay-soft-edge);
+    box-shadow: 0 0 0 1px var(--blujay-sheet-edge);
 }
 
-/* The fill fades out toward the outline, eased, so the shade sits in the middle and the outline stays crisp. */
+/* The fill is full up to the outline, then fades into the backdrop outside it, eased, over a feather around the
+   sheet. */
 .content-panel + .content-panel > .sl-container::before {
     content: "";
     position: absolute;
     z-index: -1;
-    inset: 0;
-    border-radius: inherit;
+    inset: calc(-1 * var(--blujay-sheet-feather));
     background: var(--blujay-sheet);
     pointer-events: none;
     -webkit-mask-image:
