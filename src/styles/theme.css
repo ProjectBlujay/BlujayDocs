@@ -88,7 +88,7 @@
 
     /* Layout: the "On this page" column's width, and the width of body text. Code and tables may go wider. */
     --blujay-toc-width: 14.5rem;
-    --blujay-reading-width: 52rem;
+    --blujay-reading-width: 64rem;
 
     /* Statuses and labels. */
     --blujay-experimental: oklch(0.8 0.13 70);
@@ -228,7 +228,7 @@ body {
 
 @media (min-width: 72rem) {
     :root {
-        --sl-content-width: 72rem;
+        --sl-content-width: 84rem;
     }
 
     .right-sidebar-container {
