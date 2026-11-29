@@ -1,31 +1,42 @@
 {
-  "name": "blujay-docs",
-  "type": "module",
-  "version": "0.0.1",
-  "scripts": {
-    "sync": "node scripts/sync.ts",
-    "reference": "node scripts/reference.ts",
-    "dev": "npm run sync && astro dev",
-    "build": "npm run sync && npm run reference && astro build && npm run check-links",
-    "preview": "astro preview",
-    "check-links": "node scripts/check-links.ts",
-    "typecheck": "astro sync && tsc --noEmit",
-    "astro": "astro"
-  },
-  "dependencies": {
-    "@astrojs/react": "^7.1.9",
-    "@astrojs/starlight": "^0.43.2",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "astro": "^7.3.6",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "sharp": "^0.35.3"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.11",
-    "fast-xml-parser": "^5.12.1",
-    "typescript": "^7.0.2"
-  },
-  "private": true
+    "name": "blujay-docs",
+    "type": "module",
+    "version": "0.0.1",
+    "scripts": {
+        "sync": "node scripts/sync.ts",
+        "reference": "node scripts/reference.ts",
+        "dev": "npm run sync && astro dev",
+        "build": "npm run reference && npm run sync && astro build && npm run check-links",
+        "preview": "astro preview",
+        "check-links": "node scripts/check-links.ts",
+        "spelling": "node scripts/check-spelling.ts",
+        "format": "biome check --write .",
+        "lint": "biome ci .",
+        "typecheck": "astro sync && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.declarations.json",
+        "test": "node --test --import ./tests/setup.ts \"tests/**/*.test.ts\"",
+        "check:fast": "npm run lint && npm run spelling && npm run typecheck && npm test",
+        "check": "npm run check:fast && npm run build",
+        "postinstall": "node scripts/install-browser.ts",
+        "prepare": "git config core.hooksPath .githooks",
+        "astro": "astro"
+    },
+    "dependencies": {
+        "@astrojs/react": "^7.1.9",
+        "@astrojs/starlight": "^0.43.2",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "astro": "^7.3.6",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "sharp": "^0.35.3"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "2.6.9",
+        "@types/node": "^26.6.11",
+        "fast-xml-parser": "^5.12.1",
+        "mermaid-isomorphic": "^3.1.0",
+        "playwright": "^1.65.1",
+        "typescript": "^7.0.2"
+    },
+    "private": true
 }

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen version="1.18.0">
+  <compounddef id="class_blu_1_1_detail_1_1_helper" kind="class" prot="public">
+    <compoundname>Blu::Detail::Helper</compoundname>
+    <briefdescription><para>Another detail.</para></briefdescription>
+    <detaileddescription></detaileddescription>
+    <location file="C:/engine/Engine/Widgets/include/Blu/Widgets/Button.h" line="6"/>
+  </compounddef>
+</doxygen>

@@ -1,0 +1,7 @@
+{
+    "//": "The site's own code with every export's type written out; Astro's content config is left out, since its type is Astro's to infer.",
+    "extends": "./tsconfig.json",
+    "include": ["scripts/**/*.ts", "tests/**/*.ts", "src/**/*.ts", "src/**/*.tsx", "astro.config.ts"],
+    "exclude": ["dist", "node_modules", ".cache", "src/content.config.ts"],
+    "compilerOptions": { "allowJs": false, "declaration": true, "isolatedDeclarations": true }
+}

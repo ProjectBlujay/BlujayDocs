@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen version="1.18.0">
+  <compounddef id="group___module___widgets" kind="group">
+    <compoundname>Module_Widgets</compoundname>
+    <title>Widgets</title>
+    <innerclass refid="class_blu_1_1_widgets_1_1_button" prot="public">Blu::Widgets::Button</innerclass>
+    <innerclass refid="class_blu_1_1_widgets_1_1_private_1_1_impl" prot="public">Blu::Widgets::Private::Impl</innerclass>
+    <innerclass refid="class_blu_1_1_detail_1_1_helper" prot="public">Blu::Detail::Helper</innerclass>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="group___widgets_1_make_button" prot="public" static="no" virt="non-virtual">
+        <type>Result&lt; Button &gt;</type>
+        <definition>Result&lt; Button &gt; Blu::Widgets::MakeButton</definition>
+        <argsstring>(const Button::Desc &amp;Desc)</argsstring>
+        <name>MakeButton</name>
+        <qualifiedname>Blu::Widgets::MakeButton</qualifiedname>
+        <briefdescription><para>Makes a button.</para></briefdescription>
+        <detaileddescription></detaileddescription>
+        <location file="C:/engine/Engine/Widgets/include/Blu/Widgets/Button.h" line="40"/>
+      </memberdef>
+      <memberdef kind="function" id="group___widgets_1_declare_logger" prot="public" static="no" virt="non-virtual">
+        <type></type>
+        <definition>Blu::Widgets::BLU_DECLARE_LOGGER</definition>
+        <argsstring>(LogWidgets)</argsstring>
+        <name>BLU_DECLARE_LOGGER</name>
+        <qualifiedname>Blu::Widgets::BLU_DECLARE_LOGGER</qualifiedname>
+        <briefdescription></briefdescription>
+        <detaileddescription></detaileddescription>
+        <location file="C:/engine/Engine/Widgets/include/Blu/Widgets/Button.h" line="12"/>
+      </memberdef>
+      <memberdef kind="function" id="group___widgets_1_poke" prot="public" static="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void Blu::Widgets::Private::Poke</definition>
+        <argsstring>()</argsstring>
+        <name>Poke</name>
+        <qualifiedname>Blu::Widgets::Private::Poke</qualifiedname>
+        <briefdescription></briefdescription>
+        <detaileddescription></detaileddescription>
+        <location file="C:/engine/Engine/Widgets/include/Blu/Widgets/Button.h" line="50"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription></briefdescription>
+    <detaileddescription></detaileddescription>
+  </compounddef>
+</doxygen>

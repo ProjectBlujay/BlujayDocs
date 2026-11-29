@@ -1,0 +1,17 @@
+---
+// Replaces Starlight's title with the page banner: breadcrumbs that follow the sidebar's tree, the title, the page's
+// summary (its description) and its status.
+import { breadcrumbsOf } from '../breadcrumbs.ts';
+import { PageBanner } from './PageBanner.tsx';
+
+const route = Astro.locals.starlightRoute;
+const crumbs = breadcrumbsOf(route.sidebar, import.meta.env.BASE_URL);
+---
+
+<PageBanner
+    crumbs={crumbs}
+    title={route.entry.data.title}
+    titleId="_top"
+    summary={route.entry.data.description}
+    status={route.entry.data.status}
+/>

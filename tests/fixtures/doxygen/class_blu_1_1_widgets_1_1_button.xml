@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen version="1.18.0">
+  <compounddef id="class_blu_1_1_widgets_1_1_button" kind="class" prot="public">
+    <compoundname>Blu::Widgets::Button</compoundname>
+    <innerclass refid="struct_blu_1_1_widgets_1_1_button_1_1_desc" prot="public">Blu::Widgets::Button::Desc</innerclass>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="button_1_copy" prot="public" static="no" virt="non-virtual">
+        <type></type>
+        <definition>Blu::Widgets::Button::Button</definition>
+        <argsstring>(const Button &amp;)=delete</argsstring>
+        <name>Button</name>
+        <qualifiedname>Blu::Widgets::Button::Button</qualifiedname>
+        <briefdescription></briefdescription>
+        <detaileddescription></detaileddescription>
+        <location file="C:/engine/Engine/Widgets/include/Blu/Widgets/Button.h" line="18"/>
+      </memberdef>
+      <memberdef kind="function" id="button_1_press" prot="public" static="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void Blu::Widgets::Button::Press</definition>
+        <argsstring>()</argsstring>
+        <name>Press</name>
+        <qualifiedname>Blu::Widgets::Button::Press</qualifiedname>
+        <briefdescription><para>Presses the button.</para></briefdescription>
+        <detaileddescription></detaileddescription>
+        <location file="C:/engine/Engine/Widgets/include/Blu/Widgets/Button.h" line="20"/>
+      </memberdef>
+      <memberdef kind="function" id="button_1_release" prot="public" static="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void Blu::Widgets::Button::Release</definition>
+        <argsstring>()</argsstring>
+        <name>Release</name>
+        <qualifiedname>Blu::Widgets::Button::Release</qualifiedname>
+        <briefdescription></briefdescription>
+        <detaileddescription></detaileddescription>
+        <location file="C:/engine/Engine/Widgets/include/Blu/Widgets/Button.h" line="22"/>
+      </memberdef>
+      <memberdef kind="function" id="button_1_click" prot="public" static="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void Blu::Widgets::Button::Click</definition>
+        <argsstring>()</argsstring>
+        <name>Click</name>
+        <qualifiedname>Blu::Widgets::Button::Click</qualifiedname>
+        <briefdescription><para>Clicks the button.</para></briefdescription>
+        <detaileddescription><para><xrefsect id="deprecated_1_deprecated000001"><xreftitle>Deprecated</xreftitle><xrefdescription></xrefdescription></xrefsect></para></detaileddescription>
+        <location file="C:/engine/Engine/Widgets/include/Blu/Widgets/Button.h" line="24"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-attrib">
+      <memberdef kind="variable" id="button_1_m_pressed" prot="private" static="no">
+        <type>bool</type>
+        <definition>bool Blu::Widgets::Button::m_pressed</definition>
+        <argsstring></argsstring>
+        <name>m_pressed</name>
+        <briefdescription></briefdescription>
+        <detaileddescription></detaileddescription>
+        <location file="C:/engine/Engine/Widgets/include/Blu/Widgets/Button.h" line="30"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription><para>A button that can be pressed.</para></briefdescription>
+    <detaileddescription></detaileddescription>
+    <location file="C:/engine/Engine/Widgets/include/Blu/Widgets/Button.h" line="15"/>
+  </compounddef>
+</doxygen>

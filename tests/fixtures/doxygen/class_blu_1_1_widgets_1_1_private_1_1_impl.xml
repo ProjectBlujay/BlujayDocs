@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen version="1.18.0">
+  <compounddef id="class_blu_1_1_widgets_1_1_private_1_1_impl" kind="class" prot="public">
+    <compoundname>Blu::Widgets::Private::Impl</compoundname>
+    <briefdescription><para>An implementation detail.</para></briefdescription>
+    <detaileddescription></detaileddescription>
+    <location file="C:/engine/Engine/Widgets/include/Blu/Widgets/Button.h" line="5"/>
+  </compounddef>
+</doxygen>

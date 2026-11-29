@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen version="1.18.0">
+  <compounddef id="group___module___mystery" kind="group">
+    <compoundname>Module_Mystery</compoundname>
+    <title>Mystery</title>
+    <innerclass refid="class_blu_1_1_gadget" prot="public">Blu::Gadget</innerclass>
+    <briefdescription></briefdescription>
+    <detaileddescription></detaileddescription>
+  </compounddef>
+</doxygen>

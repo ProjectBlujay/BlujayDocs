@@ -1,0 +1,138 @@
+// One engine docs page as a site page: its front matter completed (title, summary, last change, edit link), its first
+// heading dropped (Starlight shows the title), its links to .md pages turned into the site's routes, its links into
+// the engine's code into source-browser links or code text, and its first mention of each documented name linked to
+// that name's reference entry.
+import path from 'node:path';
+import { codeLink, firstSentence, formatFrontMatter, parsePage } from '../lib/markdown.ts';
+import { contentPathOf, relativeUrl, routeOf } from '../lib/paths.ts';
+import type { SymbolTarget } from '../lib/site-index.ts';
+
+/** What converting a page needs beyond the page itself. */
+export interface PageSettings {
+    readonly sourceUrl: string;
+    readonly editUrl: string;
+    readonly symbols: Readonly<Record<string, SymbolTarget>>;
+    /** When the page last changed in the engine's git, if known. */
+    readonly lastUpdated: Date | undefined;
+}
+
+/** A page converted, with its title and summary for lists elsewhere. */
+export interface ConvertedPage {
+    readonly title: string;
+    readonly summary: string;
+    readonly text: string;
+}
+
+const imageFile = /\.(png|jpe?g|gif|svg|webp|avif)$/i;
+
+/** Converts an engine docs page given by its path under docs/. */
+export function convertPage(docsPath: string, source: string, settings: PageSettings): ConvertedPage {
+    const page = parsePage(source);
+
+    // The first "# " heading, when it opens the page, is the title Starlight already shows.
+    const first = /^\s*# (.+)\n+/.exec(page.body);
+    const heading = first?.[1]?.trim() ?? '';
+    const body = first ? page.body.slice(first[0].length) : page.body;
+    const title = page.fields.get('title') ?? (heading || path.posix.basename(docsPath, '.md'));
+    const summary = page.fields.get('description') ?? firstSentence(body);
+
+    const added = formatFrontMatter({
+        title: page.fields.has('title') ? undefined : title,
+        description: page.fields.has('description') || !summary ? undefined : summary,
+        lastUpdated: page.fields.has('lastUpdated') ? undefined : settings.lastUpdated,
+        editUrl: page.fields.has('editUrl') || !settings.editUrl ? undefined : `${settings.editUrl}/docs/${docsPath}`,
+    })
+        .replace(/^---\n|---\n$/g, '')
+        .trimEnd();
+    const frontMatter = [page.frontMatter, added].filter(Boolean).join('\n');
+    const route = routeOf(contentPathOf(docsPath));
+    const text = `---\n${frontMatter}\n---\n\n${rewriteLinks(body, docsPath, route, settings)}`;
+    return { title, summary, text };
+}
+
+// A link, or an inline code span (matched so a link around one is taken whole and its code left alone).
+const linkOrCode = /(`+)([^`]*?)\1|(!?)\[([^\]]*)\]\(([^)\s]+)(\s+"[^"]*")?\)/g;
+const fenceLine = /^\s*(```|~~~)/;
+
+/** The body with its links rewritten and its first mention of each documented name linked. */
+export function rewriteLinks(body: string, docsPath: string, route: string, settings: PageSettings): string {
+    const linked = new Set<string>();
+    let inFence = false;
+
+    return body
+        .split('\n')
+        .map((line) => {
+            if (fenceLine.test(line)) {
+                inFence = !inFence;
+                return line;
+            }
+
+            if (inFence) return line;
+
+            const isHeading = /^\s*#/.test(line);
+            return line.replace(
+                linkOrCode,
+                (match, ticks?: string, code?: string, bang?: string, label?: string, target?: string) => {
+                    if (ticks) {
+                        if (isHeading) return match;
+
+                        const mention = mentionLink(code ?? '', route, settings.symbols);
+                        if (!mention || linked.has(mention.key)) return match;
+
+                        linked.add(mention.key);
+                        return `[${match}](${mention.url})`;
+                    }
+
+                    return rewriteLink(
+                        match,
+                        bang ?? '',
+                        label ?? '',
+                        target ?? '',
+                        docsPath,
+                        route,
+                        settings.sourceUrl,
+                    );
+                },
+            );
+        })
+        .join('\n');
+}
+
+/** The reference entry a code span names, if it names one unambiguously, as a URL from the page's route. */
+export function mentionLink(
+    code: string,
+    route: string,
+    symbols: Readonly<Record<string, SymbolTarget>>,
+): { key: string; url: string } | undefined {
+    const name = code.trim().replace(/\(\)$/, '').replace(/<.*>$/, '');
+    const target = Object.hasOwn(symbols, name) ? symbols[name] : undefined;
+    if (!target || target.route === route) return undefined;
+
+    const hash = target.anchor ? `#${target.anchor}` : '';
+    return { key: `${target.route}${hash}`, url: relativeUrl(route, target.route, hash) };
+}
+
+function rewriteLink(
+    match: string,
+    bang: string,
+    label: string,
+    target: string,
+    docsPath: string,
+    route: string,
+    sourceUrl: string,
+): string {
+    if (bang || /^([a-z][a-z0-9+.-]*:|#)/i.test(target)) return match;
+
+    const hashAt = target.indexOf('#');
+    const file = hashAt < 0 ? target : target.slice(0, hashAt);
+    const hash = hashAt < 0 ? '' : target.slice(hashAt);
+    const repoPath = path.posix.normalize(path.posix.join('docs', path.posix.dirname(docsPath), file));
+    if (repoPath.startsWith('../')) return match;
+    if (repoPath.startsWith('docs/') && repoPath.endsWith('.md')) {
+        return `[${label}](${relativeUrl(route, routeOf(contentPathOf(repoPath.slice('docs/'.length))), hash)})`;
+    }
+
+    if (repoPath.startsWith('docs/') && imageFile.test(repoPath)) return match;
+
+    return codeLink(label, repoPath, hash, sourceUrl);
+}

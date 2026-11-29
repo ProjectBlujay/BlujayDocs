@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygenindex version="1.18.0">
+  <compound refid="group___module___widgets" kind="group"><name>Module_Widgets</name></compound>
+  <compound refid="group___module___mystery" kind="group"><name>Module_Mystery</name></compound>
+  <compound refid="namespace_blu" kind="namespace"><name>Blu</name></compound>
+  <compound refid="namespace_blu_1_1_widgets" kind="namespace"><name>Blu::Widgets</name></compound>
+  <compound refid="class_blu_1_1_widgets_1_1_button" kind="class"><name>Blu::Widgets::Button</name></compound>
+  <compound refid="struct_blu_1_1_widgets_1_1_button_1_1_desc" kind="struct"><name>Blu::Widgets::Button::Desc</name></compound>
+  <compound refid="class_blu_1_1_widgets_1_1_private_1_1_impl" kind="class"><name>Blu::Widgets::Private::Impl</name></compound>
+  <compound refid="class_blu_1_1_detail_1_1_helper" kind="class"><name>Blu::Detail::Helper</name></compound>
+  <compound refid="class_blu_1_1_gadget" kind="class"><name>Blu::Gadget</name></compound>
+  <compound refid="_button_8h" kind="file"><name>Button.h</name></compound>
+</doxygenindex>

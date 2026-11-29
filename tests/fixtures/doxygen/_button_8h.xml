@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen version="1.18.0">
+  <compounddef id="_button_8h" kind="file">
+    <compoundname>Button.h</compoundname>
+    <sectiondef kind="define">
+      <memberdef kind="define" id="_button_8h_1_press_all" prot="public" static="no">
+        <name>BLU_PRESS_ALL</name>
+        <param><defname>Buttons</defname></param>
+        <initializer>PressAll(Buttons)</initializer>
+        <briefdescription><para>Presses every button.</para></briefdescription>
+        <detaileddescription></detaileddescription>
+        <location file="C:/engine/Engine/Widgets/include/Blu/Widgets/Button.h" line="8"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription></briefdescription>
+    <detaileddescription></detaileddescription>
+    <location file="C:/engine/Engine/Widgets/include/Blu/Widgets/Button.h"/>
+  </compounddef>
+</doxygen>

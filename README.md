@@ -9,25 +9,30 @@ headers. Never edit a page in this site; edit the engine's docs or its doc comme
 
 ## Use it
 
-Node 22.18 or newer (the scripts are TypeScript that Node runs as it is), npm, CMake and
-[Doxygen](https://www.doxygen.nl) on `PATH` (for the reference).
+Node 22.18 or newer (the scripts are TypeScript that Node runs as it is), npm, git, CMake and
+[Doxygen](https://www.doxygen.nl) on `PATH`.
 
 ```sh
-npm install
-npm run reference   # once, and whenever the headers change: the API reference
+npm install         # the packages, Mermaid's headless browser (into node_modules) and the pre-commit hook
+npm run reference   # once, and whenever the headers change: the API reference and the index the sync reads
 npm run dev         # syncs the pages, then serves the site at http://localhost:4321
-npm run build       # syncs, generates the reference, builds dist/ and checks its links
+npm run build       # the reference, the sync, the site in dist/ with its search index, and the link check
 npm run preview     # serves the built dist/
+npm run check       # format, lint, spelling, types, tests, build and link check: what a commit needs
 ```
 
 | Script | What it does |
 | --- | --- |
-| `npm run sync` | Copies the engine's docs pages and images into `src/content/docs/`. |
-| `npm run reference` | Runs Doxygen and writes the API reference into `src/content/docs/modules/<id>/reference/`. |
+| `npm run reference` | Runs Doxygen and writes the API reference, the coverage page and `.cache/site-index.json`. |
+| `npm run sync` | Copies the engine's docs pages and images into `src/content/docs/`, with what the index adds. |
 | `npm run dev` | Syncs, then runs Astro's dev server, which re-syncs whenever a file in the engine's `docs/` changes. |
-| `npm run build` | Syncs, generates the reference, builds the site into `dist/` with its Pagefind search index, then checks the links. |
+| `npm run build` | The reference, the sync, the site in `dist/` with its Pagefind search, then the link check. |
 | `npm run check-links` | Checks that every link between the built pages, and its `#anchor`, resolves. |
-| `npm run typecheck` | Type-checks the scripts and the site (TypeScript, strict). |
+| `npm run spelling` | Checks the site's own files for British spellings. |
+| `npm run lint` / `format` | Biome's format and lint check, or its fixes written. |
+| `npm run typecheck` | TypeScript, strict, and every export's type written out. |
+| `npm test` | The tests, on Node's own runner. |
+| `npm run check:fast` / `check` | Lint, spelling, types and tests; `check` adds the build and link check. |
 
 The sidebar is read from the content folder when the config loads, so after `npm run reference` while the dev server
 runs, restart it to see the reference in the sidebar.
@@ -38,40 +43,100 @@ runs, restart it to see the reference in the sidebar.
 | --- | --- | --- |
 | `BLUJAY_ENGINE` | `../BlujayEngine` | The engine's repository, relative to this folder or absolute. |
 | `BLUJAY_SOURCE_URL` | unset | A source browser's base URL, such as a GitHub blob URL (`https://github.com/<owner>/<repo>/blob/main`). Links into the engine's code go there, with `#L12` line anchors kept. Unset, they become the path as code text, so nothing links to a page that isn't there. |
+| `BLUJAY_EDIT_URL` | unset | An editor's base URL for the engine's files (`https://github.com/<owner>/<repo>/edit/main`). Set, each page has an "Edit page" link to its source: a page its file under `docs/`, a reference page its header. |
 
-The accent color is one variable, `--blujay-accent-hue` in `src/styles/theme.css`.
+The look is `src/styles/theme.css`, driven by the custom properties at its top.
+
+## The layout
+
+- **The sidebar** (`scripts/sidebar.ts`): Home, Learn, the modules grouped by domain, then the whole engine's
+  Reference (its overview and the coverage page). The domains and each module's id and title are one table,
+  `scripts/lib/domains.ts`; a module the table doesn't name goes under "Other", and the reference and the build warn.
+  Each module is a collapsible branch in a fixed order: Overview, Tutorials, Concepts, Guides, Internals,
+  Troubleshooting, Reference, then its submodules. A module's reference pages show in the sidebar only on that
+  module's pages (`src/routeData.ts`), so a page doesn't carry a link to every reference page.
+- **The page banner** (`src/components/PageTitle.astro`, `PageBanner.tsx`, `src/breadcrumbs.ts`): breadcrumbs that
+  follow the tree, the title, a one-line summary (the page's `description`, or its first sentence) and the status
+  (Experimental, Beta or Stable) from the page's front matter, or its module's on reference pages.
+- **A module's page**: the engine's `index.md`, then "Using the module" (the CMake a game on an installed engine
+  writes, with the module's imported target from its `CMakeLists.txt`) and "Classes" (from the reference). A module
+  the engine's docs have no page for gets a generated one with the same sections and its namespace's doc comment.
+- **The home page**: `docs/README.md`'s opening, then tiles for each kind of reader, then the modules as cards by
+  domain, then the README's other sections. Its "The modules" section is left out, since the cards list every
+  module. A "Coming from Unreal or Unity" tile appears when the engine's docs have a page whose name says so.
+- **Freshness**: each page's "Last updated" from the engine's git, an "Edit page" link with `BLUJAY_EDIT_URL`, and the
+  engine commit the site was built from in the footer.
+
+## Addresses never move
+
+A page's address mirrors the tree: `/modules/<id>/` for a module, `/modules/<id>/guides/<page>/` for its pages,
+`/modules/<id>/reference/classes/<class>/` for its reference. A module's id is fixed in `scripts/lib/domains.ts`
+(or by its docs folder in the engine), and a page's by its file name in the engine's `docs/`. An address, once
+published, never moves: a page that must move gets a redirect from its old address in `astro.config.ts`'s
+`redirects`, in the same change.
 
 ## How the pages are made
 
-`scripts/sync.ts` copies `docs/**/*.md` and their images into `src/content/docs/` (git-ignored). `docs/README.md`
-becomes the home page and each folder's `README.md` its folder's index. A page without front matter gets its title from
-its first `#` heading, and every page's first heading goes, since Starlight shows the title. Links to `.md` pages become
-the site's routes, relative so the site works under any base path, with their anchors kept; links into the engine's
-code follow `BLUJAY_SOURCE_URL`. The pages stay Markdown (not MDX), so their HTML comments, such as
-`<!-- example: ... -->`, pass through harmlessly.
+`scripts/sync.ts` copies `docs/**/*.md` and their images into `src/content/docs/` (git-ignored), through
+`scripts/sync/page.ts`:
+
+- `docs/README.md` becomes the home page and each folder's `README.md` its folder's index.
+- A page without front matter gets its title from its first `#` heading, and every page's first heading goes, since
+  the banner shows the title; a page without a `description` gets its first sentence as one.
+- Links to `.md` pages become the site's routes, relative so the site works under any base path, with their anchors.
+  Links into the engine's code follow `BLUJAY_SOURCE_URL`.
+- A page's first mention of a documented class, function or macro in inline code links its reference entry:
+  qualified names always, short names only when one declaration has them, never in a heading or a code block.
+- Each ```` ```mermaid ```` block is drawn as a diagram (below).
+
+The pages stay Markdown (not MDX), so their HTML comments, such as `<!-- example: ... -->`, pass through harmlessly.
 
 ## How the reference is made
 
 `scripts/reference.ts` runs Doxygen in the engine's `docs/` folder with the engine's `Doxyfile`, its settings
 overridden on stdin: XML only, written into `.cache/doxygen/` (git-ignored), never into the engine. The Doxyfile's
-filter, `ModuleGroups.cmake`, puts each public header's declarations in a group per module; the script runs a copy of it
-from the cache, with a random suffix on its scratch files (the engine's version names them by the header's path, so two
-Doxygen threads filtering one header at once can delete each other's file).
+filter, `ModuleGroups.cmake`, puts each public header's declarations in a group per module; the script runs a copy of
+it from the cache, with a random suffix on its scratch files (the engine's version names them by the header's path,
+so two Doxygen threads filtering one header at once can delete each other's file).
 
-Each Doxygen group becomes a module: its id is the module's docs folder that `ai/scripts/DocMap.txt` names for the
-group's code folder (`Engine/BluImGui/` gives `blu-imgui`), or the group's name in lowercase. Only the public API is
-written: declarations in namespace `Blu`, outside any `Private` or `Detail` namespace, and their public members. Under
-each module, `reference/`:
+Each Doxygen group becomes a module, its id from the module's docs folder (the engine's `ai/scripts/DocMap.txt`) or
+the domain table. Only the public API is written: declarations in namespace `Blu`, outside any `Private` or `Detail`
+namespace, and their public members. Under each module, `reference/` has:
 
-- `index.md`: the module's namespaces, classes, structs, enums, functions, type aliases, variables and macros, each with
-  its brief, and its coverage: how many public declarations have a doc comment, with the ones that don't listed.
+- `index.md`: the module's namespaces, classes, structs, enums, functions, type aliases, variables and macros, each
+  with its brief, and its coverage line, linked to its row on the coverage page.
 - `classes/`: a page per class or struct: its brief, include line, module and header, overview, declaration, base and
   derived classes, members grouped (construction, functions, static functions, operators, data, nested types, enums)
   in summary tables with a full entry for each below, and "Used in": the docs pages and demos whose code names it.
-- `enums/`, `functions/` (each function's overloads together) and `namespaces/` (what the module declares in each).
+- `enums/`, `functions/` (each function's overloads together) and `namespaces/`.
 
-A declaration without a doc comment still gets its entry, marked "Not documented yet".
+`reference/index.md` lists every module's reference by domain, and `reference/coverage.md` counts each module's and
+each class's documented and total declarations by kind, the biggest gaps first. A declaration without a doc comment
+shows a quiet note that says where to add one (a `///` comment above it in its header); a deprecated one is labeled
+Deprecated, with its reason or a default sentence.
 
-`scripts/` also holds `describe.ts` (Doxygen's description XML to Markdown), `sidebar.ts` (the sidebar from the content
-folder) and `check-links.ts`; `src/routeData.ts` shows a module's reference pages in the sidebar only on that module's
-pages, so each page doesn't carry a link to every reference page.
+The reference also writes `.cache/site-index.json` for the sync: each module's title, status, overview, CMake target
+and classes, and every name a page may link.
+
+## Diagrams
+
+Each ```` ```mermaid ```` block in the engine's pages is drawn when the site is synced, by
+[mermaid-isomorphic](https://github.com/remcohaszing/mermaid-isomorphic) in a headless Chromium that `npm install`
+puts in `node_modules`. Each drawing is kept in `.cache/diagrams/` by its source's hash, so only a new or changed
+diagram starts the browser. A diagram that can't be drawn stays a code block, and the sync warns.
+
+## Demos, later
+
+The engine's examples are moving into demos (`Demos/<Module>/<Demo>/source/Main.cpp`). Today "Used in" lists a demo by
+its source file. Once the demos land, each gets a page under its module (`/modules/<id>/demos/<demo>/`: what it shows,
+a picture, its controls, its source, and how to build and run it), "Used in" links those pages, and the home page gets
+a demo gallery by module.
+
+## Layout of this repository
+
+- `scripts/`: the sync, the reference, the sidebar and the checks; `scripts/lib/` holds what they share,
+  `scripts/sync/` and `scripts/reference/` their parts.
+- `src/`: the content config, the components that replace Starlight's title and footer, the route middleware and the
+  theme.
+- `tests/`: the tests and their fixtures.
+- `docs/code-style.md`: the code style. `AGENTS.md`: the rules for agents.

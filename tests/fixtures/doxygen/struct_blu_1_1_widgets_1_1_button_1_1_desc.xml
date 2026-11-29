@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen version="1.18.0">
+  <compounddef id="struct_blu_1_1_widgets_1_1_button_1_1_desc" kind="struct" prot="public">
+    <compoundname>Blu::Widgets::Button::Desc</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="desc_1_label" prot="public" static="no">
+        <type>std::string</type>
+        <definition>std::string Blu::Widgets::Button::Desc::Label</definition>
+        <argsstring></argsstring>
+        <name>Label</name>
+        <qualifiedname>Blu::Widgets::Button::Desc::Label</qualifiedname>
+        <briefdescription></briefdescription>
+        <detaileddescription></detaileddescription>
+        <location file="C:/engine/Engine/Widgets/include/Blu/Widgets/Button.h" line="17"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription></briefdescription>
+    <detaileddescription></detaileddescription>
+    <location file="C:/engine/Engine/Widgets/include/Blu/Widgets/Button.h" line="16"/>
+  </compounddef>
+</doxygen>

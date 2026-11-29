@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen version="1.18.0">
+  <compounddef id="namespace_blu_1_1_widgets" kind="namespace">
+    <compoundname>Blu::Widgets</compoundname>
+    <briefdescription><para>Buttons and the like.</para></briefdescription>
+    <detaileddescription></detaileddescription>
+  </compounddef>
+</doxygen>

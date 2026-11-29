@@ -1,0 +1,9 @@
+---
+// Starlight's footer (edit link, last update, previous and next), with the engine commit the site was built from.
+import Default from '@astrojs/starlight/components/Footer.astro';
+
+const builtFrom = import.meta.env.BLUJAY_BUILT_FROM;
+---
+
+<Default />
+{builtFrom && <p class="built-from">{builtFrom}</p>}

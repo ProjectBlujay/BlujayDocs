@@ -1,0 +1,4 @@
+#!/bin/sh
+# The fast half of npm run check before every commit: format, lint, spelling, types and tests. The build and its link
+# check (npm run check) take minutes, so they run by hand before a commit that changes pages or the reference.
+exec npm run --silent check:fast

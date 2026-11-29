@@ -24,3 +24,5 @@ pnpm-debug.log*
 src/content/docs/
 # Doxygen's output
 .cache/
+# screenshots of the site for review
+screenshots/

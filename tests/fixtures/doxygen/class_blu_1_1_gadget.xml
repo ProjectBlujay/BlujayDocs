@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen version="1.18.0">
+  <compounddef id="class_blu_1_1_gadget" kind="class" prot="public">
+    <compoundname>Blu::Gadget</compoundname>
+    <briefdescription><para>A gadget of a module the domain table doesn't name.</para></briefdescription>
+    <detaileddescription></detaileddescription>
+    <location file="C:/engine/Engine/Mystery/include/Blu/Mystery/Gadget.h" line="5"/>
+  </compounddef>
+</doxygen>

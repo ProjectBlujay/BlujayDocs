@@ -1,22 +1,180 @@
 /* Starlight's own theme, with the accent from one variable: its hue, in OKLCH degrees (235 is a blue jay's blue). */
 :root {
     --blujay-accent-hue: 235;
-}
-
-:root {
     --sl-color-accent-low: oklch(0.3 0.08 var(--blujay-accent-hue));
     --sl-color-accent: oklch(0.65 0.15 var(--blujay-accent-hue));
     --sl-color-accent-high: oklch(0.9 0.05 var(--blujay-accent-hue));
+    --blujay-experimental: oklch(0.72 0.15 60);
+    --blujay-beta: oklch(0.72 0.13 200);
+    --blujay-stable: oklch(0.72 0.15 150);
+    --blujay-deprecated: oklch(0.65 0.18 25);
+    --blujay-diagram-background: oklch(0.97 0 0);
 }
 
-:root[data-theme='light'] {
+:root[data-theme="light"] {
     --sl-color-accent-low: oklch(0.92 0.04 var(--blujay-accent-hue));
     --sl-color-accent: oklch(0.5 0.16 var(--blujay-accent-hue));
     --sl-color-accent-high: oklch(0.3 0.1 var(--blujay-accent-hue));
+    --blujay-experimental: oklch(0.55 0.15 60);
+    --blujay-beta: oklch(0.5 0.12 200);
+    --blujay-stable: oklch(0.5 0.14 150);
+    --blujay-deprecated: oklch(0.52 0.19 25);
+}
+
+/* The page banner: breadcrumbs, title, status and summary on a band of the accent's low tone. */
+.page-banner {
+    margin: 1rem 0 0;
+    padding: 1rem 1.25rem;
+    border-radius: 0.5rem;
+    border-inline-start: 4px solid var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+}
+
+.breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--sl-text-sm);
+}
+
+.breadcrumbs li + li::before {
+    content: "\203A";
+    margin-inline-end: 0.25rem;
+    color: var(--sl-color-gray-3);
+}
+
+.breadcrumbs a {
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+    color: var(--sl-color-white);
+    text-decoration: underline;
+}
+
+.page-banner-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.page-banner h1 {
+    margin: 0.25rem 0 0;
+    font-size: var(--sl-text-h1);
+    line-height: var(--sl-line-height-headings);
+    font-weight: 600;
+    color: var(--sl-color-white);
+}
+
+.page-banner-summary {
+    margin: 0.5rem 0 0;
+    color: var(--sl-color-gray-2);
+}
+
+/* A status (Experimental, Beta, Stable) and the Deprecated label. */
+.status-badge,
+.badge-deprecated {
+    display: inline-block;
+    padding: 0.05rem 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+.status-experimental {
+    color: var(--blujay-experimental);
+}
+
+.status-beta {
+    color: var(--blujay-beta);
+}
+
+.status-stable {
+    color: var(--blujay-stable);
+}
+
+.badge-deprecated {
+    color: var(--blujay-deprecated);
 }
 
 /* A declaration without a doc comment: a gap to see, not an error. */
 .undocumented {
     color: var(--sl-color-gray-3);
     font-style: italic;
+}
+
+.undocumented-callout {
+    padding: 0.5rem 0.75rem;
+    border-inline-start: 3px solid var(--sl-color-gray-5);
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+}
+
+/* The home page's tiles for each kind of reader, and the modules' cards. */
+.reader-tiles,
+.module-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 1rem;
+}
+
+.reader-tile,
+.module-card {
+    padding: 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    background: var(--sl-color-black);
+}
+
+.reader-tile h3 {
+    margin: 0;
+    font-size: var(--sl-text-lg);
+}
+
+.reader-tile p {
+    margin: 0.5rem 0;
+    color: var(--sl-color-gray-2);
+}
+
+.reader-tile ul {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+}
+
+.module-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+}
+
+.module-card strong {
+    color: var(--sl-color-white);
+}
+
+.module-card:hover {
+    border-color: var(--sl-color-accent);
+}
+
+/* Mermaid's diagrams are drawn for a light background, so they sit on one in both themes. */
+pre.mermaid,
+.sl-markdown-content svg[id^="mermaid"] {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background: var(--blujay-diagram-background);
+}
+
+.built-from {
+    margin-top: 1rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    text-align: center;
 }

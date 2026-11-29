@@ -3,117 +3,161 @@
 //
 //     node scripts/sync.ts
 //
-// While copying, a README.md becomes its folder's index (docs/README.md the home page), a page without front matter
-// gets its title from its first "# " heading, the first heading goes (Starlight shows the title), links to .md pages
-// become the site's routes, and links into the engine's code become source-browser links or plain code text.
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, watch, writeFileSync } from 'node:fs';
+// Each page goes through scripts/sync/page.ts. With the reference's index (.cache/site-index.json, from
+// npm run reference), a module's page also gets "Using the module" and "Classes", a module with no page gets a
+// generated one, and the home page gets its reader tiles and module cards.
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, watch } from 'node:fs';
 import path from 'node:path';
-import { codeLink, contentPathOf, contentRoot, engineDocs, relativeUrl, routeOf, toPosix, walk } from './engine.ts';
+import { placeModule } from './lib/domains.ts';
+import { lastChanges } from './lib/git.ts';
+import { contentPathOf, relativePosix, removeEmptyFolders, routeOf, walk, writeIfChanged } from './lib/paths.ts';
+import { fail, ok, type Result } from './lib/result.ts';
+import { finishRun, type RunReport } from './lib/run.ts';
+import { readSettings, type Settings } from './lib/settings.ts';
+import { type IndexedModule, readSiteIndex, type SiteIndex } from './lib/site-index.ts';
+import { drawDiagrams, mermaidSources, withDiagrams } from './sync/diagrams.ts';
+import { generatedLanding, generatedSummary, homePage, landingSections, type ModuleCard } from './sync/generated.ts';
+import { type ConvertedPage, convertPage } from './sync/page.ts';
 
 const imageFile = /\.(png|jpe?g|gif|svg|webp|avif)$/i;
 // The generated reference lives beside the synced pages; the sync leaves it alone.
-const generatedReference = /^modules\/[^/]+\/reference\//;
+const generatedReference = /^(modules\/[^/]+\/reference|reference)\//;
 
-export function syncDocs(): number {
-    if (!existsSync(engineDocs)) {
-        throw new Error(`No engine docs at ${engineDocs}: set BLUJAY_ENGINE to the engine's folder.`);
-    }
+/** A file the sync writes: a page's text, or an image to copy. */
+type Output = { readonly text: string } | { readonly copyFrom: string };
 
-    const outputs = new Map<string, () => void>();
-    for (const file of walk(engineDocs)) {
-        const docsPath = toPosix(path.relative(engineDocs, file));
-        const target = path.join(contentRoot, contentPathOf(docsPath));
-        if (docsPath.endsWith('.md')) {
-            const page = convertPage(docsPath, readFileSync(file, 'utf8'));
-            outputs.set(target, () => writeIfChanged(target, page));
-        } else if (imageFile.test(docsPath)) {
-            outputs.set(target, () => copyFileSync(file, target));
-        }
-    }
-
-    // Stale pages go first, and unchanged ones aren't rewritten, so a running dev server reloads only what changed.
-    if (existsSync(contentRoot)) {
-        for (const file of walk(contentRoot)) {
-            const relative = toPosix(path.relative(contentRoot, file));
-            if (!outputs.has(file) && !generatedReference.test(relative)) rmSync(file);
-        }
-    }
-    for (const [target, write] of outputs) {
-        mkdirSync(path.dirname(target), { recursive: true });
-        write();
-    }
-    return outputs.size;
+/** The files a sync writes, by their path in the content folder, and what it tells its caller. */
+export interface SyncPlan {
+    readonly outputs: ReadonlyMap<string, Output>;
+    readonly summary: readonly string[];
 }
 
-function writeIfChanged(file: string, text: string): void {
-    if (existsSync(file) && readFileSync(file, 'utf8') === text) return;
-    writeFileSync(file, text);
+function moduleTitle(module: IndexedModule): string {
+    const placement = placeModule(module.id, module.title);
+    return placement.parent ? `${placement.parent.title} ${placement.entry.title}` : module.title;
 }
 
-export function convertPage(docsPath: string, source: string): string {
-    let text = source.replace(/\r\n/g, '\n');
-    let frontMatter = '';
-    const fence = /^---\n([\s\S]*?)\n---\n/.exec(text);
-    if (fence) {
-        frontMatter = fence[1];
-        text = text.slice(fence[0].length);
-    }
-
-    // The first "# " heading, when it opens the page, is the title Starlight already shows.
-    let heading = '';
-    const first = /^\s*# (.+)\n+/.exec(text);
-    if (first) {
-        heading = first[1].trim();
-        text = text.slice(first[0].length);
-    }
-    if (!/^title:/m.test(frontMatter)) {
-        const title = heading || path.posix.basename(docsPath, '.md');
-        frontMatter = `title: ${JSON.stringify(title)}${frontMatter ? `\n${frontMatter}` : ''}`;
-    }
-
-    const route = routeOf(contentPathOf(docsPath));
-    return `---\n${frontMatter}\n---\n\n${rewriteLinks(text, docsPath, route)}`;
+/** What a sync reads besides the engine's pages: the reference's index, git's dates and the drawn diagrams. */
+export interface SyncInputs {
+    readonly index: SiteIndex | undefined;
+    readonly changes: ReadonlyMap<string, Date>;
+    readonly diagrams: ReadonlyMap<string, string>;
 }
 
-// A link, or an inline code span (matched so a link inside one is left alone).
-const linkOrCode = /(`+)[^`]*?\1|(!?)\[([^\]]*)\]\(([^)\s]+)(\s+"[^"]*")?\)/g;
+/** Everything a sync writes, from the engine's docs and what else it read. */
+export function planSync(settings: Settings, inputs: SyncInputs): SyncPlan {
+    const { index, changes, diagrams } = inputs;
+    const modules = new Map((index?.modules ?? []).map((module) => [module.id, module]));
+    const symbols = index?.symbols ?? {};
+    const outputs = new Map<string, Output>();
+    const converted = new Map<string, ConvertedPage>();
 
-function rewriteLinks(text: string, docsPath: string, route: string): string {
-    let inFence = false;
-    return text.split('\n').map((line) => {
-        if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
-        if (inFence || /^\s*(```|~~~)/.test(line)) return line;
-        return line.replace(linkOrCode, (match, ticks: string | undefined, bang: string, label: string, target: string) => {
-            if (ticks || bang || /^([a-z][a-z0-9+.-]*:|#)/i.test(target)) return match;
-            const hashAt = target.indexOf('#');
-            const file = hashAt < 0 ? target : target.slice(0, hashAt);
-            const hash = hashAt < 0 ? '' : target.slice(hashAt);
-            const repoPath = path.posix.normalize(path.posix.join('docs', path.posix.dirname(docsPath), file));
-            if (repoPath.startsWith('../')) return match;
-            if (repoPath.startsWith('docs/') && repoPath.endsWith('.md')) {
-                return `[${label}](${relativeUrl(route, routeOf(contentPathOf(repoPath.slice(5))), hash)})`;
-            }
-            if (repoPath.startsWith('docs/') && imageFile.test(repoPath)) return match;
-            return codeLink(label, repoPath, hash);
+    for (const file of walk(settings.engineDocs)) {
+        const docsPath = relativePosix(settings.engineDocs, file);
+        const contentPath = contentPathOf(docsPath);
+        if (imageFile.test(docsPath)) outputs.set(contentPath, { copyFrom: file });
+        if (!docsPath.endsWith('.md')) continue;
+
+        const page = convertPage(docsPath, readFileSync(file, 'utf8'), {
+            sourceUrl: settings.sourceUrl,
+            editUrl: settings.editUrl,
+            symbols,
+            lastUpdated: changes.get(`docs/${docsPath}`),
         });
-    }).join('\n');
+        const moduleId = /^modules\/([^/]+)\/index\.md$/.exec(docsPath)?.[1];
+        const module = moduleId ? modules.get(moduleId) : undefined;
+        const pageText = withDiagrams(page.text, diagrams);
+        const text = module ? `${pageText.trimEnd()}\n\n${landingSections(module, routeOf(contentPath))}\n` : pageText;
+        converted.set(contentPath, page);
+        outputs.set(contentPath, { text });
+    }
+
+    // A module the engine's docs have no page for gets a generated one.
+    for (const module of modules.values()) {
+        const contentPath = `modules/${module.id}/index.md`;
+        if (converted.has(contentPath)) continue;
+
+        const title = moduleTitle(module);
+        converted.set(contentPath, { title, summary: generatedSummary(module), text: '' });
+        outputs.set(contentPath, { text: generatedLanding(module, title) });
+    }
+
+    const home = converted.get('index.md');
+    if (home) {
+        const moduleIds = [...converted.keys()].flatMap(
+            (contentPath) => /^modules\/([^/]+)\/index\.md$/.exec(contentPath)?.[1] ?? [],
+        );
+        const cards: ModuleCard[] = moduleIds.map((id) => {
+            const page = converted.get(`modules/${id}/index.md`);
+            return { id, title: page?.title ?? id, summary: page?.summary ?? '' };
+        });
+        const titles = new Map([...converted].map(([contentPath, page]) => [routeOf(contentPath), page.title]));
+        outputs.set('index.md', { text: homePage(home.text, { titles, cards, hasReference: index !== undefined }) });
+    }
+
+    const pages = [...outputs.values()].filter((output) => 'text' in output).length;
+    return {
+        outputs,
+        summary: [
+            `Synced ${pages} pages and ${outputs.size - pages} images from ${settings.engineDocs}`,
+            ...(index ? [] : ['No reference index yet: npm run reference adds the API reference and the class lists.']),
+        ],
+    };
 }
 
-/** Re-syncs whenever a file under the engine's docs folder changes (for the dev server). */
-export function watchEngineDocs(log: (message: string) => void): void {
+/** Writes a plan into the content folder: stale files go first, and unchanged ones aren't rewritten. */
+export function applySync(contentRoot: string, plan: SyncPlan): void {
+    for (const file of walk(contentRoot)) {
+        const contentPath = relativePosix(contentRoot, file);
+        if (!plan.outputs.has(contentPath) && !generatedReference.test(contentPath)) rmSync(file);
+    }
+
+    removeEmptyFolders(contentRoot);
+
+    for (const [contentPath, output] of plan.outputs) {
+        const target = path.join(contentRoot, contentPath);
+        mkdirSync(path.dirname(target), { recursive: true });
+        if ('text' in output) writeIfChanged(target, output.text);
+        else copyFileSync(output.copyFrom, target);
+    }
+}
+
+/** Syncs the engine's docs into the content folder. */
+export async function syncDocs(settings: Settings): Promise<Result<RunReport>> {
+    if (!existsSync(settings.engineDocs)) {
+        return fail(`No engine docs at ${settings.engineDocs}: set BLUJAY_ENGINE to the engine's folder.`);
+    }
+
+    const index = readSiteIndex(settings.cacheRoot);
+    if (!index.ok) return index;
+
+    const sources = walk(settings.engineDocs)
+        .filter((file) => file.endsWith('.md'))
+        .flatMap((file) => mermaidSources(readFileSync(file, 'utf8')));
+    const diagrams = await drawDiagrams(sources, settings.cacheRoot);
+
+    const changes = lastChanges(settings.engineRoot, ['docs']);
+    const plan = planSync(settings, {
+        index: index.value,
+        changes: changes.ok ? changes.value : new Map(),
+        diagrams: diagrams.svgs,
+    });
+    applySync(settings.contentRoot, plan);
+    return ok({
+        summary: plan.summary,
+        warnings: [...diagrams.warnings, ...(changes.ok ? [] : [`No last-changed dates: ${changes.error}`])],
+    });
+}
+
+/** Re-syncs whenever a file under the engine's docs folder changes, for the dev server; reports through a callback. */
+export function watchEngineDocs(settings: Settings, report: (result: Result<RunReport>) => void): void {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    watch(engineDocs, { recursive: true }, () => {
+    watch(settings.engineDocs, { recursive: true }, () => {
         clearTimeout(timer);
         timer = setTimeout(() => {
-            try {
-                log(`Re-synced ${syncDocs()} files from ${engineDocs}`);
-            } catch (error) {
-                log(`Sync failed: ${String(error)}`);
-            }
+            syncDocs(settings).then(report, (error: unknown) => report(fail(`Sync failed: ${String(error)}`)));
         }, 200);
     });
 }
 
-if (import.meta.main) {
-    console.log(`Synced ${syncDocs()} files from ${engineDocs}`);
-}
+if (import.meta.main) finishRun(await syncDocs(readSettings()));
