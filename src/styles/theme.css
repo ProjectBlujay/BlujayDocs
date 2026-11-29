@@ -56,26 +56,26 @@
     );
     --blujay-selected: linear-gradient(180deg, #5f8fd8 0%, #3f6fbf 50%, #335fae 51%, #3a68b6 100%);
     /* The art behind everything, fixed to the window, for the glass to blur: soft lights and two ribbons, as Windows 7's
-       wallpapers had. Kept dim where text sits, so body text keeps its contrast. */
+       wallpapers had. Kept faint, so it never competes with the glass over it or the text. */
     --blujay-page-backdrop:
         linear-gradient(
             118deg,
             transparent 18%,
-            rgb(110 180 255 / 0.1) 26%,
-            rgb(140 210 255 / 0.16) 29%,
-            rgb(110 180 255 / 0.06) 33%,
+            rgb(110 180 255 / 0.05) 26%,
+            rgb(140 210 255 / 0.08) 29%,
+            rgb(110 180 255 / 0.03) 33%,
             transparent 42%
         ),
         linear-gradient(
             128deg,
             transparent 52%,
-            rgb(80 220 230 / 0.07) 60%,
-            rgb(120 235 240 / 0.12) 62%,
+            rgb(80 220 230 / 0.035) 60%,
+            rgb(120 235 240 / 0.06) 62%,
             transparent 70%
         ),
-        radial-gradient(900px 520px at 88% -6%, rgb(70 130 230 / 0.38), transparent 70%),
-        radial-gradient(700px 600px at -4% 46%, rgb(40 170 200 / 0.26), transparent 70%),
-        radial-gradient(900px 600px at 70% 112%, rgb(90 80 200 / 0.24), transparent 70%);
+        radial-gradient(900px 520px at 88% -6%, rgb(70 130 230 / 0.19), transparent 70%),
+        radial-gradient(700px 600px at -4% 46%, rgb(40 170 200 / 0.13), transparent 70%),
+        radial-gradient(900px 600px at 70% 112%, rgb(90 80 200 / 0.12), transparent 70%);
 
     /* Layout: the "On this page" column's width, and the width of body text. Code and tables may go wider. */
     --blujay-toc-width: 14.5rem;
@@ -131,14 +131,14 @@
         linear-gradient(
             118deg,
             transparent 18%,
-            rgb(255 255 255 / 0.5) 27%,
-            rgb(255 255 255 / 0.75) 29%,
-            rgb(255 255 255 / 0.3) 32%,
+            rgb(255 255 255 / 0.25) 27%,
+            rgb(255 255 255 / 0.375) 29%,
+            rgb(255 255 255 / 0.15) 32%,
             transparent 42%
         ),
-        radial-gradient(900px 520px at 88% -6%, rgb(120 180 245 / 0.55), transparent 70%),
-        radial-gradient(700px 600px at -4% 46%, rgb(110 215 225 / 0.4), transparent 70%),
-        radial-gradient(900px 600px at 70% 112%, rgb(150 190 240 / 0.45), transparent 70%),
+        radial-gradient(900px 520px at 88% -6%, rgb(120 180 245 / 0.275), transparent 70%),
+        radial-gradient(700px 600px at -4% 46%, rgb(110 215 225 / 0.2), transparent 70%),
+        radial-gradient(900px 600px at 70% 112%, rgb(150 190 240 / 0.225), transparent 70%),
         linear-gradient(180deg, #d6e8f7 0, #eaf3fb 60%, var(--blujay-surface-page) 100%);
 
     --blujay-experimental: oklch(0.5 0.13 60);
@@ -212,7 +212,9 @@ body {
         width: var(--blujay-toc-width);
     }
 
+    /* Starlight pushes the content against the right-hand column; here it sits centered between the two. */
     [data-has-sidebar][data-has-toc] .main-pane {
+        --sl-content-margin-inline: auto;
         width: calc(100% - var(--blujay-toc-width));
     }
 }
