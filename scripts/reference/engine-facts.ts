@@ -3,7 +3,8 @@
 // CMakeLists.txt and the install rules in cmake/Install.cmake).
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { parsePage } from '../lib/markdown.ts';
+import { readPageField } from '../lib/markdown.ts';
+import { moduleIdOfPage } from '../lib/paths.ts';
 import type { CMakeUse } from '../lib/site-index.ts';
 
 /** Each code folder's docs folder id, from DocMap.txt's lines that name a module's docs/modules/<id>/index.md. */
@@ -11,7 +12,9 @@ export function docsIdsOf(docMapText: string): Map<string, string> {
     const ids = new Map<string, string>();
     for (const line of docMapText.split(/\r?\n/)) {
         const [folder, ...docs] = line.trim().split(/\s+/);
-        const id = docs.map((doc) => /^docs\/modules\/([^/]+)\/index\.md$/.exec(doc)?.[1]).find(Boolean);
+        const id = docs
+            .map((doc) => (doc.startsWith('docs/') ? moduleIdOfPage(doc.slice(5)) : undefined))
+            .find(Boolean);
         if (folder && !folder.startsWith('#') && id) ids.set(folder, id);
     }
 
@@ -26,8 +29,7 @@ export function readDocsIds(engineRoot: string): Map<string, string> {
 
 /** A module's status (Experimental, Beta or Stable) from its page's front matter, or empty. */
 export function moduleStatus(engineDocs: string, id: string): string {
-    const page = path.join(engineDocs, 'modules', id, 'index.md');
-    return existsSync(page) ? (parsePage(readFileSync(page, 'utf8')).fields.get('status') ?? '') : '';
+    return readPageField(path.join(engineDocs, 'modules', id, 'index.md'), 'status') ?? '';
 }
 
 /**

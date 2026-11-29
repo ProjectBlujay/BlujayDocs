@@ -5,7 +5,8 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { type Browser, chromium } from 'playwright';
+import type { Browser } from 'playwright';
+import { nodeModulesChromium } from '../lib/browser.ts';
 import { fail, ok, type Result } from '../lib/result.ts';
 
 /** A diagram drawn: its SVG and its natural size in CSS pixels. */
@@ -13,6 +14,14 @@ export interface DrawnDiagram {
     readonly svg: string;
     readonly width: number;
     readonly height: number;
+}
+
+// What the drawing page puts on its window.
+declare global {
+    interface Window {
+        drawDiagram?: (id: string, source: string, config: Readonly<Record<string, unknown>>) => Promise<string>;
+        diagramsReady?: boolean;
+    }
 }
 
 const origin = 'http://diagrams.invalid';
@@ -31,7 +40,8 @@ export const mermaidConfig: Readonly<Record<string, unknown>> = {
     elk: { mergeEdges: false, nodePlacementStrategy: 'BRANDES_KOEPF' },
 };
 
-const page = `<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:${fontFamily};font-size:16px}</style>
+const page = `<!doctype html><html><head><meta charset="utf-8">
+<style>body{font-family:${fontFamily};font-size:16px}</style>
 <script type="module">
 import mermaid from '/mermaid/mermaid.esm.min.mjs';
 import elkLayouts from '/elk/mermaid-layout-elk.esm.min.mjs';
@@ -95,16 +105,15 @@ async function drawAll(browser: Browser, diagrams: readonly DiagramToDraw[]): Pr
         return route.fulfill({ contentType: 'text/javascript', body: readFileSync(path.join(folder, rest)) });
     });
     await tab.goto(`${origin}/`);
-    await tab.waitForFunction(() => (window as unknown as { diagramsReady?: boolean }).diagramsReady === true);
+    await tab.waitForFunction(() => window.diagramsReady === true);
 
     const results: Result<DrawnDiagram>[] = [];
     for (const { id, source } of diagrams) {
         try {
             const svg = await tab.evaluate(
                 async ([diagramId, text, config]) => {
-                    const draw = (window as unknown as { drawDiagram: (...args: unknown[]) => Promise<string> })
-                        .drawDiagram;
-                    return draw(diagramId, text, config);
+                    if (!window.drawDiagram) throw new Error('The drawing page has no drawDiagram.');
+                    return window.drawDiagram(diagramId, text, config);
                 },
                 [id, source, mermaidConfig] as const,
             );
@@ -120,11 +129,9 @@ async function drawAll(browser: Browser, diagrams: readonly DiagramToDraw[]): Pr
 
 /** Draws each diagram, one result per diagram in the same order. */
 export async function drawMermaid(diagrams: readonly DiagramToDraw[]): Promise<Result<Result<DrawnDiagram>[]>> {
-    // The browser lives in node_modules (npm install puts it there), never in a user folder.
-    process.env.PLAYWRIGHT_BROWSERS_PATH ??= '0';
     let browser: Browser | undefined;
     try {
-        browser = await chromium.launch();
+        browser = await (await nodeModulesChromium()).launch();
         return ok(await drawAll(browser, diagrams));
     } catch (error) {
         return fail(`The browser that draws the diagrams didn't run: ${String(error)}`);

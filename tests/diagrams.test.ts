@@ -1,8 +1,21 @@
 // Diagrams: finding a page's Mermaid blocks, their accessible names, the figure that shows a drawing (and the code
-// block a diagram stays when it couldn't be drawn), the SVG's theming, and the viewer's pan and zoom.
+// block a diagram stays when it couldn't be drawn), the cache, the browser's folder, the SVG's theming, and the
+// viewer's pan and zoom.
 import assert from 'node:assert/strict';
+import { realpathSync } from 'node:fs';
+import path from 'node:path';
 import { test } from 'node:test';
-import { diagramFigure, diagramId, diagramLabel, mermaidSources, withDiagrams } from '../scripts/sync/diagrams.ts';
+import { nodeModulesChromium } from '../scripts/lib/browser.ts';
+import { readSettings } from '../scripts/lib/settings.ts';
+import {
+    diagramFigure,
+    diagramId,
+    diagramLabel,
+    drawDiagrams,
+    mermaidSources,
+    readDrawnDiagram,
+    withDiagrams,
+} from '../scripts/sync/diagrams.ts';
 import { svgSize, themedSvg } from '../scripts/sync/mermaid-renderer.ts';
 import {
     clampScale,
@@ -16,6 +29,7 @@ import {
     zoomAround,
     zoomStep,
 } from '../src/diagram-viewer.ts';
+import { temporaryFolder, writeFiles } from './helpers.ts';
 
 const page = '## The mental model\n\nBefore.\n\n```mermaid\ngraph TD\n  A --> B\n\n  B --> C\n```\n\nAfter.\n';
 const source = 'graph TD\n  A --> B\n\n  B --> C';
@@ -81,9 +95,12 @@ test('zooming keeps its point in place and stays within the limits', () => {
 
 test('panning, the wheel and a pinch', () => {
     assert.deepEqual(panBy({ scale: 2, x: 10, y: 10 }, 5, -5), { scale: 2, x: 15, y: 5 });
-    assert.equal(wheelFactor(-120), zoomStep);
-    assert.equal(wheelFactor(120), 1 / zoomStep);
+    assert.equal(wheelFactor(-100), zoomStep);
+    assert.ok(Math.abs(wheelFactor(100) - 1 / zoomStep) < 1e-12);
+    assert.ok(Math.abs(wheelFactor(-3, 1) - zoomStep) < 1e-12);
     assert.equal(wheelFactor(0), 1);
+    // A trackpad's small deltas zoom a little each, not a whole step.
+    assert.ok(wheelFactor(-4) > 1 && wheelFactor(-4) < 1.01);
     assert.equal(distanceBetween({ x: 0, y: 0 }, { x: 3, y: 4 }), 5);
     assert.deepEqual(midpoint({ x: 0, y: 0 }, { x: 10, y: 20 }), { x: 5, y: 10 });
 });
@@ -100,4 +117,30 @@ test('a reset fits the diagram in the viewport, centered, never above its natura
         y: 0,
     });
     assert.deepEqual(fittedView({ width: 0, height: 0 }, { width: 800, height: 600 }), { scale: 1, x: 0, y: 0 });
+});
+
+test('a cached drawing is read back, and a truncated or wrong one isn\u2019t used', async (context) => {
+    const cache = temporaryFolder(context);
+    const file = (text: string): string => path.join(cache, 'diagrams', `${diagramId(text)}.json`);
+    writeFiles(cache, {
+        [path.relative(cache, file(source))]: JSON.stringify(drawing),
+        [path.relative(cache, file('graph LR'))]: '{"svg": "<svg',
+        [path.relative(cache, file('graph RL'))]: '{"svg": 1}',
+    });
+
+    assert.deepEqual(readDrawnDiagram(file(source)), { ok: true, value: drawing });
+    assert.equal(readDrawnDiagram(file('graph LR')).ok, false);
+    assert.equal(readDrawnDiagram(file('graph RL')).ok, false);
+    assert.equal(readDrawnDiagram(file('graph BT')).ok, false);
+
+    // Every diagram is cached, so no browser starts.
+    const drawn = await drawDiagrams([source, source], cache);
+    assert.deepEqual([...drawn.drawings], [[source, drawing]]);
+    assert.deepEqual(drawn.warnings, []);
+});
+
+test('the browser that draws the diagrams is the one in node_modules', async () => {
+    const chromium = await nodeModulesChromium();
+    const nodeModules = realpathSync(path.join(readSettings().siteRoot, 'node_modules'));
+    assert.ok(chromium.executablePath().startsWith(nodeModules), chromium.executablePath());
 });

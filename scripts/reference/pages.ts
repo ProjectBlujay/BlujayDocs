@@ -4,6 +4,7 @@
 import { domains, otherDomain, placeModule } from '../lib/domains.ts';
 import { codeLink, codeSpan, escapeHtml, fence, firstSentence, formatFrontMatter } from '../lib/markdown.ts';
 import { relativePosix, relativeUrl } from '../lib/paths.ts';
+import type { SymbolTarget } from '../lib/site-index.ts';
 import { child, childrenOf, textOf, type XmlNode } from '../lib/xml.ts';
 import {
     type ClassCoverage,
@@ -34,6 +35,8 @@ import { type Use, usedInSection } from './uses.ts';
 export interface PageContext {
     readonly engineRoot: string;
     readonly targets: ReadonlyMap<string, Target>;
+    /** The names pages may link, from symbolsOf: a short name is there only when one declaration has it. */
+    readonly symbols: Readonly<Record<string, SymbolTarget>>;
     readonly uses: readonly Use[];
     readonly sourceUrl: string;
     readonly editUrl: string;
@@ -274,6 +277,15 @@ function memberGroupOf(member: XmlNode, shortName: string): MemberGroup {
     }
 }
 
+/**
+ * The name "Used in" looks for: the short name when one declaration has it, otherwise the name without Blu::
+ * ("Json::Write"), so a page that writes another module's `Write` isn't counted.
+ */
+function usedInName(name: string, symbols: Readonly<Record<string, SymbolTarget>>): string {
+    const shortName = withoutTemplate(lastPart(name));
+    return Object.hasOwn(symbols, shortName) ? shortName : withoutTemplate(name.replace(/^Blu::/, ''));
+}
+
 /** A class's page. */
 export function classPage(item: ClassModel, pages: ModulePages, context: PageContext): string {
     const { compound, route } = item;
@@ -330,7 +342,12 @@ export function classPage(item: ClassModel, pages: ModulePages, context: PageCon
 
     parts.push(...memberSections(item, pages, shortName, link, context, linkTo));
     parts.push(
-        usedInSection(item.display.includes('::') ? item.display : shortName, context.uses, route, context.sourceUrl),
+        usedInSection(
+            item.display.includes('::') ? item.display : usedInName(item.name, context.symbols),
+            context.uses,
+            route,
+            context.sourceUrl,
+        ),
     );
     return `${parts.filter(Boolean).join('\n\n')}\n`;
 }
@@ -405,7 +422,7 @@ export function enumPage(item: EnumModel, pages: ModulePages, context: PageConte
         fence('cpp', [signatureOf(item.declaration)]),
         '## Values',
         enumValues(item.declaration, link),
-        usedInSection(shortName, context.uses, item.route, context.sourceUrl),
+        usedInSection(usedInName(item.name, context.symbols), context.uses, item.route, context.sourceUrl),
     ];
     return `${parts.filter(Boolean).join('\n\n')}\n`;
 }
@@ -430,7 +447,7 @@ export function functionPage(group: FunctionGroup, pages: ModulePages, context: 
         ...group.overloads.map((overload) =>
             entry(overload, context.targets.get(overload.attributes.id ?? '')?.anchor ?? '', '##', link, context),
         ),
-        usedInSection(shortName, context.uses, group.route, context.sourceUrl),
+        usedInSection(usedInName(group.name, context.symbols), context.uses, group.route, context.sourceUrl),
     ];
     return `${parts.filter(Boolean).join('\n\n')}\n`;
 }
@@ -543,7 +560,8 @@ export function moduleIndexPage(pages: ModulePages, context: PageContext): strin
                 : ''),
         coverageLine(pages),
         missing.length
-            ? `<details>\n<summary>The ${missing.length} not documented yet</summary>\n\n${missing.join('\n')}\n\n</details>`
+            ? `<details>\n<summary>The ${missing.length} not documented yet</summary>\n\n` +
+              `${missing.join('\n')}\n\n</details>`
             : '',
         summaryTable(
             '## Namespaces',
@@ -585,14 +603,16 @@ export function coveragePage(allPages: readonly ModulePages[]): string {
     const kindHeadings = '| Classes | Functions | Data | Types | Enums | Macros | Overall |';
     const kindCells = (tallies: ModuleCoverage['tallies']): string => {
         const total = overall(tallies);
-        return `${coverageKinds.map((kind) => tallyCell(tallies[kind])).join(' | ')} | **${percentOf(total)}%** ${total.documented}/${total.total}`;
+        const cells = coverageKinds.map((kind) => tallyCell(tallies[kind])).join(' | ');
+        return `${cells} | **${percentOf(total)}%** ${total.documented}/${total.total}`;
     };
 
     const modules = [...allPages].sort(
         (first, second) => missingCount(second.coverage.tallies) - missingCount(first.coverage.tallies),
     );
     const moduleRows = modules.map((pages) => {
-        const name = `<span id="${coverageAnchor(pages.module.id)}"></span>[${pages.module.title}](${relativeUrl(route, pages.module.route)})`;
+        const anchor = `<span id="${coverageAnchor(pages.module.id)}"></span>`;
+        const name = `${anchor}[${pages.module.title}](${relativeUrl(route, pages.module.route)})`;
         return `| ${name} | ${kindCells(pages.coverage.tallies)} |`;
     });
 
@@ -619,9 +639,9 @@ export function coveragePage(allPages: readonly ModulePages[]): string {
             sidebar: { label: 'Coverage', order: 1 },
         }),
         `How much of the engine's public API has a doc comment: ${documented} of ${total} declarations ` +
-            `(${percentOf({ documented, total })}%). Each count is documented/total; a class's "Classes" count is its ` +
-            'own description. The biggest gaps come first, so this is the to-do list for the doc comments: a ' +
-            'declaration gets one as a `///` comment above it in its header.',
+            `(${percentOf({ documented, total })}%). Each count is documented/total; ` +
+            `a class's "Classes" count is its own description. The biggest gaps come first, so this is the to-do ` +
+            'list for the doc comments: a declaration gets one as a `///` comment above it in its header.',
         '## Modules',
         [`| Module ${kindHeadings}`, `| --- ${'| --- '.repeat(7)}|`, ...moduleRows].join('\n'),
         '## Classes',

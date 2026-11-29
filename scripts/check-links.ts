@@ -16,6 +16,15 @@ export interface LinkReport {
     readonly broken: readonly string[];
 }
 
+/** A URL's percent-escaped part decoded, or undefined when an escape is malformed. */
+function decoded(text: string): string | undefined {
+    try {
+        return decodeURIComponent(text);
+    } catch {
+        return undefined;
+    }
+}
+
 /** Checks the links of a built site's folder. */
 export function checkLinks(dist: string): Result<LinkReport> {
     if (!existsSync(dist)) return fail(`No built site at ${dist}: run npm run build first.`);
@@ -25,7 +34,7 @@ export function checkLinks(dist: string): Result<LinkReport> {
     const ids = new Map<string, ReadonlySet<string>>();
     const pageOf = (urlPath: string): string | undefined => {
         if (!files.has(urlPath)) {
-            const file = path.join(dist, decodeURIComponent(urlPath));
+            const file = path.join(dist, urlPath);
             const index = path.join(file, 'index.html');
             files.set(
                 urlPath,
@@ -56,9 +65,11 @@ export function checkLinks(dist: string): Result<LinkReport> {
 
             checked++;
             const url = new URL(href, `http://site${route}`);
-            const target = pageOf(url.pathname);
-            const anchor = decodeURIComponent(url.hash.slice(1));
-            if (!target) broken.push(`${route}: ${href} (no such page)`);
+            const urlPath = decoded(url.pathname);
+            const anchor = decoded(url.hash.slice(1));
+            const target = urlPath === undefined ? undefined : pageOf(urlPath);
+            if (urlPath === undefined || anchor === undefined) broken.push(`${route}: ${href} (a malformed % escape)`);
+            else if (!target) broken.push(`${route}: ${href} (no such page)`);
             else if (anchor && target.endsWith('.html') && !idsOf(target).has(anchor)) {
                 broken.push(`${route}: ${href} (no #${anchor} there)`);
             }

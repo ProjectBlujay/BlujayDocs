@@ -5,7 +5,9 @@
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { nodeModulesChromium } from './lib/browser.ts';
+import { ok } from './lib/result.ts';
+import { finishRun } from './lib/run.ts';
 import { readSettings } from './lib/settings.ts';
 
 const settings = readSettings();
@@ -41,10 +43,9 @@ const server = createServer((request, response) => {
     response.writeHead(200, { 'content-type': types[path.extname(target)] ?? 'application/octet-stream' });
     response.end(readFileSync(target));
 });
-await new Promise<void>((resolve) => server.listen(4399, resolve));
+await new Promise<void>((resolve) => server.listen(4399, '127.0.0.1', resolve));
 
-process.env.PLAYWRIGHT_BROWSERS_PATH ??= '0';
-const browser = await chromium.launch();
+const browser = await (await nodeModulesChromium()).launch();
 mkdirSync(output, { recursive: true });
 const shots: string[] = [];
 for (const theme of ['dark', 'light'] as const) {
@@ -64,7 +65,7 @@ for (const theme of ['dark', 'light'] as const) {
             if (size.name === 'phone' && !['home', 'guide-make-a-window'].includes(name)) continue;
             if (isDiagram && !['1600', '2000'].includes(size.name)) continue;
 
-            await tab.goto(`http://localhost:4399${url}`, { waitUntil: 'networkidle' });
+            await tab.goto(`http://127.0.0.1:4399${url}`, { waitUntil: 'networkidle' });
             const file = path.join(output, `${name}-${size.name}-${theme}.png`);
             if (isDiagram) {
                 const figure = tab.locator('figure.diagram').first();
@@ -84,7 +85,7 @@ for (const theme of ['dark', 'light'] as const) {
 // The full-screen viewer, once, in dark.
 const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, colorScheme: 'dark' });
 const tab = await context.newPage();
-await tab.goto('http://localhost:4399/learn/01-a-frame-end-to-end/', { waitUntil: 'networkidle' });
+await tab.goto('http://127.0.0.1:4399/learn/01-a-frame-end-to-end/', { waitUntil: 'networkidle' });
 await tab.locator('[data-diagram-expand]').first().click();
 await tab.waitForTimeout(300);
 const viewer = path.join(output, 'learn-diagram-viewer-1600-dark.png');
@@ -93,4 +94,4 @@ shots.push(viewer);
 
 await browser.close();
 server.close();
-console.log(shots.join('\n'));
+finishRun(ok({ summary: shots, warnings: [] }));

@@ -1,20 +1,23 @@
 // The reference: modules from Doxygen's groups, the public-API filter, coverage, the "Not documented yet" note, the
-// Deprecated label, the names pages may link, and what the engine's CMake says about linking a module.
+// Deprecated label, the names pages may link, operator addresses, "Used in", and what the engine's CMake says about
+// linking a module.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { moduleCoverage, overall } from '../scripts/reference/coverage.ts';
-import { threadSafeFilter } from '../scripts/reference/doxygen.ts';
+import { runDoxygen, threadSafeFilter } from '../scripts/reference/doxygen.ts';
 import { cmakeUseOf, docsIdsOf } from '../scripts/reference/engine-facts.ts';
-import { loadModel, type ReferenceModel } from '../scripts/reference/model.ts';
+import { loadModel, type ReferenceModel, slugify, withoutTemplate } from '../scripts/reference/model.ts';
 import {
     classPage,
     coveragePage,
+    functionPage,
     type ModulePages,
     moduleIndexPage,
     type PageContext,
 } from '../scripts/reference/pages.ts';
 import { symbolsOf } from '../scripts/reference/symbols.ts';
-import { doxygenFixtures } from './helpers.ts';
+import { namesIn, pageUse, type Use, usedInSection } from '../scripts/reference/uses.ts';
+import { doxygenFixtures, temporaryFolder, testSettings } from './helpers.ts';
 
 function fixtureModel(): ReferenceModel {
     const model = loadModel(doxygenFixtures, new Map([['Engine/Widgets/', 'widgets']]));
@@ -32,6 +35,7 @@ function context(model: ReferenceModel): PageContext {
     return {
         engineRoot: 'C:/engine',
         targets: model.targets,
+        symbols: symbolsOf(model.modules),
         uses: [],
         sourceUrl: '',
         editUrl: '',
@@ -193,4 +197,86 @@ test('the engine\u2019s filter is made safe for many threads, and reports when i
         /string\(SHA1 name "\$\{path\}"\)\nstring\(RANDOM LENGTH 16 salt\)\nstring\(APPEND name "-\$\{salt\}"\)/,
     );
     assert.equal(threadSafeFilter('nothing to patch').threadSafe, false);
+});
+
+test('a short name a member or an enum value shares never links; a constructor doesn\u2019t count', () => {
+    const model = fixtureModel();
+    const press = { name: 'Blu::Widgets::Press', overloads: [], route: 'modules/widgets/reference/functions/press' };
+    const modules = model.modules.map((module) =>
+        module.id === 'widgets' ? { ...module, functionGroups: [...module.functionGroups, press] } : module,
+    );
+    const symbols = symbolsOf(modules);
+    assert.equal(symbols.Press, undefined);
+    assert.deepEqual(symbols['Widgets::Press'], { route: press.route, anchor: '' });
+    assert.deepEqual(symbols.Button, { route: 'modules/widgets/reference/classes/button', anchor: '' });
+});
+
+test('each operator has its own address, and an operator\u2019s < isn\u2019t a template\u2019s', () => {
+    assert.equal(slugify('Blu::Math::operator+'), 'math-operator-plus');
+    assert.equal(slugify('Blu::Math::operator=='), 'math-operator-eq-eq');
+    assert.equal(slugify('Blu::Math::operator<<'), 'math-operator-lt-lt');
+    assert.equal(slugify('Blu::Math::operator[]'), 'math-operator-index');
+    assert.equal(slugify('Blu::Math::operator bool'), 'math-operator-bool');
+    assert.equal(withoutTemplate('Blu::Math::operator<='), 'Blu::Math::operator<=');
+    assert.equal(withoutTemplate('Blu::Span<T>'), 'Blu::Span');
+    assert.equal(withoutTemplate('Vec<T>::operator<'), 'Vec');
+});
+
+test('"Used in" looks for a shared short name only with its scope', () => {
+    const model = fixtureModel();
+    const pages = widgets(model);
+    const makeButton = pages.module.functionGroups[0];
+    assert.ok(makeButton);
+
+    // Press is a member of Button too, so a page that writes another module's Press isn't a use of this one.
+    const press = { ...makeButton, name: 'Blu::Widgets::Press', route: 'modules/widgets/reference/functions/press' };
+    const uses = [
+        pageUse('guides/files.md', '# Files\n\n`FileSystem::Press` presses a file.\n'),
+        pageUse('guides/widgets.md', '# Widgets\n\n```cpp\nBlu::Widgets::Press();\n```\n'),
+    ];
+    const page = functionPage(press, pages, { ...context(model), uses });
+    assert.match(page, /## Used in\n\n- \[Widgets\]\(\.\.\/\.\.\/\.\.\/\.\.\/\.\.\/guides\/widgets\/\)$/m);
+    assert.doesNotMatch(page, /Files/);
+
+    // MakeButton is the only declaration of its name, so its short name is enough.
+    const short = functionPage(makeButton, pages, {
+        ...context(model),
+        uses: [pageUse('guides/start.md', '# Start\n\nCall `MakeButton`.\n')],
+    });
+    assert.match(short, /- \[Start\]/);
+});
+
+test('a code mention gives every run of its qualified parts, a destructor\u2019s ~ kept', () => {
+    assert.deepEqual([...namesIn('A::B::~C')].sort(), ['A', 'A::B', 'A::B::~C', 'B', 'B::~C', '~C']);
+});
+
+test('a page\u2019s use takes its title and the names in its code blocks and inline code, not its prose', () => {
+    const use = pageUse(
+        'modules/application/README.md',
+        '---\ntitle: Application\n---\n\nThe Window class: `Window::Show`.\n\n```cpp\nauto app = Application();\n```\n',
+    );
+    assert.equal(use.kind, 'page');
+    assert.equal(use.kind === 'page' ? use.route : '', 'modules/application');
+    assert.equal(use.kind === 'page' ? use.title : '', 'Application');
+    assert.ok(use.names.has('Window::Show') && use.names.has('Application'));
+    assert.equal(use.names.has('class'), false);
+});
+
+test('"Used in" links each page and names each demo, and is empty when nothing names the declaration', () => {
+    const uses: Use[] = [
+        { kind: 'page', title: 'Guide', route: 'modules/application/guides/guide', names: new Set(['Window']) },
+        { kind: 'demo', repoPath: 'Demos/Application/Hello/source/Main.cpp', names: new Set(['Window']) },
+    ];
+    const route = 'modules/application/reference/classes/window';
+    assert.equal(
+        usedInSection('Window', uses, route, ''),
+        '## Used in\n\n- [Guide](../../../guides/guide/)\n- Demo: `Demos/Application/Hello/source/Main.cpp`',
+    );
+    assert.equal(usedInSection('Nothing', uses, route, ''), '');
+});
+
+test('a missing engine file is a failure, not a crash', (test) => {
+    const run = runDoxygen(testSettings(temporaryFolder(test)));
+    assert.equal(run.ok, false);
+    assert.match(run.ok ? '' : run.error, /ModuleGroups\.cmake or .*Doxyfile: set BLUJAY_ENGINE/);
 });

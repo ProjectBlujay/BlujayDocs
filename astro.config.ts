@@ -1,5 +1,6 @@
 // The site's configuration: Starlight with the sidebar read from the content folder, the page banner and footer, the
-// sidebar's trimming per page, and the dev server's re-sync of the engine's docs. Astro requires this file's default export.
+// sidebar's trimming per page, and the dev server's re-sync of the engine's docs. Astro requires this file's default
+// export.
 import { fileURLToPath } from 'node:url';
 import react from '@astrojs/react';
 import starlight from '@astrojs/starlight';
@@ -16,7 +17,8 @@ for (const warning of sidebar.warnings) console.warn(`Warning: ${warning}`);
 
 const commit = headCommit(settings.engineRoot);
 const builtFrom = commit.ok
-    ? `Built from BlujayEngine ${commit.value.hash.slice(0, 10)}, committed ${commit.value.date.toISOString().slice(0, 10)}.`
+    ? `Built from BlujayEngine ${commit.value.hash.slice(0, 10)}, ` +
+      `committed ${commit.value.date.toISOString().slice(0, 10)}.`
     : '';
 
 const config: AstroUserConfig = defineConfig({
@@ -39,11 +41,13 @@ const config: AstroUserConfig = defineConfig({
             // The dev server re-syncs the pages when the engine's docs change.
             name: 'blujay-engine-docs',
             hooks: {
-                'astro:server:setup': ({ logger }) => {
-                    watchEngineDocs(settings, (result) => {
+                'astro:server:setup': ({ server, logger }) => {
+                    const watcher = watchEngineDocs(settings, (result) => {
                         if (!result.ok) logger.error(result.error);
                         else for (const line of [...result.value.summary, ...result.value.warnings]) logger.info(line);
                     });
+                    // A config change restarts the server; its watcher goes with it rather than piling up.
+                    server.httpServer?.once('close', () => watcher.close());
                 },
             },
         },

@@ -27,12 +27,16 @@ npm run check       # format, lint, spelling, types, tests, build and link check
 | `npm run sync` | Copies the engine's docs pages and images into `src/content/docs/`, with what the index adds. |
 | `npm run dev` | Syncs, then runs Astro's dev server, which re-syncs whenever a file in the engine's `docs/` changes. |
 | `npm run build` | The reference, the sync, the site in `dist/` with its Pagefind search, then the link check. |
-| `npm run check-links` | Checks that every link between the built pages, and its `#anchor`, resolves. |
+| `npm run check-links` | Checks that every `<a href>` between the built pages, and its `#anchor`, resolves. |
 | `npm run spelling` | Checks the site's own files for British spellings. |
 | `npm run lint` / `format` | Biome's format and lint check, or its fixes written. |
 | `npm run typecheck` | TypeScript, strict, and every export's type written out. |
 | `npm test` | The tests, on Node's own runner. |
 | `npm run check:fast` / `check` | Lint, spelling, types and tests; `check` adds the build and link check. |
+
+`npm run check` builds from the real engine, so it needs the engine's repository and Doxygen; the pre-commit hook runs
+only `check:fast`, so run `check` yourself before a commit. The tests cover the scripts' logic; the components, the
+diagram viewer's wiring, the screenshots and the dev server's re-sync are checked only by the types and the build.
 
 The sidebar is read from the content folder when the config loads, so after `npm run reference` while the dev server
 runs, restart it to see the reference in the sidebar.
@@ -42,8 +46,14 @@ runs, restart it to see the reference in the sidebar.
 | Variable | Default | What it is |
 | --- | --- | --- |
 | `BLUJAY_ENGINE` | `../BlujayEngine` | The engine's repository, relative to this folder or absolute. |
-| `BLUJAY_SOURCE_URL` | unset | A source browser's base URL, such as a GitHub blob URL (`https://github.com/<owner>/<repo>/blob/main`). Links into the engine's code go there, with `#L12` line anchors kept. Unset, they become the path as code text, so nothing links to a page that isn't there. |
-| `BLUJAY_EDIT_URL` | unset | An editor's base URL for the engine's files (`https://github.com/<owner>/<repo>/edit/main`). Set, each page has an "Edit page" link to its source: a page its file under `docs/`, a reference page its header. |
+| `BLUJAY_SOURCE_URL` | unset | A source browser's base URL for links into the engine's code (below). |
+| `BLUJAY_EDIT_URL` | unset | An editor's base URL for the engine's files, for each page's "Edit page" link (below). |
+
+- `BLUJAY_SOURCE_URL` is a GitHub blob URL or the like (`https://github.com/<owner>/<repo>/blob/main`). Links into
+  the engine's code go there, with `#L12` line anchors kept. Unset, they become the path as code text, so nothing
+  links to a page that isn't there.
+- `BLUJAY_EDIT_URL` is an edit URL (`https://github.com/<owner>/<repo>/edit/main`). Set, each page has an "Edit page"
+  link to its source: a page its file under `docs/`, a reference page its header.
 
 ## The layout
 
@@ -84,7 +94,8 @@ published, never moves: a page that must move gets a redirect from its old addre
 - Links to `.md` pages become the site's routes, relative so the site works under any base path, with their anchors.
   Links into the engine's code follow `BLUJAY_SOURCE_URL`.
 - A page's first mention of a documented class, function or macro in inline code links its reference entry:
-  qualified names always, short names only when one declaration has them, never in a heading or a code block.
+  qualified names always, short names only when one declaration has them (a class member's or an enum value's name
+  counts), never in a heading or a code block.
 - Each ```` ```mermaid ```` block is drawn as a diagram (below).
 
 The pages stay Markdown (not MDX), so their HTML comments, such as `<!-- example: ... -->`, pass through harmlessly.

@@ -35,7 +35,8 @@ export function landingSections(module: IndexedModule, route: string): string {
         });
         sections.push(
             '## Classes',
-            `Every class and struct of the module, from [its API reference](${relativeUrl(route, module.referenceRoute)}).`,
+            'Every class and struct of the module, ' +
+                `from [its API reference](${relativeUrl(route, module.referenceRoute)}).`,
             ['| Class | Description |', '| --- | --- |', ...rows].join('\n'),
         );
     }
@@ -79,7 +80,8 @@ function tileHtml(tile: Tile): string {
                 `<li><a href="${relativeUrl('', link.route, link.hash ?? '')}">${escapeHtml(link.label)}</a></li>`,
         )
         .join('');
-    return `<div class="reader-tile"><h3>${escapeHtml(tile.title)}</h3><p>${escapeHtml(tile.text)}</p><ul>${links}</ul></div>`;
+    const heading = `<h3>${escapeHtml(tile.title)}</h3>`;
+    return `<div class="reader-tile">${heading}<p>${escapeHtml(tile.text)}</p><ul>${links}</ul></div>`;
 }
 
 /** What the home page knows of the site: its routes and their titles, and the modules' cards. */

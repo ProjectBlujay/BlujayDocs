@@ -3,10 +3,13 @@
 //
 //     node scripts/install-browser.ts
 import { spawnSync } from 'node:child_process';
+import { fail, ok } from './lib/result.ts';
+import { finishRun } from './lib/run.ts';
 
 const install = spawnSync('npx', ['playwright', 'install', 'chromium-headless-shell'], {
     stdio: 'inherit',
     shell: process.platform === 'win32',
     env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: '0' },
 });
-process.exitCode = install.status ?? 1;
+const failure = `Playwright couldn't install the browser that draws the diagrams (exit code ${String(install.status)}).`;
+finishRun(install.status === 0 ? ok({ summary: [], warnings: [] }) : fail(failure));

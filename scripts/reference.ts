@@ -104,9 +104,11 @@ export function generateReference(settings: Settings): Result<RunReport> {
     if (!model.ok) return model;
 
     const changes = lastChanges(settings.engineRoot, ['docs', 'Framework', 'Engine', 'Tools', 'Editor']);
+    const symbols = symbolsOf(model.value.modules);
     const context: PageContext = {
         engineRoot: settings.engineRoot,
         targets: model.value.targets,
+        symbols,
         uses: collectUses(settings.engineRoot, settings.engineDocs),
         sourceUrl: settings.sourceUrl,
         editUrl: settings.editUrl,
@@ -125,7 +127,7 @@ export function generateReference(settings: Settings): Result<RunReport> {
     writePage(settings.contentRoot, coverageRoute, coveragePage(allPages));
     writeSiteIndex(settings.cacheRoot, {
         modules: allPages.map((pages) => indexedModule(pages, settings)),
-        symbols: symbolsOf(model.value.modules),
+        symbols,
     });
 
     const coverageLines = allPages.map((pages) => {

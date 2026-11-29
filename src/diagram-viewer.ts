@@ -37,11 +37,17 @@ export function panBy(view: View, dx: number, dy: number): View {
     return { ...view, x: view.x + dx, y: view.y + dy };
 }
 
-/** The zoom factor of a wheel event's vertical delta: one step a notch, in or out. */
-export function wheelFactor(deltaY: number): number {
-    if (deltaY === 0) return 1;
+// A wheel event's delta in pixels for each of its modes (pixels, lines, pages), and the pixels of one mouse notch.
+const pixelsPerDeltaUnit = [1, 100 / 3, 800] as const;
+const pixelsPerNotch = 100;
 
-    return deltaY < 0 ? zoomStep : 1 / zoomStep;
+/**
+ * The zoom factor of a wheel event's vertical delta: one step a mouse notch, in or out, and a fraction of one for a
+ * trackpad's many small deltas, so a pinch or a two-finger scroll zooms smoothly instead of leaping to the limit.
+ */
+export function wheelFactor(deltaY: number, deltaMode = 0): number {
+    const pixels = deltaY * (pixelsPerDeltaUnit[deltaMode] ?? 1);
+    return zoomStep ** (-pixels / pixelsPerNotch);
 }
 
 /** The distance between two pointers, for a pinch. */
@@ -136,7 +142,7 @@ function openFullScreen(document: Document, figure: HTMLElement, opener: HTMLEle
             event.preventDefault();
             const bounds = viewport.getBoundingClientRect();
             const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
-            show(zoomAround(view, wheelFactor(event.deltaY), point));
+            show(zoomAround(view, wheelFactor(event.deltaY, event.deltaMode), point));
         },
         { passive: false },
     );

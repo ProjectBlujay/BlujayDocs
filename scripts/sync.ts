@@ -6,11 +6,19 @@
 // Each page goes through scripts/sync/page.ts. With the reference's index (.cache/site-index.json, from
 // npm run reference), a module's page also gets "Using the module" and "Classes", a module with no page gets a
 // generated one, and the home page gets its reader tiles and module cards.
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, watch } from 'node:fs';
+import { copyFileSync, existsSync, type FSWatcher, mkdirSync, readFileSync, rmSync, watch } from 'node:fs';
 import path from 'node:path';
 import { placeModule } from './lib/domains.ts';
 import { lastChanges } from './lib/git.ts';
-import { contentPathOf, relativePosix, removeEmptyFolders, routeOf, walk, writeIfChanged } from './lib/paths.ts';
+import {
+    contentPathOf,
+    moduleIdOfPage,
+    relativePosix,
+    removeEmptyFolders,
+    routeOf,
+    walk,
+    writeIfChanged,
+} from './lib/paths.ts';
 import { fail, ok, type Result } from './lib/result.ts';
 import { finishRun, type RunReport } from './lib/run.ts';
 import { readSettings, type Settings } from './lib/settings.ts';
@@ -65,11 +73,11 @@ export function planSync(settings: Settings, inputs: SyncInputs): SyncPlan {
             symbols,
             lastUpdated: changes.get(`docs/${docsPath}`),
         });
-        const moduleId = /^modules\/([^/]+)\/index\.md$/.exec(docsPath)?.[1];
+        const moduleId = moduleIdOfPage(contentPath);
         const module = moduleId ? modules.get(moduleId) : undefined;
         const pageText = withDiagrams(page.text, diagrams);
         const text = module ? `${pageText.trimEnd()}\n\n${landingSections(module, routeOf(contentPath))}\n` : pageText;
-        converted.set(contentPath, page);
+        converted.set(contentPath, { ...page, text: pageText });
         outputs.set(contentPath, { text });
     }
 
@@ -85,9 +93,7 @@ export function planSync(settings: Settings, inputs: SyncInputs): SyncPlan {
 
     const home = converted.get('index.md');
     if (home) {
-        const moduleIds = [...converted.keys()].flatMap(
-            (contentPath) => /^modules\/([^/]+)\/index\.md$/.exec(contentPath)?.[1] ?? [],
-        );
+        const moduleIds = [...converted.keys()].flatMap((contentPath) => moduleIdOfPage(contentPath) ?? []);
         const cards: ModuleCard[] = moduleIds.map((id) => {
             const page = converted.get(`modules/${id}/index.md`);
             return { id, title: page?.title ?? id, summary: page?.summary ?? '' };
@@ -150,15 +156,45 @@ export async function syncDocs(settings: Settings): Promise<Result<RunReport>> {
     });
 }
 
-/** Re-syncs whenever a file under the engine's docs folder changes, for the dev server; reports through a callback. */
-export function watchEngineDocs(settings: Settings, report: (result: Result<RunReport>) => void): void {
+/**
+ * A task that never runs twice at once: a call while it runs asks for one more run once it ends, however many calls
+ * come meanwhile.
+ */
+export function oneAtATime(task: () => Promise<void>): () => void {
+    let running = false;
+    let again = false;
+    const run = (): void => {
+        if (running) {
+            again = true;
+            return;
+        }
+
+        running = true;
+        void task().finally(() => {
+            running = false;
+            if (again) {
+                again = false;
+                run();
+            }
+        });
+    };
+    return run;
+}
+
+/**
+ * Re-syncs whenever a file under the engine's docs folder changes, for the dev server; reports through a callback.
+ * Returns the watcher, for the caller to close with its server.
+ */
+export function watchEngineDocs(settings: Settings, report: (result: Result<RunReport>) => void): FSWatcher {
+    // A sync that draws diagrams takes seconds; two at once would remove each other's files.
+    const sync = oneAtATime(() =>
+        syncDocs(settings).then(report, (error: unknown) => report(fail(`Sync failed: ${String(error)}`))),
+    );
     let timer: ReturnType<typeof setTimeout> | undefined;
-    watch(settings.engineDocs, { recursive: true }, () => {
+    return watch(settings.engineDocs, { recursive: true }, () => {
         clearTimeout(timer);
-        timer = setTimeout(() => {
-            syncDocs(settings).then(report, (error: unknown) => report(fail(`Sync failed: ${String(error)}`)));
-        }, 200);
-    });
+        timer = setTimeout(sync, 200);
+    }).on('error', (error) => report(fail(`Stopped watching ${settings.engineDocs}: ${String(error)}`)));
 }
 
 if (import.meta.main) finishRun(await syncDocs(readSettings()));

@@ -106,14 +106,45 @@ export function scopeOf(name: string): string {
     return splitScope(name).slice(0, -1).join('::');
 }
 
-/** A name without its template arguments. */
+/** A name without its template arguments; an operator's own `<` (`operator<`, `operator<<=`) stays. */
 export function withoutTemplate(name: string): string {
-    return name.replace(/<.*$/, '').trim();
+    for (const match of name.matchAll(/operator\s*[^\w\s]*|</g)) {
+        if (match[0] === '<') return name.slice(0, match.index).trim();
+    }
+
+    return name.trim();
 }
 
-/** A name as a page's file name or an anchor: lowercase words joined by hyphens. */
+// Each operator's symbols spelled as words, so every operator has its own address, which adding another never moves.
+const operatorWords: Readonly<Record<string, string>> = {
+    '()': 'call',
+    '[]': 'index',
+    '+': 'plus',
+    '-': 'minus',
+    '*': 'star',
+    '/': 'slash',
+    '%': 'percent',
+    '^': 'caret',
+    '&': 'amp',
+    '|': 'pipe',
+    '~': 'tilde',
+    '!': 'not',
+    '=': 'eq',
+    '<': 'lt',
+    '>': 'gt',
+    ',': 'comma',
+};
+
+function spelledOperator(name: string): string {
+    return name.replace(/operator\s*(\(\)|\[\]|[-+*/%^&|~!=<>,]+)$/, (_, symbols: string) => {
+        const parts = operatorWords[symbols] ? [symbols] : [...symbols];
+        return `operator-${parts.map((part) => operatorWords[part]).join('-')}`;
+    });
+}
+
+/** A name as a page's file name or an anchor: lowercase words joined by hyphens, an operator's symbols spelled out. */
 export function slugify(name: string): string {
-    const slug = name
+    const slug = spelledOperator(name)
         .replace(/^Blu::/, '')
         .replace(/::/g, '-')
         .replace(/[^A-Za-z0-9]+/g, '-')
@@ -227,7 +258,8 @@ function moduleIdentity(
         warnings.push(`Module ${title} (Doxygen group ${group}) isn't in scripts/lib/domains.ts: it goes under Other.`);
     } else if (docsId && docsId !== placement.entry.id) {
         warnings.push(
-            `Module ${title}'s docs are in modules/${docsId}/ but scripts/lib/domains.ts names it ${placement.entry.id}.`,
+            `Module ${title}'s docs are in modules/${docsId}/ ` +
+                `but scripts/lib/domains.ts names it ${placement.entry.id}.`,
         );
     }
 

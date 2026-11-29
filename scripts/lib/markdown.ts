@@ -1,5 +1,6 @@
 // Small pieces of Markdown every generator writes: code spans and blocks, front matter, a page's first sentence, HTML
 // text, and links into the engine's code.
+import { existsSync, readFileSync } from 'node:fs';
 
 /** A value of a front matter field: text, a number, a date (written as a YAML timestamp) or a map of those. */
 export type FrontMatterValue = string | number | Date | { readonly [key: string]: string | number };
@@ -68,8 +69,21 @@ export function parsePage(source: string): ParsedPage {
 }
 
 function unquote(value: string): string {
-    if (value.startsWith('"')) return String(JSON.parse(value));
+    // YAML's double quotes escape as JSON's do; a value JSON can't read (`"X" # note`) stays as written.
+    if (value.startsWith('"')) {
+        try {
+            return String(JSON.parse(value));
+        } catch {
+            return value;
+        }
+    }
+
     return value.startsWith("'") && value.endsWith("'") ? value.slice(1, -1).replace(/''/g, "'") : value;
+}
+
+/** A field of a page file's front matter, or undefined when the file or the field isn't there. */
+export function readPageField(file: string, name: string): string | undefined {
+    return existsSync(file) ? parsePage(readFileSync(file, 'utf8')).fields.get(name) : undefined;
 }
 
 /** Markdown as plain text: links, code, emphasis and HTML reduced to their words. */

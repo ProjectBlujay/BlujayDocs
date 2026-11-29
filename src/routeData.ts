@@ -33,8 +33,13 @@ export function trimReferences(entry: Entry, current: string): Entry {
     return { ...entry, entries: entry.entries.map((item) => trimReferences(item, current)) };
 }
 
+/** A sidebar with each Reference group trimmed but the current page's module's; with no current page, all of them. */
+export function trimmedSidebar(sidebar: readonly Entry[]): Entry[] {
+    const current = currentHref(sidebar) ?? '';
+    return sidebar.map((entry) => trimReferences(entry, current));
+}
+
 export const onRequest: RouteMiddlewareHandler = defineRouteMiddleware((context) => {
     const route = context.locals.starlightRoute;
-    const current = currentHref(route.sidebar) ?? '';
-    route.sidebar = route.sidebar.map((entry) => trimReferences(entry, current));
+    route.sidebar = trimmedSidebar(route.sidebar);
 });

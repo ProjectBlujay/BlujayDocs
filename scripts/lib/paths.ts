@@ -34,6 +34,11 @@ export function contentPathOf(docsPath: string): string {
     return docsPath.replace(/(^|\/)README\.md$/i, '$1index.md');
 }
 
+/** The module id of a module's own page ("modules/<id>/index.md"), or undefined for any other content path. */
+export function moduleIdOfPage(contentPath: string): string | undefined {
+    return /^modules\/([^/]+)\/index\.md$/.exec(contentPath)?.[1];
+}
+
 /** The route of a content path: "modules/application/guides/make-a-window", or "" for the home page. */
 export function routeOf(contentPath: string): string {
     return contentPath

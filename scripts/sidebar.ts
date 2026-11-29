@@ -1,11 +1,11 @@
 // The sidebar, from the content folder as the sync and the reference left it: Home, Learn, the modules grouped by
 // domain (scripts/lib/domains.ts), each a collapsible branch in a fixed order, and the whole engine's reference. Read
 // when the config loads, so a module added while the dev server runs shows after a restart.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import type { StarlightUserConfig } from '@astrojs/starlight/types';
 import { domains, type ModuleEntry, otherDomain, placeModule } from './lib/domains.ts';
-import { parsePage } from './lib/markdown.ts';
+import { readPageField } from './lib/markdown.ts';
 
 type Sidebar = NonNullable<StarlightUserConfig['sidebar']>;
 type SidebarItem = Sidebar[number];
@@ -30,10 +30,6 @@ const referenceSections = [
     ['enums', 'Enums'],
     ['functions', 'Functions'],
 ] as const;
-
-function titleOf(file: string): string | undefined {
-    return existsSync(file) ? parsePage(readFileSync(file, 'utf8')).fields.get('title') : undefined;
-}
 
 function hasPages(folder: string): boolean {
     return existsSync(folder) && readdirSync(folder).some((file) => file.endsWith('.md'));
@@ -79,7 +75,7 @@ export function planSidebar(contentRoot: string): SidebarPlan {
     );
     const present = new Set(ids);
     const label = (id: string, fallback: string): string =>
-        titleOf(path.join(modulesFolder, id, 'index.md')) ?? fallback;
+        readPageField(path.join(modulesFolder, id, 'index.md'), 'title') ?? fallback;
     const branchOf = (entry: ModuleEntry): SidebarItem[] => {
         const submodules = entry.submodules.flatMap(branchOf);
         if (!present.has(entry.id) && submodules.length === 0) return [];

@@ -39,5 +39,8 @@
         "playwright": "^1.65.1",
         "typescript": "^7.0.2"
     },
+    "engines": {
+        "node": ">=22.18"
+    },
     "private": true
 }

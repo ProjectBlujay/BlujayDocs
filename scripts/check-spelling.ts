@@ -66,7 +66,8 @@ const britishToAmerican: Readonly<Record<string, string>> = {
 const checkedFile = /\.(ts|tsx|astro|css|md|json|mjs)$/;
 const skippedTopLevel = new Set(['node_modules', 'dist', '.astro', '.cache', '.git']);
 const generatedContent = /^src\/content\/docs\//;
-const plantsBritishSpellings = new Set(['scripts/check-spelling.ts', 'tests/checks.test.ts']);
+// This file names the British spellings it looks for.
+const namesBritishSpellings = 'scripts/check-spelling.ts';
 
 /** Each British spelling in a text, as "line: word (write american)". */
 export function britishSpellings(text: string): string[] {
@@ -91,9 +92,8 @@ export function checkSpelling(siteRoot: string): Result<RunReport> {
         .map((file) => relativePosix(siteRoot, file))
         .filter((file) => checkedFile.test(file) && !generatedContent.test(file) && file !== 'package-lock.json');
 
-    // This file names the British spellings it looks for, and its test plants some.
     const findings = files
-        .filter((file) => !plantsBritishSpellings.has(file))
+        .filter((file) => file !== namesBritishSpellings)
         .flatMap((file) =>
             britishSpellings(readFileSync(path.join(siteRoot, file), 'utf8')).map((line) => `${file}:${line}`),
         );

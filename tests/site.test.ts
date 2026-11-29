@@ -7,7 +7,7 @@ import { fallbackModuleId, placeModule, placementOfGroup } from '../scripts/lib/
 import { planSidebar } from '../scripts/sidebar.ts';
 import { homeTiles } from '../scripts/sync/generated.ts';
 import { breadcrumbsOf } from '../src/breadcrumbs.ts';
-import { trimReferences } from '../src/routeData.ts';
+import { trimmedSidebar, trimReferences } from '../src/routeData.ts';
 import { temporaryFolder, writeFiles } from './helpers.ts';
 
 type Entry = StarlightRouteData['sidebar'][number];
@@ -122,6 +122,22 @@ test('a module’s reference lists its pages only on that module’s pages', () 
     assert.ok(flat(trimmed).includes('/modules/application/reference/classes/window/'));
     assert.equal(flat(trimmed).includes('/modules/framework/reference/classes/logger/'), false);
     assert.ok(flat(trimmed).includes('/modules/framework/reference/'));
+});
+
+test('the sidebar finds the current page however deep it is, and with none trims every reference', () => {
+    const flat = (entries: readonly Entry[]): string[] =>
+        entries.flatMap((entry) => (entry.type === 'link' ? [entry.href] : flat(entry.entries)));
+    assert.deepEqual(
+        flat(trimmedSidebar(sidebar)),
+        flat(sidebar.map((entry) => trimReferences(entry, '/modules/application/guides/make-a-window/'))),
+    );
+    assert.ok(flat(trimmedSidebar(sidebar)).includes('/modules/application/reference/classes/window/'));
+
+    const unmarked = (entry: Entry): Entry =>
+        entry.type === 'link' ? { ...entry, isCurrent: false } : { ...entry, entries: entry.entries.map(unmarked) };
+    const trimmed = flat(trimmedSidebar(sidebar.map(unmarked)));
+    assert.equal(trimmed.includes('/modules/application/reference/classes/window/'), false);
+    assert.ok(trimmed.includes('/modules/application/reference/'));
 });
 
 test('the home page’s tiles link only pages that exist, and a "Coming from" tile only when there is such a page', () => {

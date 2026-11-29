@@ -1,7 +1,7 @@
 // Runs Doxygen in the engine's docs folder with the engine's Doxyfile, its settings overridden on stdin so it writes
 // only XML, and only into the site's cache: nothing lands in the engine's tree.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { toPosix } from '../lib/paths.ts';
 import { fail, ok, type Result } from '../lib/result.ts';
@@ -26,6 +26,11 @@ export function threadSafeFilter(source: string): { text: string; threadSafe: bo
 
 /** Runs Doxygen and returns where its XML is. */
 export function runDoxygen(settings: Settings): Result<DoxygenRun> {
+    const engineFilterFile = path.join(settings.engineDocs, 'ModuleGroups.cmake');
+    const engineDoxyfile = path.join(settings.engineDocs, 'Doxyfile');
+    const absent = [engineFilterFile, engineDoxyfile].filter((file) => !existsSync(file));
+    if (absent.length) return fail(`No ${absent.join(' or ')}: set BLUJAY_ENGINE to the engine's folder.`);
+
     const output = path.join(settings.cacheRoot, 'doxygen');
     const xmlFolder = path.join(output, 'xml');
     rmSync(xmlFolder, { recursive: true, force: true });
@@ -33,7 +38,7 @@ export function runDoxygen(settings: Settings): Result<DoxygenRun> {
 
     // The filter runs from the cache, so its scratch files land there rather than in the engine's build tree.
     const filter = path.join(output, 'filter', 'ModuleGroups.cmake');
-    const engineFilter = threadSafeFilter(readFileSync(path.join(settings.engineDocs, 'ModuleGroups.cmake'), 'utf8'));
+    const engineFilter = threadSafeFilter(readFileSync(engineFilterFile, 'utf8'));
     writeFileSync(filter, engineFilter.text);
 
     const overrides = [
@@ -46,7 +51,7 @@ export function runDoxygen(settings: Settings): Result<DoxygenRun> {
         `INPUT_FILTER = "cmake -P \\"${toPosix(filter)}\\""`,
         ...(engineFilter.threadSafe ? [] : ['NUM_PROC_THREADS = 1']),
     ];
-    const doxyfile = readFileSync(path.join(settings.engineDocs, 'Doxyfile'), 'utf8');
+    const doxyfile = readFileSync(engineDoxyfile, 'utf8');
     const run = spawnSync('doxygen', ['-'], {
         cwd: settings.engineDocs,
         input: `${doxyfile}\n${overrides.join('\n')}\n`,
