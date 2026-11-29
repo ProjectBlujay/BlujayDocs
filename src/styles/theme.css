@@ -49,6 +49,8 @@
     --blujay-sheet: rgb(14 17 22 / 0.42);
     --blujay-sheet-edge: rgb(255 255 255 / 0.04);
     --blujay-sheet-feather: 3rem;
+    /* Scrollbars: a quiet thumb on no track, so they don't stand out of the dark chrome. */
+    --blujay-scroll-thumb: rgb(150 175 210 / 0.22);
 
     /* Tiles and cards: solid and darker than the page, so they read apart from the glass banner, with a title strip
        like a Houdini pane's. */
@@ -135,6 +137,7 @@
     --blujay-sidebar-solid: #e2eaf3;
     --blujay-soft-edge: rgb(110 135 165 / 0.28);
     --blujay-sheet: rgb(255 255 255 / 0.55);
+    --blujay-scroll-thumb: rgb(60 85 120 / 0.3);
     --blujay-sheet-edge: rgb(120 145 175 / 0.18);
 
     --blujay-tile: #f7f9fc;
@@ -188,7 +191,11 @@
     --blujay-ease: 180ms cubic-bezier(0.2, 0, 0, 1);
     --blujay-fade:
         background-color var(--blujay-ease), border-color var(--blujay-ease), box-shadow var(--blujay-ease),
-        color var(--blujay-ease), text-shadow var(--blujay-ease);
+        color var(--blujay-ease), text-shadow var(--blujay-ease), transform var(--blujay-ease);
+    /* Arrivals: how far and how fast things rise into place, and the curve they settle on. */
+    --blujay-rise: 420ms;
+    --blujay-rise-distance: 6px;
+    --blujay-settle: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Starlight's colors, from the knobs ------------------------------------------------------------------------------ */
@@ -217,6 +224,15 @@
 body {
     background: var(--blujay-page-backdrop), var(--blujay-surface-page);
     background-attachment: fixed;
+}
+
+/* Every scrollbar thin, its thumb in the theme's colors on no track. */
+:root {
+    scrollbar-color: var(--blujay-scroll-thumb) transparent;
+}
+
+* {
+    scrollbar-width: thin;
 }
 
 .sl-markdown-content a,
@@ -353,6 +369,66 @@ header.header {
     }
 }
 
+/* Motion, kept small and quick as a tool's UI is: things rise a few pixels into place as a page opens, pointed-at tiles
+   lift a little, glossy controls catch a sweep of light as Windows 7's did, and pages change with a short cross-fade
+   while the header and side columns hold still. The rule above turns all of it off for readers who ask for less. */
+
+@keyframes blujay-rise {
+    from {
+        opacity: 0;
+        transform: translateY(var(--blujay-rise-distance));
+    }
+}
+
+@keyframes blujay-sheen {
+    from {
+        transform: translateX(-150%) skewX(-20deg);
+    }
+
+    to {
+        transform: translateX(350%) skewX(-20deg);
+    }
+}
+
+@keyframes blujay-page-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes blujay-page-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+header.header {
+    view-transition-name: blujay-header;
+}
+
+:root .sidebar-pane {
+    view-transition-name: blujay-sidebar;
+}
+
+:root .right-sidebar {
+    view-transition-name: blujay-toc;
+}
+
+::view-transition-old(root) {
+    animation: 120ms ease-in both blujay-page-out;
+}
+
+::view-transition-new(root) {
+    animation: 280ms var(--blujay-settle) both blujay-page-in;
+}
+
 site-search button[data-open-modal] {
     border-radius: 3px;
     color: var(--blujay-text);
@@ -424,6 +500,8 @@ site-search button[data-open-modal]:hover {
 .sidebar-content [aria-current="page"],
 .sidebar-content [aria-current="page"]:hover,
 .sidebar-content [aria-current="page"]:focus {
+    position: relative;
+    overflow: hidden;
     color: var(--blujay-gloss-text);
     background: var(--blujay-selected);
     box-shadow:
@@ -441,9 +519,10 @@ site-search button[data-open-modal]:hover {
 }
 
 .content-panel + .content-panel > .sl-container {
+    animation: blujay-rise var(--blujay-rise) var(--blujay-settle) 60ms backwards;
     position: relative;
     isolation: isolate;
-    padding: 2rem 2.75rem 2.75rem;
+    padding: 1.25rem 1.75rem 2rem;
     border-radius: 6px;
     background: var(--blujay-sheet);
     box-shadow: 0 0 0 1px var(--blujay-sheet-edge);
@@ -580,8 +659,9 @@ site-search button[data-open-modal]:hover {
 /* The page banner ------------------------------------------------------------------------------------------------- */
 
 .page-banner {
+    animation: blujay-rise var(--blujay-rise) var(--blujay-settle) backwards;
     margin: 1rem 0 0;
-    padding: 1.1rem 1.5rem 1.25rem;
+    padding: 0.75rem 1rem 0.85rem;
     border-radius: 4px;
     box-shadow:
         inset 0 1px 0 var(--blujay-bevel-light),
@@ -740,6 +820,7 @@ site-search button[data-open-modal]:hover {
 
 .reader-tile,
 .module-card {
+    animation: blujay-rise var(--blujay-rise) var(--blujay-settle) 120ms backwards;
     overflow: hidden;
     transition: var(--blujay-fade);
     border: 1px solid var(--blujay-tile-edge);
@@ -813,6 +894,26 @@ site-search button[data-open-modal]:hover {
         0 2px 14px var(--blujay-soft-edge);
 }
 
+.reader-tile:nth-child(2),
+.module-card:nth-child(2) {
+    animation-delay: 155ms;
+}
+
+.reader-tile:nth-child(3),
+.module-card:nth-child(3) {
+    animation-delay: 190ms;
+}
+
+.reader-tile:nth-child(n + 4),
+.module-card:nth-child(n + 4) {
+    animation-delay: 225ms;
+}
+
+.reader-tile:hover,
+.module-card:hover {
+    transform: translateY(-2px);
+}
+
 /* Diagrams: drawn at build time, colored here for either scheme. Mermaid scopes its own styles by the SVG's id,
    so these need !important to win, as the reduced-motion rule above does over Starlight's transitions. -- */
 
@@ -881,6 +982,8 @@ site-search button[data-open-modal]:hover {
 }
 
 .diagram-button {
+    position: relative;
+    overflow: hidden;
     padding: 0.15rem 0.7rem;
     border: 1px solid var(--blujay-gloss-border);
     border-radius: 3px;
@@ -898,6 +1001,25 @@ site-search button[data-open-modal]:hover {
     box-shadow:
         inset 0 1px 0 var(--blujay-gloss-highlight),
         0 0 10px var(--blujay-glow-strong);
+}
+
+.diagram-button::after,
+.sidebar-content a[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, var(--blujay-gloss-highlight), transparent);
+    transform: translateX(-150%) skewX(-20deg);
+    pointer-events: none;
+}
+
+.diagram-button:hover::after {
+    animation: blujay-sheen 650ms var(--blujay-settle);
+}
+
+.sidebar-content a[aria-current="page"]::after {
+    animation: blujay-sheen 900ms var(--blujay-settle) 350ms;
 }
 
 .diagram .diagram-source summary {
