@@ -98,6 +98,12 @@
     --blujay-heading-4: 1rem;
     --blujay-heading-rule: oklch(0.62 0.1 var(--blujay-accent-hue) / 0.45);
 
+    /* A code block's file tab, raised like a Houdini pane tab, and its language label. */
+    --blujay-code-tab: linear-gradient(180deg, #3a4350 0%, #2c333d 100%);
+    --blujay-code-tab-edge: #121519;
+    --blujay-code-tab-text: #e6ebf1;
+    --blujay-code-language: #8e9aab;
+
     /* Statuses and labels. */
     --blujay-experimental: oklch(0.8 0.13 70);
     --blujay-beta: oklch(0.8 0.1 210);
@@ -165,6 +171,10 @@
         linear-gradient(180deg, #d6e8f7 0, #eaf3fb 60%, var(--blujay-surface-page) 100%);
 
     --blujay-heading-rule: oklch(0.5 0.12 var(--blujay-accent-hue) / 0.35);
+    --blujay-code-tab: linear-gradient(180deg, #ffffff 0%, #e3eaf2 100%);
+    --blujay-code-tab-edge: #aebccd;
+    --blujay-code-tab-text: #172130;
+    --blujay-code-language: #556274;
 
     --blujay-experimental: oklch(0.5 0.13 60);
     --blujay-beta: oklch(0.48 0.1 220);
@@ -805,6 +815,98 @@ site-search button[data-open-modal]:hover {
 .expressive-code {
     --ec-frm-edBg: var(--blujay-surface-code);
     --ec-brdRad: 3px;
+}
+
+/* A code block's file: a raised slate tab on the block's header strip, its name in the code font, and the language
+   at the strip's other end. */
+.sl-markdown-content .expressive-code .frame.has-title .header {
+    display: flex;
+    align-items: flex-end;
+    padding: 0.3rem 0.5rem 0;
+}
+
+.sl-markdown-content .expressive-code .frame.has-title .header .title {
+    margin: 0;
+    padding: 0.2rem 0.75rem 0.25rem;
+    border: 1px solid var(--blujay-code-tab-edge);
+    border-bottom: 0;
+    border-radius: 3px 3px 0 0;
+    background: var(--blujay-code-tab);
+    box-shadow: inset 0 1px 0 var(--blujay-bevel-light);
+    color: var(--blujay-code-tab-text);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.75rem;
+}
+
+/* Expressive Code marks the active tab with a line; the bevel does that here. */
+.sl-markdown-content .expressive-code .frame.has-title .header .title::after {
+    display: none;
+}
+
+.sl-markdown-content .expressive-code .frame.has-title .header::after {
+    margin-inline-start: auto;
+    padding-bottom: 0.25rem;
+    color: var(--blujay-code-language);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.expressive-code .frame.has-title:has(pre[data-language="cpp"]) .header::after {
+    content: "C++";
+}
+
+.expressive-code .frame.has-title:has(pre[data-language="cmake"]) .header::after {
+    content: "CMake";
+}
+
+.expressive-code .frame.has-title:has(pre[data-language="objective-cpp"]) .header::after {
+    content: "Objective-C++";
+}
+
+.expressive-code .frame.has-title:has(pre[data-language="hlsl"]) .header::after {
+    content: "Slang";
+}
+
+.expressive-code .frame.has-title:has(pre[data-language="json"]) .header::after {
+    content: "JSON";
+}
+
+.expressive-code .frame.has-title:has(pre[data-language="sh"]) .header::after {
+    content: "Shell";
+}
+
+/* The copy button: glossy, shown when the block is pointed at or a key reaches it. */
+.sl-markdown-content .expressive-code .copy button {
+    border: 1px solid var(--blujay-gloss-border);
+    border-radius: 3px;
+    background: var(--blujay-gloss-button);
+    box-shadow: inset 0 1px 0 var(--blujay-gloss-highlight);
+    color: var(--blujay-gloss-text);
+    opacity: 0;
+    transition:
+        var(--blujay-fade),
+        opacity var(--blujay-ease);
+}
+
+.sl-markdown-content .expressive-code .copy button::after {
+    background-color: var(--blujay-gloss-text);
+}
+
+.sl-markdown-content .expressive-code .copy button:focus-visible {
+    outline: 2px solid var(--blujay-aqua);
+    outline-offset: 2px;
+}
+
+.sl-markdown-content .expressive-code .copy button:hover {
+    box-shadow:
+        inset 0 1px 0 var(--blujay-gloss-highlight),
+        0 0 10px var(--blujay-glow-strong);
+}
+
+.sl-markdown-content .expressive-code .frame:is(:hover, :focus-within) .copy button {
+    opacity: 1;
 }
 
 /* Code blocks and callouts fade into the page like the panels do. */

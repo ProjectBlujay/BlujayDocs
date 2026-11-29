@@ -97,6 +97,9 @@ published, never moves: a page that must move gets a redirect from its old addre
   qualified names always, short names only when one declaration has them (a class member's or an enum value's name
   counts), never in a heading or a code block.
 - Each ```` ```mermaid ```` block is drawn as a diagram (below).
+- A code block whose first line is a comment naming its file (`// Inventory/InventoryLog.h: ...`, a word with a
+  slash or an extension, then a colon) gets that file as its tab (`scripts/sync/code-titles.ts`), and keeps the rest of
+  the comment as its first line.
 
 The pages stay Markdown (not MDX), so their HTML comments, such as `<!-- example: ... -->`, pass through harmlessly.
 

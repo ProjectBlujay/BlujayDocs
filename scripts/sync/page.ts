@@ -6,6 +6,7 @@ import path from 'node:path';
 import { codeLink, firstSentence, formatFrontMatter, parsePage } from '../lib/markdown.ts';
 import { contentPathOf, relativeUrl, routeOf } from '../lib/paths.ts';
 import type { SymbolTarget } from '../lib/site-index.ts';
+import { withFileTitles } from './code-titles.ts';
 
 /** What converting a page needs beyond the page itself. */
 export interface PageSettings {
@@ -48,7 +49,7 @@ export function convertPage(docsPath: string, source: string, settings: PageSett
         .trimEnd();
     const frontMatter = [page.frontMatter, added].filter(Boolean).join('\n');
     const route = routeOf(contentPathOf(docsPath));
-    const text = `---\n${frontMatter}\n---\n\n${rewriteLinks(body, docsPath, route, settings)}`;
+    const text = `---\n${frontMatter}\n---\n\n${rewriteLinks(withFileTitles(body), docsPath, route, settings)}`;
     return { title, summary, text };
 }
 
