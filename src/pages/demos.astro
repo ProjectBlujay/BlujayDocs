@@ -28,6 +28,10 @@ const modules = [...new Set(landing.demos.map((demo) => demo.module))];
                     and the engine's tests build every one, so an example that stops compiling breaks the build. Each
                     says what it shows in its own first comment, quoted here with a few of its lines.
                 </p>
+                <div class="landing-actions">
+                    <a class="action" href={siteUrl(base, 'docs/building')}>Build them</a>
+                    <a class="action" href={siteUrl(base, 'docs/testing')}>How the tests run them</a>
+                </div>
             </div>
             <aside class="hero-panel" aria-labelledby="by-module">
                 <h2 id="by-module">By module</h2>

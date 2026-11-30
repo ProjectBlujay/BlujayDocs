@@ -115,6 +115,13 @@ for (const theme of landing ? (['dark', 'light'] as const) : []) {
         const tab = await context.newPage();
         for (const url of landingPages) {
             await tab.goto(`http://127.0.0.1:4399${url}`, { waitUntil: 'networkidle' });
+            // Scrolled through once, so the pictures that load lazily are in the full-page shot.
+            for (let y = 0; y < (await tab.evaluate(() => document.body.scrollHeight)); y += 800) {
+                await tab.evaluate((top) => window.scrollTo(0, top), y);
+                await tab.waitForTimeout(60);
+            }
+            await tab.evaluate(() => window.scrollTo(0, 0));
+            await tab.waitForLoadState('networkidle');
             const file = path.join(output, `landing-${url.replaceAll('/', '') || 'home'}-${size.name}-${theme}.png`);
             await tab.screenshot({ path: file, fullPage: true });
             shots.push(file);

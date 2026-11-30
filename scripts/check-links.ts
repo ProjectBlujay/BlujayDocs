@@ -8,7 +8,7 @@ import path from 'node:path';
 import { relativePosix, walk } from './lib/paths.ts';
 import { fail, ok, type Result } from './lib/result.ts';
 import { finishRun, type RunReport } from './lib/run.ts';
-import { docsBase, readSettings } from './lib/settings.ts';
+import { readSettings } from './lib/settings.ts';
 
 /** What a check found: how many links it followed, in how many pages, and the broken ones. */
 export interface LinkReport {
@@ -105,18 +105,15 @@ function linkRun(dist: string): Result<RunReport> {
 
     const { checked, pages, broken, agentDocs } = report.value;
     const summary = `Checked ${checked} links in ${pages} pages.`;
-    // shortcut: pages synced from the engine (under /docs/) only warn while the engine's own sweep of its ai/ mentions
-    // lands; fail them too once it has.
-    const isSynced = (line: string): boolean => line.startsWith(`/${docsBase}/`);
-    const failing = agentDocs.filter((line) => !isSynced(line));
     const problems = [
         ...(broken.length ? [`${broken.length} broken:`, ...broken] : []),
-        ...(failing.length ? [`${failing.length} pages name the engine's documents for agents:`, ...failing] : []),
+        ...(agentDocs.length
+            ? [`${agentDocs.length} pages name the engine's documents for agents:`, ...agentDocs]
+            : []),
     ];
     if (problems.length) return fail(`${summary}\n${problems.map((line) => `  ${line}`).join('\n')}`);
 
-    const warnings = agentDocs.filter(isSynced).map((line) => `a synced page names the engine's agent docs: ${line}`);
-    return ok({ summary: [summary], warnings });
+    return ok({ summary: [summary], warnings: [] });
 }
 
 if (import.meta.main) finishRun(linkRun(path.join(readSettings().siteRoot, 'dist')));
