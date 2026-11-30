@@ -20,6 +20,11 @@ export interface Settings {
     readonly sourceUrl: string;
     /** The base URL of an editor for the engine's files (BLUJAY_EDIT_URL), or empty. */
     readonly editUrl: string;
+    /** The path the site is served under (BLUJAY_BASE), with a slash at each end: "/" locally, "/BlujayDocs/" on
+     * GitHub Pages. */
+    readonly basePath: string;
+    /** The site's address when it's published (BLUJAY_SITE, as https://projectblujay.github.io), or empty. */
+    readonly siteAddress: string;
 }
 
 /** The route the docs live under: the landing pages have the site's root, the docs and the reference /docs/. */
@@ -34,6 +39,7 @@ export function readSettings(
 ): Settings {
     const engineRoot = path.resolve(siteRoot, environment.BLUJAY_ENGINE ?? '../BlujayEngine');
     const trimSlashes = (url: string | undefined): string => (url ?? '').replace(/\/+$/, '');
+    const base = (environment.BLUJAY_BASE ?? '').replace(/^\/+|\/+$/g, '');
 
     return {
         siteRoot,
@@ -43,5 +49,7 @@ export function readSettings(
         cacheRoot: path.join(siteRoot, '.cache'),
         sourceUrl: trimSlashes(environment.BLUJAY_SOURCE_URL),
         editUrl: trimSlashes(environment.BLUJAY_EDIT_URL),
+        basePath: base ? `/${base}/` : '/',
+        siteAddress: trimSlashes(environment.BLUJAY_SITE),
     };
 }

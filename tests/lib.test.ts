@@ -74,6 +74,13 @@ test('the settings resolve the engine against the site and trim the URLs\u2019 t
     assert.equal(relative.engineDocs, path.join(relative.engineRoot, 'docs'));
     assert.equal(relative.sourceUrl, 'https://code.example/blob/main');
     assert.equal(relative.editUrl, '');
+    assert.equal(relative.basePath, '/');
+    assert.equal(relative.siteAddress, '');
+
+    const published = readSettings({ BLUJAY_BASE: 'BlujayDocs', BLUJAY_SITE: 'https://example.github.io/' }, site);
+    assert.equal(published.basePath, '/BlujayDocs/');
+    assert.equal(published.siteAddress, 'https://example.github.io');
+    assert.equal(readSettings({ BLUJAY_BASE: '/BlujayDocs/' }, site).basePath, '/BlujayDocs/');
 
     const absolute = readSettings({ BLUJAY_ENGINE: path.resolve('elsewhere', 'engine') }, site);
     assert.equal(absolute.engineRoot, path.resolve('elsewhere', 'engine'));

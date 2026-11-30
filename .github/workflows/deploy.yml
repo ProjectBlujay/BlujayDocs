@@ -1,0 +1,100 @@
+# Builds the site from the engine as it is on GitHub and publishes it to GitHub Pages, at
+# https://projectblujay.github.io/BlujayDocs/, on every push to main (and by hand from the Actions tab).
+#
+# It needs, on GitHub: Pages set to deploy from "GitHub Actions", and a secret BLUJAY_ENGINE_TOKEN holding a
+# fine-grained token that can read the contents of ProjectBlujay/BlujayEngine (the engine's repository is private).
+name: Deploy
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+# One deploy at a time: a newer push cancels the build of an older one.
+concurrency:
+    group: pages
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+env:
+    # The versions the site is built and checked with locally. Node runs the scripts' TypeScript as it is and needs
+    # import.meta.main (24.2 or later); Doxygen 1.18 reads the engine's Doxyfile, whose filter is a CMake script that
+    # needs CMake 4.4 (its cmake_minimum_required). Ubuntu's own packages are older than both.
+    NODE_VERSION: 26.13.0
+    DOXYGEN_VERSION: 1.18.0
+    CMAKE_VERSION: 4.4.4
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out the site
+              uses: actions/checkout@v7
+              with:
+                  path: site
+
+            - name: Check out the engine
+              uses: actions/checkout@v7
+              with:
+                  repository: ProjectBlujay/BlujayEngine
+                  token: ${{ secrets.BLUJAY_ENGINE_TOKEN }}
+                  path: BlujayEngine
+                  # The whole history, for each page's "Last updated" and the commit the site was built from.
+                  fetch-depth: 0
+
+            - name: Set up Node
+              uses: actions/setup-node@v7
+              with:
+                  node-version: ${{ env.NODE_VERSION }}
+                  cache: npm
+                  cache-dependency-path: site/package-lock.json
+
+            - name: Install Doxygen and CMake
+              run: |
+                  tools="$RUNNER_TEMP/tools"
+                  mkdir -p "$tools"
+                  curl -fsSL "https://github.com/doxygen/doxygen/releases/download/Release_${DOXYGEN_VERSION//./_}/doxygen-${DOXYGEN_VERSION}.linux.bin.tar.gz" | tar -xz -C "$tools"
+                  curl -fsSL "https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz" | tar -xz -C "$tools"
+                  echo "$tools/doxygen-${DOXYGEN_VERSION}/bin" >> "$GITHUB_PATH"
+                  echo "$tools/cmake-${CMAKE_VERSION}-linux-x86_64/bin" >> "$GITHUB_PATH"
+
+            - name: Install the site's packages
+              working-directory: site
+              # Its postinstall puts the headless Chromium that draws the diagrams into node_modules; the second line adds
+              # the system libraries that browser needs on Ubuntu.
+              run: |
+                  npm ci
+                  npx playwright install-deps chromium
+
+            - name: Build
+              working-directory: site
+              env:
+                  BLUJAY_ENGINE: ${{ github.workspace }}/BlujayEngine
+                  BLUJAY_SITE: https://projectblujay.github.io
+                  BLUJAY_BASE: /BlujayDocs/
+              # The reference, the sync, the site and the link check, under the base path Pages serves it at.
+              run: |
+                  doxygen --version
+                  cmake --version
+                  npm run build
+
+            - name: Upload the site
+              uses: actions/upload-pages-artifact@v5
+              with:
+                  path: site/dist
+
+    deploy:
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            pages: write
+            id-token: write
+        environment:
+            name: github-pages
+            url: ${{ steps.deploy.outputs.page_url }}
+        steps:
+            - name: Deploy to GitHub Pages
+              id: deploy
+              uses: actions/deploy-pages@v5

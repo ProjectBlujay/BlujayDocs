@@ -31,6 +31,10 @@ const hasHeaderLogo = existsSync(path.join(settings.siteRoot, headerLogo));
 const homeLogo = existsSync(path.join(settings.siteRoot, publicLogo)) ? 'favicon.png' : '';
 
 const config: AstroUserConfig = defineConfig({
+    // Where the site is published, from the environment the deploy sets: GitHub Pages serves it under /BlujayDocs/.
+    // Locally both are unset, and the site is served from the root.
+    ...(settings.siteAddress ? { site: settings.siteAddress } : {}),
+    base: settings.basePath,
     integrations: [
         starlight({
             title: 'Blujay',

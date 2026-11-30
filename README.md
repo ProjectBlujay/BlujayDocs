@@ -10,7 +10,7 @@ public headers. Never edit a page in this site; edit the engine's docs or its do
 
 ## Use it
 
-Node 22.18 or newer (the scripts are TypeScript that Node runs as it is), npm, git, CMake and
+Node 24.2 or newer (the scripts are TypeScript that Node runs as it is, with `import.meta.main`), npm, git, CMake and
 [Doxygen](https://www.doxygen.nl) on `PATH`.
 
 ```sh
@@ -28,7 +28,7 @@ npm run check       # format, lint, spelling, types, tests, build and link check
 | `npm run sync` | Copies the engine's docs into `src/content/docs/docs/` and writes the landing pages' facts. |
 | `npm run dev` | Syncs, then runs Astro's dev server, which re-syncs whenever a file in the engine's `docs/` changes. |
 | `npm run build` | The reference, the sync, the site in `dist/` with its Pagefind search, then the link check. |
-| `npm run check-links` | Checks every link between built pages and its `#anchor`, and that no page names `ai/` docs. |
+| `npm run check-links` | Checks every link and asset of the built pages, and that no page names `ai/` docs. |
 | `npm run spelling` | Checks the site's own files for British spellings. |
 | `npm run capture-demos` | Retakes the demos' pictures from their own windows (Windows, the engine built). |
 | `npm run lint` / `format` | Biome's format and lint check, or its fixes written. |
@@ -50,6 +50,8 @@ runs, restart it to see the reference in the sidebar.
 | `BLUJAY_ENGINE` | `../BlujayEngine` | The engine's repository, relative to this folder or absolute. |
 | `BLUJAY_SOURCE_URL` | unset | A source browser's base URL for links into the engine's code (below). |
 | `BLUJAY_EDIT_URL` | unset | An editor's base URL for the engine's files, for each page's "Edit page" link (below). |
+| `BLUJAY_BASE` | `/` | The path the site is served under; the deploy sets `/BlujayDocs/`. The link check uses it too. |
+| `BLUJAY_SITE` | unset | The site's address when published, for its canonical links and sitemap. |
 
 - `BLUJAY_SOURCE_URL` is a GitHub blob URL or the like (`https://github.com/<owner>/<repo>/blob/main`). Links into
   the engine's code go there, with `#L12` line anchors kept. Unset, they become the path as code text, so nothing
@@ -221,6 +223,32 @@ The engine's examples are moving into demos (`Demos/<Module>/<Demo>/source/Main.
 its source file. Once the demos land, each gets a page under its module (`/modules/<id>/demos/<demo>/`: what it shows,
 a picture, its controls, its source, and how to build and run it), "Used in" links those pages, and the home page gets
 a demo gallery by module.
+
+## Publishing
+
+`.github/workflows/deploy.yml` builds the site and publishes it to GitHub Pages, at
+https://projectblujay.github.io/BlujayDocs/, on every push to `main` (and by hand from the Actions tab). One deploy runs
+at a time, and a newer push cancels an older one. It checks out this repository and the engine's beside it, installs
+the Node, Doxygen and CMake versions it pins (with the reasons beside them), runs `npm ci` and Chromium's system
+libraries, then `npm run build` with `BLUJAY_BASE=/BlujayDocs/`, and deploys `dist/`.
+
+It needs, once, on GitHub:
+
+- Pages set to deploy from **GitHub Actions** (Settings, Pages, Source).
+- A repository secret **`BLUJAY_ENGINE_TOKEN`**: a fine-grained personal access token whose only access is read-only
+  **Contents** on `ProjectBlujay/BlujayEngine`, since the engine's repository is private.
+
+The published site shows the engine as it is on GitHub's `main`, not a local checkout: push the engine first for a
+change to its docs or headers to appear. `BLUJAY_SOURCE_URL` and `BLUJAY_EDIT_URL` stay unset there, since links into a
+private repository would fail for most readers.
+
+To check a build under the base path locally, build with it set and run the link check with it (in Git Bash, write the
+base without slashes, `BlujayDocs`, or it's rewritten as a Windows path):
+
+```sh
+BLUJAY_BASE=BlujayDocs BLUJAY_SITE=https://projectblujay.github.io npx astro build
+BLUJAY_BASE=BlujayDocs npm run check-links
+```
 
 ## Layout of this repository
 

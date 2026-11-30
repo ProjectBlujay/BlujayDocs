@@ -1,6 +1,7 @@
-// Checks every link between the built site's pages: each must reach a page in dist/, and its #anchor an id on that
-// page. Links to other sites aren't fetched. It also fails a page that names or links the engine's documents for coding
-// agents (its ai/ folder, AGENTS.md, the specs, the capability map and the boxes): they aren't for the site's readers.
+// Checks every link between the built site's pages, and every picture, icon, style and script they load: each must
+// reach a file in dist/ under the site's base path (BLUJAY_BASE), and a link's #anchor an id on its page. Links to other
+// sites aren't fetched. It also fails a page that names or links the engine's documents for coding agents (its ai/
+// folder, AGENTS.md, the specs, the capability map and the boxes): they aren't for the site's readers.
 //
 //     node scripts/check-links.ts
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -36,8 +37,11 @@ function decoded(text: string): string | undefined {
     }
 }
 
-/** Checks the links of a built site's folder. */
-export function checkLinks(dist: string): Result<LinkReport> {
+/**
+ * Checks the links of a built site's folder, and the pictures, icons, styles and scripts its pages load, as served
+ * under a base path ("/" at the root, "/BlujayDocs/" on GitHub Pages): a link outside the base reaches no page.
+ */
+export function checkLinks(dist: string, basePath = '/'): Result<LinkReport> {
     if (!existsSync(dist)) return fail(`No built site at ${dist}: run npm run build first.`);
 
     const pages = walk(dist).filter((file) => file.endsWith('.html'));
@@ -74,12 +78,12 @@ export function checkLinks(dist: string): Result<LinkReport> {
         // relative links and its own anchors resolve against.
         const isIndex = path.basename(page) === 'index.html';
         const route = isIndex
-            ? `/${relativePosix(dist, path.dirname(page))}/`.replace(/\/+/g, '/')
-            : `/${relativePosix(dist, page)}`;
+            ? `${basePath}${relativePosix(dist, path.dirname(page))}/`.replace(/\/+/g, '/')
+            : `${basePath}${relativePosix(dist, page)}`;
         const html = readFileSync(page, 'utf8');
         const mentions = agentDocsMentions(html);
         if (mentions.length) agentDocs.push(`${route}: ${mentions.join(', ')}`);
-        for (const match of html.matchAll(/<a\s[^>]*?href="([^"]*)"/g)) {
+        for (const match of html.matchAll(/<(?:a|link|img|script)\s[^>]*?(?:href|src)="([^"]*)"/g)) {
             const href = (match[1] ?? '').replace(/&amp;/g, '&');
             if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('//')) continue;
 
@@ -87,8 +91,10 @@ export function checkLinks(dist: string): Result<LinkReport> {
             const url = new URL(href, `http://site${route}`);
             const urlPath = decoded(url.pathname);
             const anchor = decoded(url.hash.slice(1));
-            const target = urlPath === undefined ? undefined : pageOf(urlPath);
+            const inBase = urlPath?.startsWith(basePath) ?? false;
+            const target = urlPath === undefined || !inBase ? undefined : pageOf(urlPath.slice(basePath.length - 1));
             if (urlPath === undefined || anchor === undefined) broken.push(`${route}: ${href} (a malformed % escape)`);
+            else if (!inBase) broken.push(`${route}: ${href} (outside the site’s base, ${basePath})`);
             else if (!target) broken.push(`${route}: ${href} (no such page)`);
             else if (anchor && target.endsWith('.html') && !idsOf(target).has(anchor)) {
                 broken.push(`${route}: ${href} (no #${anchor} there)`);
@@ -99,8 +105,8 @@ export function checkLinks(dist: string): Result<LinkReport> {
     return ok({ checked, pages: pages.length, broken, agentDocs });
 }
 
-function linkRun(dist: string): Result<RunReport> {
-    const report = checkLinks(dist);
+function linkRun(dist: string, basePath: string): Result<RunReport> {
+    const report = checkLinks(dist, basePath);
     if (!report.ok) return report;
 
     const { checked, pages, broken, agentDocs } = report.value;
@@ -116,4 +122,7 @@ function linkRun(dist: string): Result<RunReport> {
     return ok({ summary: [summary], warnings: [] });
 }
 
-if (import.meta.main) finishRun(linkRun(path.join(readSettings().siteRoot, 'dist')));
+if (import.meta.main) {
+    const settings = readSettings();
+    finishRun(linkRun(path.join(settings.siteRoot, 'dist'), settings.basePath));
+}

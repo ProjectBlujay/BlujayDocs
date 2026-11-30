@@ -110,3 +110,19 @@ test('a page that names the engine’s documents for agents is caught, and words
     assert.ok(report.ok);
     assert.deepEqual(report.value.agentDocs, ['/guide/: ai/CAPABILITY-MAP.md']);
 });
+
+test('under a base path, links and assets must sit under it, and a link to the root outside it is broken', (context) => {
+    const dist = writeFiles(temporaryFolder(context), {
+        'index.html':
+            '<link rel="icon" href="/BlujayDocs/favicon.ico"><img src="/BlujayDocs/logo.png">' +
+            '<a href="docs/">docs</a><a href="/BlujayDocs/docs/#top">top</a><a href="/docs/">outside</a>',
+        'docs/index.html': '<h1 id="top">Docs</h1><a href="../">home</a>',
+        'favicon.ico': '',
+        'logo.png': '',
+    });
+
+    const report = checkLinks(dist, '/BlujayDocs/');
+    assert.ok(report.ok);
+    assert.equal(report.value.checked, 6);
+    assert.deepEqual(report.value.broken, ['/BlujayDocs/: /docs/ (outside the site’s base, /BlujayDocs/)']);
+});
