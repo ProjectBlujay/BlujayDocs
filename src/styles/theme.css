@@ -225,6 +225,20 @@
     --blujay-rise: 420ms;
     --blujay-rise-distance: 6px;
     --blujay-settle: cubic-bezier(0.16, 1, 0.3, 1);
+    /* A hover card's fade: how long it takes in and out (src/api-cards.ts reads it too), its curve, how far it rises
+       as it comes and drops as it goes. */
+    --blujay-card-fade: 170ms;
+    --blujay-card-curve: cubic-bezier(0.2, 0, 0, 1);
+    --blujay-card-rise: 4px;
+    --blujay-card-drop: 3px;
+}
+
+/* Under reduced motion a card shows and hides at once: no fade time, so the script hides it without waiting. */
+@media (prefers-reduced-motion: reduce) {
+    :root,
+    :root[data-theme="light"] {
+        --blujay-card-fade: 0ms;
+    }
 }
 
 /* Starlight's colors, from the knobs ------------------------------------------------------------------------------ */
@@ -1041,11 +1055,28 @@ site-search button[data-open-modal]:hover {
         0 6px 24px var(--blujay-soft-edge);
     color: var(--blujay-text);
     font-size: var(--sl-text-sm);
-    animation: blujay-rise 160ms var(--blujay-settle);
+    /* Waiting to fade in, or fading out: see-through, a little off its place, and never in the pointer's way. */
+    opacity: 0;
+    transform: translateY(var(--blujay-card-rise));
+    pointer-events: none;
+    transition:
+        opacity var(--blujay-card-fade) var(--blujay-card-curve),
+        transform var(--blujay-card-fade) var(--blujay-card-curve);
 }
 
+/* Above its link, the card comes down to it instead of up. */
 .api-card.is-above {
-    --blujay-rise-distance: -4px;
+    --blujay-card-rise: -4px;
+}
+
+.api-card.is-open {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+}
+
+.api-card.is-closing {
+    transform: translateY(var(--blujay-card-drop));
 }
 
 @media (prefers-reduced-transparency: reduce) {

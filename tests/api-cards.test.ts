@@ -2,7 +2,16 @@
 // the page's wiring (the delays, focus, Escape, which link the card describes) on a small fake page with mocked timers.
 import assert from 'node:assert/strict';
 import { type TestContext, test } from 'node:test';
-import { cardDataOf, gap, hideDelay, placeCard, setupApiCards, showDelay } from '../src/api-cards.ts';
+import {
+    cardDataOf,
+    durationOf,
+    fadeProperty,
+    gap,
+    hideDelay,
+    placeCard,
+    setupApiCards,
+    showDelay,
+} from '../src/api-cards.ts';
 
 const viewport = { width: 1000, height: 800 };
 const card = { width: 300, height: 120 };
@@ -84,6 +93,13 @@ class FakeElement {
     readonly attributes = new Map<string, string>();
     readonly classes = new Set<string>();
     readonly classList = {
+        add: (name: string): void => {
+            this.classes.add(name);
+        },
+        remove: (name: string): void => {
+            this.classes.delete(name);
+        },
+        contains: (name: string): boolean => this.classes.has(name),
         toggle: (name: string, on: boolean): void => {
             if (on) this.classes.add(name);
             else this.classes.delete(name);
@@ -141,7 +157,10 @@ interface FakePage {
     readonly tick: (milliseconds: number) => void;
 }
 
-function fakePage(context: TestContext, hover = true): FakePage {
+/** How long the fake page's theme says a card fades. */
+const fade = 170;
+
+function fakePage(context: TestContext, hover = true, fadeTime = `${fade}ms`): FakePage {
     context.mock.timers.enable({ apis: ['setTimeout'] });
     const links = [fakeLink('Window', 900), fakeLink('Menu', 100)];
     const body = new FakeElement();
@@ -151,7 +170,10 @@ function fakePage(context: TestContext, hover = true): FakePage {
         createElement: (): FakeElement => new FakeElement(),
         querySelectorAll: (): FakeElement[] => links,
     });
-    const window = Object.assign(new FakeElement(), { matchMedia: () => ({ matches: hover }) });
+    const window = Object.assign(new FakeElement(), {
+        matchMedia: () => ({ matches: hover }),
+        getComputedStyle: () => ({ getPropertyValue: (name: string) => (name === fadeProperty ? fadeTime : '') }),
+    });
     setupApiCards(document as unknown as Document, window as unknown as Window);
     return { card: body.children[0], links, document, tick: (milliseconds) => context.mock.timers.tick(milliseconds) };
 }
@@ -212,11 +234,74 @@ test('the card stays open while the pointer is on it, and closes once it leaves,
 
     card.fire('mouseleave');
     tick(hideDelay);
+    tick(fade);
     assert.equal(card.hidden, true);
     assert.equal(window.attributes.has('aria-describedby'), false);
 
     window.fire('mouseenter');
     tick(showDelay);
     document.fire('keydown', { key: 'Escape' });
+    tick(fade);
     assert.equal(card.hidden, true);
+});
+
+test('a card fades in as it shows, fades out before it hides, and lets the pointer through while it fades', (context) => {
+    const { card, links, document, tick } = fakePage(context);
+    const [window] = links;
+    assert.ok(card && window);
+    const state = (): string[] => [card.hidden ? 'hidden' : 'on screen', ...[...card.classes].sort()];
+
+    window.fire('focus');
+    tick(showDelay);
+    assert.deepEqual(state(), ['on screen', 'is-open']);
+
+    document.fire('keydown', { key: 'Escape' });
+    assert.deepEqual(state(), ['on screen', 'is-closing']);
+    assert.equal(window.attributes.has('aria-describedby'), false);
+    tick(fade - 1);
+    assert.deepEqual(state(), ['on screen', 'is-closing']);
+    tick(1);
+    assert.deepEqual(state(), ['hidden']);
+});
+
+test('a show during the fade-out reverses it, and the fade’s end no longer hides the card', (context) => {
+    const { card, links, document, tick } = fakePage(context);
+    const [window, menu] = links;
+    assert.ok(card && window && menu);
+
+    window.fire('focus');
+    tick(showDelay);
+    document.fire('keydown', { key: 'Escape' });
+    tick(fade / 2);
+    menu.fire('focus');
+    tick(showDelay);
+    assert.equal(card.hidden, false);
+    assert.deepEqual(
+        [...card.classes].filter((name) => name.startsWith('is-')),
+        ['is-open'],
+    );
+    assert.equal(menu.attributes.get('aria-describedby'), 'api-card');
+
+    tick(fade);
+    assert.equal(card.hidden, false);
+});
+
+test('under reduced motion a card hides at once', (context) => {
+    const { card, links, document, tick } = fakePage(context, true, '0ms');
+    const [window] = links;
+    assert.ok(card && window);
+
+    window.fire('focus');
+    tick(showDelay);
+    document.fire('keydown', { key: 'Escape' });
+    assert.equal(card.hidden, true);
+    assert.equal(card.classes.has('is-closing'), false);
+});
+
+test('a CSS time reads in milliseconds, and anything else as no time', () => {
+    assert.equal(durationOf('170ms'), 170);
+    assert.equal(durationOf(' 0.18s '), 180);
+    assert.equal(durationOf('0ms'), 0);
+    assert.equal(durationOf(''), 0);
+    assert.equal(durationOf('fast'), 0);
 });

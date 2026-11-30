@@ -33,6 +33,18 @@ export const hideDelay = 160;
 /** The space between a link and its card, and between the card and the viewport's edges. */
 export const gap = 8;
 
+/** The theme property that holds how long the card takes to fade in or out (0ms under reduced motion). */
+export const fadeProperty = '--blujay-card-fade';
+
+/** A CSS time ("170ms", "0.17s") in milliseconds; anything else is no time, so the card shows and hides at once. */
+export function durationOf(value: string): number {
+    const [, amount = '', unit = ''] = /^\s*([\d.]+)(ms|s)\s*$/.exec(value) ?? [];
+    const time = Number.parseFloat(amount);
+    if (!Number.isFinite(time)) return 0;
+
+    return unit === 's' ? time * 1000 : time;
+}
+
 /**
  * The card's place beside its link: below it when it fits there or when there's more room below, above it otherwise;
  * lined up with the link's left edge; and kept inside the viewport on every side.
@@ -121,12 +133,29 @@ export function setupApiCards(document: Document, window: Window): void {
     const { card } = parts;
     let owner: HTMLAnchorElement | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let fading: ReturnType<typeof setTimeout> | undefined;
 
+    // The card's states: hidden; shown ("is-open", faded in); and fading out ("is-closing", still on screen but
+    // letting the pointer through), until its fade time ends. The theme's CSS draws the fades from the classes.
+    const finishHiding = (): void => {
+        card.classList.remove('is-closing');
+        card.hidden = true;
+    };
     const hide = (): void => {
         clearTimeout(timer);
-        card.hidden = true;
         owner?.removeAttribute('aria-describedby');
         owner = undefined;
+        if (card.hidden || card.classList.contains('is-closing')) return;
+
+        card.classList.remove('is-open');
+        const fadeTime = durationOf(window.getComputedStyle(card).getPropertyValue(fadeProperty));
+        if (fadeTime <= 0) {
+            finishHiding();
+            return;
+        }
+
+        card.classList.add('is-closing');
+        fading = setTimeout(finishHiding, fadeTime);
     };
     const show = (link: HTMLAnchorElement): void => {
         const data = cardDataOf(link.dataset, link.href);
@@ -139,6 +168,10 @@ export function setupApiCards(document: Document, window: Window): void {
         parts.brief.hidden = data.brief === '';
         parts.moduleName.textContent = data.module;
         parts.openLink.href = data.href;
+
+        // A show during the fade-out takes the card back from where it is: the fade reverses, nothing hides it.
+        clearTimeout(fading);
+        card.classList.remove('is-closing');
 
         // Shown before it's measured: a hidden card has no size. The viewport leaves out the scrollbars.
         card.hidden = false;
@@ -153,6 +186,9 @@ export function setupApiCards(document: Document, window: Window): void {
         card.classList.toggle('is-above', place.above);
         owner = link;
         link.setAttribute('aria-describedby', card.id);
+
+        // Measuring above laid the card out at its starting point, so adding the class now fades it in from there.
+        card.classList.add('is-open');
     };
     const later = (action: () => void, delay: number): void => {
         clearTimeout(timer);
