@@ -35,11 +35,8 @@ const config: AstroUserConfig = defineConfig({
             title: 'Blujay',
             description: 'The documentation of Blujay, a cross-platform C++23 game engine.',
             ...(hasHeaderLogo ? { logo: { src: `./${headerLogo}`, alt: '' } } : {}),
+            // Its PNG and apple-touch icons go in each page's head in src/routeData.ts, under the site's base path.
             favicon: '/favicon.ico',
-            head: [
-                { tag: 'link', attrs: { rel: 'icon', type: 'image/png', href: '/favicon.png' } },
-                { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
-            ],
             customCss: ['./src/styles/theme.css'],
             // The engine's shaders are Slang, which Shiki doesn't know; HLSL's highlighting is close.
             expressiveCode: { shiki: { langAlias: { slang: 'hlsl' } } },

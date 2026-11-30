@@ -104,10 +104,14 @@ published, never moves: a page that must move gets a redirect from its old addre
   The link carries the entry's signature, brief and module from the reference's index, and `src/api-cards.ts` shows
   them in a hover card (on hover or keyboard focus, after a short delay; never on a touch screen without hover).
 - Each ```` ```mermaid ```` block is drawn as a diagram (below).
-- A code block whose first line is a comment naming its file (`// Inventory/InventoryLog.h: ...`, a word with a
-  slash or an extension, then a colon) gets that file as its tab (`scripts/sync/code-titles.ts`), and keeps the rest of
-  the comment as its first line.
-- A run of h2 sections numbered 1, 2, 3 in order (`
+- A code block whose first line is a comment naming its file (`// Inventory/InventoryLog.h: ...`, a word of path
+  characters with a slash or a lowercase extension, then a colon) gets that file as its tab
+  (`scripts/sync/code-titles.ts`), and keeps the rest of the comment as its first line.
+- A run of two or more h2 sections numbered 1, 2, 3 in order (`## 1. Declare the logger`) becomes a list of steps
+  (`scripts/sync/steps.ts`): each a numbered circle joined to the next by a line, its content under its heading. The
+  heading keeps its number, hidden beside the circle, so its anchor and "On this page" don't change.
+- These transforms skip fenced code as CommonMark reads it (`scripts/lib/fences.ts`): a fence after an indent, a list
+  marker or a `>`, closed only by the same character, at least as many.
 
 The pages stay Markdown (not MDX), so their HTML comments, such as `<!-- example: ... -->`, pass through harmlessly.
 

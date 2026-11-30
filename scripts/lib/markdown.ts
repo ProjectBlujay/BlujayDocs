@@ -91,7 +91,8 @@ export function plainText(markdown: string): string {
     return (
         markdown
             .replace(/<!--[\s\S]*?-->/g, '')
-            .replace(/<[^>]+>/g, '')
+            // HTML, but not an escaped "\<": EnumFlags\<Feature\> keeps its argument.
+            .replace(/(?<!\\)<[^>]+>/g, '')
             .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
             .replace(/`+([^`]*)`+/g, '$1')
             // Emphasis, but not an escaped marker: BLU\_DEFINE\_LOGGER keeps its underscores.

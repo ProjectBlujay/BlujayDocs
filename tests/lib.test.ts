@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { test } from 'node:test';
+import { fenceOpeningOf, fenceRoles } from '../scripts/lib/fences.ts';
 import { headCommit, lastChanges } from '../scripts/lib/git.ts';
 import { parsePage, plainText, readPageField } from '../scripts/lib/markdown.ts';
 import { moduleIdOfPage, relativeUrl, routeOf } from '../scripts/lib/paths.ts';
@@ -128,4 +129,31 @@ test('plain text drops links, code and emphasis, and keeps escaped markers as th
         'Declares Name, a logger that BLU_DEFINE_LOGGER defines.',
     );
     assert.equal(plainText('a \\* b and \\*c\\*'), 'a * b and *c*');
+    assert.equal(
+        plainText('A function taking EnumFlags\\<Feature\\> accepts <b>it</b>.'),
+        'A function taking EnumFlags<Feature> accepts it.',
+    );
+});
+
+test('fenced code is read as CommonMark reads it: its own closing fence, after a list marker or a quote', () => {
+    // Each line's role as a letter: text, opening, code, end (closing).
+    const letters = { text: 't', opening: 'o', code: 'c', closing: 'e' } as const;
+    const roles = (page: string): string =>
+        fenceRoles(page.split('\n'))
+            .map((role) => letters[role])
+            .join('');
+    assert.equal(roles('a\n```cpp\nx\n```\nb'), 'tocet');
+    assert.equal(roles('````md\n```cpp\n```\n````\nb'), 'occet', 'a shorter fence inside a longer one is code');
+    assert.equal(roles('~~~\n```\n~~~\nb'), 'ocet', 'a fence closes only on its own character');
+    assert.equal(roles('```\nx\n```` \nb'), 'ocet', 'a longer closing fence, with trailing spaces, closes');
+    assert.equal(roles('1. ```cpp\n   x\n   ```\nb'), 'ocet');
+    assert.equal(roles('- ```\n  x\n  ```\nb'), 'ocet');
+    assert.equal(roles('> ```\n> x\n> ```\nb'), 'ocet');
+    assert.equal(roles('```cpp\nx'), 'oc', 'a block left open runs to the end');
+    assert.equal(roles('``` `x` ```\nb'), 'tt', 'a backtick in the info string makes it inline code');
+    assert.deepEqual(fenceOpeningOf('  1. ```cpp title="a.h"'), {
+        prefix: '  1. ',
+        fence: '```',
+        info: 'cpp title="a.h"',
+    });
 });

@@ -1,7 +1,7 @@
 // The engine's logo on the site: the sync copies the Editor's app icon into the site's favicon, apple-touch icon and
 // header logo, and a missing source is a warning, never a failure.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import sharp from 'sharp';
@@ -45,4 +45,50 @@ test('a missing icon is one warning naming what the site goes without, and the r
     ]);
     assert.ok(existsSync(path.join(site, 'public/favicon.ico')));
     assert.equal(existsSync(path.join(site, headerLogo)), false);
+});
+
+test('a copy that matches its source isn’t written again', async (context) => {
+    const root = temporaryFolder(context);
+    const engine = path.join(root, 'engine');
+    const site = path.join(root, 'site');
+    writeFiles(engine, { [engineIcon.ico]: 'ico bytes' });
+    writeFileSync(path.join(engine, engineIcon.png), await pngOf(64));
+    assert.deepEqual(await copyLogo(logoCopies(engine, site)), []);
+
+    const old = new Date('2020-01-01T00:00:00Z');
+    const header = path.join(site, headerLogo);
+    utimesSync(header, old, old);
+    assert.deepEqual(await copyLogo(logoCopies(engine, site)), []);
+    assert.equal(statSync(header).mtimeMs, old.getTime());
+});
+
+test('an icon the engine drops takes its old copies with it', async (context) => {
+    const root = temporaryFolder(context);
+    const engine = path.join(root, 'engine');
+    const site = path.join(root, 'site');
+    writeFiles(engine, { [engineIcon.ico]: 'ico bytes' });
+    writeFileSync(path.join(engine, engineIcon.png), await pngOf(64));
+    assert.deepEqual(await copyLogo(logoCopies(engine, site)), []);
+
+    rmSync(path.join(engine, engineIcon.png));
+    assert.equal((await copyLogo(logoCopies(engine, site))).length, 1);
+    assert.equal(existsSync(path.join(site, headerLogo)), false);
+    assert.equal(existsSync(path.join(site, 'public/apple-touch-icon.png')), false);
+    assert.ok(existsSync(path.join(site, 'public/favicon.ico')));
+});
+
+test('a PNG that can’t be drawn is a warning, and its drawn copy goes', async (context) => {
+    const root = temporaryFolder(context);
+    const engine = path.join(root, 'engine');
+    const site = path.join(root, 'site');
+    writeFiles(engine, { [engineIcon.ico]: 'ico bytes', [engineIcon.png]: 'not a png' });
+    writeFiles(site, { 'public/apple-touch-icon.png': 'an old icon' });
+
+    const warnings = await copyLogo(logoCopies(engine, site));
+    assert.equal(warnings.length, 1);
+    assert.match(
+        warnings[0] ?? '',
+        /couldn't be drawn at 180 px \(.+\), so the site goes without apple-touch-icon\.png\.$/,
+    );
+    assert.equal(existsSync(path.join(site, 'public/apple-touch-icon.png')), false);
 });

@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import type { SiteIndex } from '../scripts/lib/site-index.ts';
+import { generatedLanding } from '../scripts/sync/generated.ts';
 import { apiLink, convertPage, mentionLink, type PageSettings } from '../scripts/sync/page.ts';
 import { applySync, oneAtATime, planSync } from '../scripts/sync.ts';
 import { temporaryFolder, testSettings, writeFiles } from './helpers.ts';
@@ -272,4 +273,35 @@ test('a first mention with a hover card carries the card’s data, escaped; one 
         apiLink('x/', 'f', { signature: 'void f();\nint g();', brief: '', module: 'M' }),
         /void f\(\);&#10;int g\(\);/,
     );
+});
+
+test('a description that only repeats the first sentence is marked an excerpt, so the banner doesn’t show it twice', () => {
+    const page = convertPage('learn/page.md', '---\ntitle: Page\ndescription: First.\n---\n\nFirst. Second.\n', plain);
+    assert.equal(page.text, '---\ntitle: Page\ndescription: First.\nexcerpt: true\n---\n\nFirst. Second.\n');
+});
+
+test('a generated landing whose overview has no first sentence isn’t marked an excerpt', () => {
+    const tick = { ...(index.modules[1] ?? assert.fail()), overview: '```cpp\nint x;\n```' };
+    assert.doesNotMatch(generatedLanding(tick, 'Tick'), /excerpt/);
+    assert.match(generatedLanding({ ...tick, overview: 'Runs work. More.' }, 'Tick'), /\nexcerpt: true\n/);
+});
+
+test('a card’s "|" is escaped, so a first mention in a table cell keeps the row whole', () => {
+    const link = apiLink('x/', 'operator|=', {
+        signature: 'Flags& operator|=(Flags other);',
+        brief: '|a - b|',
+        module: 'M',
+    });
+    assert.doesNotMatch(link.replace(/<code>.*<\/code>/, ''), /\|/);
+    assert.match(link, /data-api-signature="Flags&amp; operator&#124;=\(Flags other\);"/);
+});
+
+test('no name is linked inside a fence that opens on a list item, and the text after it still is', () => {
+    const settings: PageSettings = { ...plain, symbols };
+    const text = convertPage(
+        'learn/page.md',
+        '# Page\n\n1. ```cpp\n   `Window`\n   ```\n\nA `Window`.\n',
+        settings,
+    ).text;
+    assert.match(text, /1\. ```cpp\n {3}`Window`\n {3}```\n\nA \[`Window`\]/);
 });

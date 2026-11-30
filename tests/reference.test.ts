@@ -9,6 +9,7 @@ import { cmakeUseOf, docsIdsOf } from '../scripts/reference/engine-facts.ts';
 import { loadModel, type ReferenceModel, slugify, withoutTemplate } from '../scripts/reference/model.ts';
 import {
     classPage,
+    cleanType,
     coveragePage,
     functionPage,
     type ModulePages,
@@ -299,4 +300,16 @@ test('each entry a name leads to has a hover card: its signature, its brief as p
     );
     const makeButton = Object.entries(cards).find(([key]) => key.includes('/functions/'));
     assert.equal(makeButton?.[1].signature, 'Result<Button> MakeButton(const Button::Desc& Desc);');
+});
+
+test('a type reads as the engine writes it: no spaces inside brackets, & and * on the type, a name after them', () => {
+    const types: [string, string][] = [
+        ['Result< T > &', 'Result<T>&'],
+        ['const Desc &Desc', 'const Desc& Desc'],
+        ['Foo *Bar', 'Foo* Bar'],
+        ['T &&Name', 'T&& Name'],
+        ['a->b', 'a->b'],
+        ['void(*)(int)', 'void(*)(int)'],
+    ];
+    for (const [type, cleaned] of types) assert.equal(cleanType(type), cleaned, type);
 });

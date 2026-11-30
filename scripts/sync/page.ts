@@ -3,6 +3,7 @@
 // the engine's code into source-browser links or code text, and its first mention of each documented name linked to
 // that name's reference entry.
 import path from 'node:path';
+import { fenceRoles } from '../lib/fences.ts';
 import { codeLink, escapeHtml, firstSentence, formatFrontMatter, parsePage } from '../lib/markdown.ts';
 import { contentPathOf, relativeUrl, routeOf } from '../lib/paths.ts';
 import { type ApiCard, cardKey, type SymbolTarget } from '../lib/site-index.ts';
@@ -38,13 +39,15 @@ export function convertPage(docsPath: string, source: string, settings: PageSett
     const heading = first?.[1]?.trim() ?? '';
     const body = (first ? page.body.slice(first[0].length) : page.body).replace(/^\n+/, '');
     const title = page.fields.get('title') ?? (heading || path.posix.basename(docsPath, '.md'));
-    const summary = page.fields.get('description') ?? firstSentence(body);
+    const description = page.fields.get('description');
+    const opening = firstSentence(body);
+    const summary = description ?? opening;
 
     const added = formatFrontMatter({
         title: page.fields.has('title') ? undefined : title,
-        description: page.fields.has('description') || !summary ? undefined : summary,
-        // A summary taken from the page's own first sentence is for search and link previews; the banner leaves it out.
-        excerpt: page.fields.has('description') || !summary ? undefined : true,
+        description: description !== undefined || !summary ? undefined : summary,
+        // A summary that is the page's own first sentence is for search and link previews; the banner leaves it out.
+        excerpt: summary && (description === undefined || description === opening) ? true : undefined,
         lastUpdated: page.fields.has('lastUpdated') ? undefined : settings.lastUpdated,
         editUrl: page.fields.has('editUrl') || !settings.editUrl ? undefined : `${settings.editUrl}/docs/${docsPath}`,
     })
@@ -58,22 +61,16 @@ export function convertPage(docsPath: string, source: string, settings: PageSett
 
 // A link, or an inline code span (matched so a link around one is taken whole and its code left alone).
 const linkOrCode = /(`+)([^`]*?)\1|(!?)\[([^\]]*)\]\(([^)\s]+)(\s+"[^"]*")?\)/g;
-const fenceLine = /^\s*(```|~~~)/;
 
 /** The body with its links rewritten and its first mention of each documented name linked. */
 export function rewriteLinks(body: string, docsPath: string, route: string, settings: PageSettings): string {
     const linked = new Set<string>();
-    let inFence = false;
+    const lines = body.split('\n');
+    const roles = fenceRoles(lines);
 
-    return body
-        .split('\n')
-        .map((line) => {
-            if (fenceLine.test(line)) {
-                inFence = !inFence;
-                return line;
-            }
-
-            if (inFence) return line;
+    return lines
+        .map((line, index) => {
+            if (roles[index] !== 'text') return line;
 
             const isHeading = /^\s*#/.test(line);
             return line.replace(
@@ -124,7 +121,8 @@ export function mentionLink(
  * (src/api-cards.ts) shows. HTML, since Markdown links take no attributes; on one line, as the paragraph it's in.
  */
 export function apiLink(url: string, code: string, card: ApiCard): string {
-    const attribute = (text: string): string => escapeHtml(text).replace(/\n/g, '&#10;');
+    // A "|" would end a table cell before the HTML is read, when the mention sits in a table.
+    const attribute = (text: string): string => escapeHtml(text).replace(/\n/g, '&#10;').replace(/\|/g, '&#124;');
     return (
         `<a href="${attribute(url)}" class="api-link" data-api-signature="${attribute(card.signature)}" ` +
         `data-api-brief="${attribute(card.brief)}" data-api-module="${attribute(card.module)}">` +

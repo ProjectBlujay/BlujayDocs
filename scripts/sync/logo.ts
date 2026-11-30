@@ -1,10 +1,11 @@
 // The engine's logo on the site: the Editor's app icon (Editor/resources/AppIcon.ico and AppIcon.png, which the
 // Doxyfile uses too) copied into the site's generated, git-ignored places: favicon.ico and favicon.png in public/, an
 // apple-touch-icon drawn from the .png at 180 px, and the header's logo in src/assets/. The engine stays the source: a
-// file it lacks is a warning, and the site builds without that icon.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+// file it lacks, or a PNG that can't be drawn, is a warning, and the site builds without that icon, its old copy gone.
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
+import { fail, ok, type Result } from '../lib/result.ts';
 
 /** One icon the site takes from the engine: where from, where to, and the size to draw it at, if not its own. */
 export interface LogoCopy {
@@ -34,24 +35,48 @@ export function logoCopies(engineRoot: string, siteRoot: string): LogoCopy[] {
     ];
 }
 
-/** Copies (or draws) each icon whose source exists and whose copy differs; warns once of each missing source. */
+/**
+ * Copies (or draws) each icon whose source exists and whose copy differs, and removes the copy of each it can't make;
+ * warns once of each missing source.
+ */
 export async function copyLogo(copies: readonly LogoCopy[]): Promise<string[]> {
     const missing = new Map<string, string[]>();
+    const warnings: string[] = [];
     for (const copy of copies) {
         if (!existsSync(copy.from)) {
             missing.set(copy.from, [...(missing.get(copy.from) ?? []), path.basename(copy.to)]);
+            rmSync(copy.to, { force: true });
             continue;
         }
 
         const source = readFileSync(copy.from);
-        const bytes = copy.size ? await sharp(source).resize(copy.size, copy.size).png().toBuffer() : source;
+        const drawn = copy.size ? await resized(source, copy.size) : ok(source);
+        if (!drawn.ok) {
+            warnings.push(`${copy.from} ${drawn.error}, so the site goes without ${path.basename(copy.to)}.`);
+            rmSync(copy.to, { force: true });
+            continue;
+        }
+
+        const bytes = drawn.value;
         if (existsSync(copy.to) && readFileSync(copy.to).equals(bytes)) continue;
 
         mkdirSync(path.dirname(copy.to), { recursive: true });
         writeFileSync(copy.to, bytes);
     }
 
-    return [...missing].map(
-        ([from, targets]) => `The engine has no ${from}, so the site goes without ${targets.join(', ')}.`,
-    );
+    return [
+        ...[...missing].map(
+            ([from, targets]) => `The engine has no ${from}, so the site goes without ${targets.join(', ')}.`,
+        ),
+        ...warnings,
+    ];
+}
+
+/** An image drawn as a square PNG of a size, or why sharp couldn't draw it (a file that isn't an image, say). */
+async function resized(image: Buffer, size: number): Promise<Result<Buffer>> {
+    try {
+        return ok(await sharp(image).resize(size, size).png().toBuffer());
+    } catch (error) {
+        return fail(`couldn't be drawn at ${size} px (${error instanceof Error ? error.message : String(error)})`);
+    }
 }

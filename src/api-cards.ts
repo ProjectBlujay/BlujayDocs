@@ -1,8 +1,8 @@
 // Hover cards for API names: a page's first mention of a documented name links its reference entry, and the sync puts
 // the entry's signature, brief and module on the link (data-api-*). Pointed at or reached by the keyboard, after a
-// short delay, the link shows a small glass card with them and "Open reference". It closes on Escape, on leaving, and
-// on scroll. Only where a pointer can hover: on a touch screen the links are plain links. The card's placement is pure
-// math, below; setupApiCards wires the page.
+// short delay, the link shows a small glass card with them and "Open reference". It closes on Escape, on leaving, on
+// scroll and on resize. Only where a pointer can hover: on a touch screen the links are plain links. The card's
+// placement is pure math, below; setupApiCards wires the page.
 
 /** A box on screen, in CSS pixels. */
 export interface Box {
@@ -67,16 +67,49 @@ export function cardDataOf(
     return { signature, brief: attributes.apiBrief ?? '', module: attributes.apiModule ?? '', href };
 }
 
-function makeCard(document: Document): HTMLElement {
-    const card = document.createElement('div');
-    card.className = 'api-card';
+/** The card, and its parts that change with each link. */
+interface CardParts {
+    readonly card: HTMLElement;
+    readonly signature: HTMLElement;
+    readonly brief: HTMLElement;
+    readonly moduleName: HTMLElement;
+    readonly openLink: HTMLAnchorElement;
+}
+
+function element<Tag extends keyof HTMLElementTagNameMap>(
+    document: Document,
+    tag: Tag,
+    className: string,
+    ...children: Node[]
+): HTMLElementTagNameMap[Tag] {
+    const made = document.createElement(tag);
+    made.className = className;
+    made.append(...children);
+    return made;
+}
+
+function makeCard(document: Document): CardParts {
+    const signature = document.createElement('code');
+    const brief = element(document, 'p', 'api-card-brief');
+    const moduleName = element(document, 'span', 'api-card-module');
+    const openLink = element(document, 'a', 'api-card-open');
+    openLink.textContent = 'Open reference';
+    // The API link goes to the same place, and the card closes as the focus leaves it, so its link takes no tab stop.
+    openLink.tabIndex = -1;
+
+    const card = element(
+        document,
+        'div',
+        'api-card',
+        element(document, 'pre', 'api-card-signature', signature),
+        brief,
+        element(document, 'div', 'api-card-footer', moduleName, openLink),
+    );
     card.id = 'api-card';
+    card.setAttribute('role', 'tooltip');
     card.hidden = true;
-    card.innerHTML =
-        '<pre class="api-card-signature"><code></code></pre><p class="api-card-brief"></p>' +
-        '<div class="api-card-footer"><span class="api-card-module"></span><a class="api-card-open">Open reference</a></div>';
     document.body.append(card);
-    return card;
+    return { card, signature, brief, moduleName, openLink };
 }
 
 /** Gives every API link on a page its hover card, where the device can hover. */
@@ -84,21 +117,8 @@ export function setupApiCards(document: Document, window: Window): void {
     const links = [...document.querySelectorAll<HTMLAnchorElement>('a.api-link')];
     if (links.length === 0 || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
-    const card = makeCard(document);
-    const fill = (data: CardData): void => {
-        const signature = card.querySelector('code');
-        const brief = card.querySelector<HTMLElement>('.api-card-brief');
-        const module = card.querySelector<HTMLElement>('.api-card-module');
-        const open = card.querySelector<HTMLAnchorElement>('.api-card-open');
-        if (signature) signature.textContent = data.signature;
-        if (brief) {
-            brief.textContent = data.brief;
-            brief.hidden = data.brief === '';
-        }
-
-        if (module) module.textContent = data.module;
-        if (open) open.href = data.href;
-    };
+    const parts = makeCard(document);
+    const { card } = parts;
     let owner: HTMLAnchorElement | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -112,13 +132,21 @@ export function setupApiCards(document: Document, window: Window): void {
         const data = cardDataOf(link.dataset, link.href);
         if (!data) return;
 
-        fill(data);
+        // Moving straight from one link to the next never runs hide, so the last owner lets go of the card here.
+        owner?.removeAttribute('aria-describedby');
+        parts.signature.textContent = data.signature;
+        parts.brief.textContent = data.brief;
+        parts.brief.hidden = data.brief === '';
+        parts.moduleName.textContent = data.module;
+        parts.openLink.href = data.href;
+
+        // Shown before it's measured: a hidden card has no size. The viewport leaves out the scrollbars.
         card.hidden = false;
         const bounds = link.getBoundingClientRect();
         const place = placeCard(
             { left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height },
             { width: card.offsetWidth, height: card.offsetHeight },
-            { width: window.innerWidth, height: window.innerHeight },
+            { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
         );
         card.style.left = `${place.left}px`;
         card.style.top = `${place.top}px`;
@@ -132,9 +160,9 @@ export function setupApiCards(document: Document, window: Window): void {
     };
 
     for (const link of links) {
-        const open = (): void => later(() => show(link), showDelay);
-        link.addEventListener('mouseenter', open);
-        link.addEventListener('focus', open);
+        const showSoon = (): void => later(() => show(link), showDelay);
+        link.addEventListener('mouseenter', showSoon);
+        link.addEventListener('focus', showSoon);
         link.addEventListener('mouseleave', () => later(hide, hideDelay));
         link.addEventListener('blur', () => later(hide, hideDelay));
     }
@@ -145,4 +173,5 @@ export function setupApiCards(document: Document, window: Window): void {
         if (event.key === 'Escape') hide();
     });
     window.addEventListener('scroll', hide, { passive: true, capture: true });
+    window.addEventListener('resize', hide);
 }

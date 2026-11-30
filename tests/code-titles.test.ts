@@ -76,3 +76,36 @@ test('a line inside a block that only looks like an opening fence changes nothin
     const page = '```md\n```cpp\n// Inside.h: text\n```\n';
     assert.equal(withFileTitles(page), page);
 });
+
+test('a path is path characters only: no backtick, quote or backslash, and an extension is lowercase', () => {
+    assert.equal(fileTitleOf('// `Inventory/Log.h`: the logger.'), undefined);
+    assert.equal(fileTitleOf('// "Inventory/Log.h": the logger.'), undefined);
+    assert.deepEqual(fileTitleOf('// Main.cpp: the entry point.'), { file: 'Main.cpp', rest: 'the entry point.' });
+    for (const line of ['// Window.Show: shows it.', '// e.g.: an example.', '// v1.2.3: the first one.']) {
+        assert.equal(fileTitleOf(line), undefined, line);
+    }
+});
+
+test('the kept line keeps a ///, a # or code at its start as it is, and a comment that ends the block goes whole', () => {
+    assert.equal(withFileTitles('```cpp\n/// Log.h: the logger.\n```'), '```cpp title="Log.h"\n/// The logger.\n```');
+    assert.equal(
+        withFileTitles('```cmake\n# CMakeLists.txt: links it.\n```'),
+        '```cmake title="CMakeLists.txt"\n# Links it.\n```',
+    );
+    assert.equal(
+        withFileTitles('```cpp\n// Log.h: m_Count is the count.\nint m_Count;\n```'),
+        '```cpp title="Log.h"\n// m_Count is the count.\nint m_Count;\n```',
+    );
+    assert.equal(withFileTitles('```cpp\n// Log.h:'), '```cpp title="Log.h"');
+});
+
+test('tilde, longer and list-item fences are titled, and a shorter fence inside a longer one closes nothing', () => {
+    assert.equal(withFileTitles('~~~cpp\n// a/b.h: the x\n~~~'), '~~~cpp title="a/b.h"\n// The x\n~~~');
+    assert.equal(
+        withFileTitles('1. Then:\n\n   ```cpp\n   // a/b.h: the x\n   ```'),
+        '1. Then:\n\n   ```cpp title="a/b.h"\n   // The x\n   ```',
+    );
+    assert.equal(withFileTitles('- ```cpp\n  // a/b.h:\n  ```'), '- ```cpp title="a/b.h"\n  ```');
+    const nested = '````md\n```\n```cpp\n// Inside.h: text\n```\n````';
+    assert.equal(withFileTitles(nested), nested);
+});

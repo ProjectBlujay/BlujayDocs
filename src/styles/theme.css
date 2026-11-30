@@ -105,9 +105,9 @@
     --blujay-code-language: #8e9aab;
 
     /* An API name's hover card: glass a little denser than the chrome's, so its code reads over any page. */
-    --blujay-api-card: rgb(30 37 47 / 0.86);
+    --blujay-api-card: rgb(30 37 47 / 0.94);
     --blujay-api-card-solid: #1e252f;
-    --blujay-api-link-underline: oklch(0.8 0.1 var(--blujay-accent-hue) / 0.45);
+    --blujay-api-link-underline: oklch(0.8 0.1 var(--blujay-accent-hue) / 0.7);
 
     /* A guide's steps: the line that joins their numbered circles. */
     --blujay-step-line: oklch(0.62 0.1 var(--blujay-accent-hue) / 0.5);
@@ -183,9 +183,9 @@
     --blujay-code-tab-edge: #aebccd;
     --blujay-code-tab-text: #172130;
     --blujay-code-language: #556274;
-    --blujay-api-card: rgb(250 252 255 / 0.9);
+    --blujay-api-card: rgb(250 252 255 / 0.94);
     --blujay-api-card-solid: #fafcff;
-    --blujay-api-link-underline: oklch(0.45 0.15 var(--blujay-accent-hue) / 0.4);
+    --blujay-api-link-underline: oklch(0.45 0.15 var(--blujay-accent-hue) / 0.7);
     --blujay-step-line: oklch(0.5 0.12 var(--blujay-accent-hue) / 0.4);
 
     --blujay-experimental: oklch(0.5 0.13 60);
@@ -802,6 +802,13 @@ site-search button[data-open-modal]:hover {
     line-height: 1.75rem;
     text-align: center;
     text-shadow: 0 1px 0 var(--blujay-gloss-ring);
+}
+
+/* The heading says its number to a screen reader, so the circle's is only drawn: its alternative text is empty. */
+@supports (content: "x" / "") {
+    .sl-markdown-content ol.steps > li.step::before {
+        content: counter(step) / "";
+    }
 }
 
 .sl-markdown-content ol.steps > li.step::after {

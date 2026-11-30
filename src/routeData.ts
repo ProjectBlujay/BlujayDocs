@@ -1,6 +1,7 @@
 // Keeps each page's sidebar small: a module's generated reference lists its classes, enums, functions and namespaces
 // only on that module's own pages. Elsewhere its Reference group holds just its overview, so a page doesn't carry a
-// link to every page of the reference (over a thousand) in its sidebar.
+// link to every page of the reference (over a thousand) in its sidebar. Also adds the logo's PNG and apple-touch icons
+// to each page's head, under the site's base path, when the sync had the engine's logo to copy.
 import {
     defineRouteMiddleware,
     type RouteMiddlewareHandler,
@@ -42,4 +43,12 @@ export function trimmedSidebar(sidebar: readonly Entry[]): Entry[] {
 export const onRequest: RouteMiddlewareHandler = defineRouteMiddleware((context) => {
     const route = context.locals.starlightRoute;
     route.sidebar = trimmedSidebar(route.sidebar);
+    if (!import.meta.env.BLUJAY_HOME_LOGO) return;
+
+    const base = import.meta.env.BASE_URL;
+    route.head = [
+        ...route.head,
+        { tag: 'link', attrs: { rel: 'icon', type: 'image/png', href: `${base}favicon.png` }, content: '' },
+        { tag: 'link', attrs: { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` }, content: '' },
+    ];
 });

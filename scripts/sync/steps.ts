@@ -2,6 +2,7 @@
 // of steps, each a numbered circle joined to the next by a line, its heading beside the circle and its content under
 // it. The sync does it, so the engine's Markdown stays plain and reads the same on GitHub. A heading keeps its number
 // in a span the site hides beside the circle, so its anchor ("#2-make-the-project") and "On this page" are unchanged.
+import { fenceRoles } from '../lib/fences.ts';
 
 /** An h2 heading numbered as a step: its line's index, its number and its title. */
 interface NumberedHeading {
@@ -10,17 +11,15 @@ interface NumberedHeading {
     readonly title: string;
 }
 
-const fenceLine = /^\s*(```|~~~)/;
 const levelTwo = /^## (?!#)/;
 const numberedLevelTwo = /^## (\d+)\.\s+(.+?)\s*$/;
 
 /** The lines of each h2 heading outside code blocks, with its step number when it has one. */
 function levelTwoHeadings(lines: readonly string[]): { line: number; numbered: NumberedHeading | undefined }[] {
     const headings: { line: number; numbered: NumberedHeading | undefined }[] = [];
-    let inFence = false;
+    const roles = fenceRoles(lines);
     lines.forEach((text, line) => {
-        if (fenceLine.test(text)) inFence = !inFence;
-        if (inFence || !levelTwo.test(text)) return;
+        if (roles[line] !== 'text' || !levelTwo.test(text)) return;
 
         const [, number = '', title = ''] = numberedLevelTwo.exec(text) ?? [];
         headings.push({ line, numbered: number ? { line, number: Number(number), title } : undefined });

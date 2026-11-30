@@ -73,3 +73,48 @@ test('a page without steps is unchanged', () => {
     const body = '## Steps\n\n1. One\n2. Two\n';
     assert.equal(withSteps(body), body);
 });
+
+test('a run ends at the h2 after its last step, or at the end of the page', () => {
+    const lines = '## 1. A\n\nx\n\n## 2. B\n\ny\n\n## After\n'.split('\n');
+    assert.deepEqual(
+        stepRuns(lines).map((run) => run.end),
+        [8],
+    );
+    assert.deepEqual(
+        stepRuns(['## 1. A', '', '## 2. B', 'y']).map((run) => run.end),
+        [4],
+    );
+});
+
+test('the edges of a numbered heading: no space, no title, two digits, a repeat or a gap, an indent', () => {
+    assert.deepEqual(titles('## 1.First\n\n## 2.Second\n'), []);
+    assert.deepEqual(titles('## 1.\n\n## 2.\n'), []);
+    assert.deepEqual(titles('  ## 1. A\n\n  ## 2. B\n'), []);
+    const ten = Array.from({ length: 10 }, (_, index) => `## ${index + 1}. S${index + 1}`).join('\n\n');
+    assert.equal(titles(ten)[0]?.at(-1), '10. S10');
+    assert.deepEqual(titles('## 1. A\n\n## 2. B\n\n## 2. C\n\n## 3. D\n'), [['1. A', '2. B']]);
+    assert.deepEqual(titles('## 1. A\n\n## 2. B\n\n## 4. D\n'), [['1. A', '2. B']]);
+    assert.deepEqual(titles('## 1. Use `Log` and [a link](x.md)\n\n## 2. B\n'), [
+        ['1. Use `Log` and [a link](x.md)', '2. B'],
+    ]);
+});
+
+test('two runs back to back close the first right before the second opens', () => {
+    const body = '## 1. A\n\n## 2. B\n\n## 1. C\n\n## 2. D\n';
+    assert.deepEqual(titles(body), [
+        ['1. A', '2. B'],
+        ['1. C', '2. D'],
+    ]);
+    assert.match(
+        withSteps(body),
+        /\n<\/li>\n<\/ol>\n\n<ol class="steps">\n<li class="step">\n\n## <span class="step-number">1\.<\/span> C/,
+    );
+});
+
+test('headings inside a longer, a tilde, a list item’s or an unclosed fence don’t count, and no fence flips the rest', () => {
+    assert.deepEqual(titles('````md\n```cpp\n## 1. In code\n```\n## 2. In code\n````\n'), []);
+    assert.deepEqual(titles('~~~\n## 1. In code\n## 2. In code\n~~~\n'), []);
+    assert.deepEqual(titles('1. ```md\n   ## 1. x\n   ```\n\n## 1. A\n\n## 2. B\n'), [['1. A', '2. B']]);
+    assert.deepEqual(titles('## 1. A\n\n```md\n## 3. In code\n\n## 2. Also code\n'), []);
+    assert.deepEqual(titles('## 1. A\n\n````md\n```\n````\n\n## 2. B\n'), [['1. A', '2. B']]);
+});
