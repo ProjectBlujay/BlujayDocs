@@ -7,6 +7,8 @@ import { PageBanner } from './PageBanner.tsx';
 
 const route = Astro.locals.starlightRoute;
 const crumbs = breadcrumbsOf(route.sidebar, import.meta.env.BASE_URL);
+const homeLogo = import.meta.env.BLUJAY_HOME_LOGO;
+const logo = route.id === '' && homeLogo ? `${import.meta.env.BASE_URL}${homeLogo}` : undefined;
 ---
 
 <PageBanner
@@ -15,4 +17,5 @@ const crumbs = breadcrumbsOf(route.sidebar, import.meta.env.BASE_URL);
     titleId="_top"
     summary={bannerSummary(route.entry.data)}
     status={route.entry.data.status}
+    logo={logo}
 />

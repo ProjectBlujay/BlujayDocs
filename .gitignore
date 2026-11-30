@@ -26,3 +26,9 @@ src/content/docs/
 .cache/
 # screenshots of the site for review
 screenshots/
+
+# the engine's logo, copied by the sync from Editor/resources/
+public/favicon.ico
+public/favicon.png
+public/apple-touch-icon.png
+src/assets/logo.png

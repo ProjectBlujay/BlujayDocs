@@ -72,6 +72,11 @@ runs, restart it to see the reference in the sidebar.
 - **The home page**: `docs/README.md`'s opening, then tiles for each kind of reader, then the modules as cards by
   domain, then the README's other sections. Its "The modules" section is left out, since the cards list every
   module. A "Coming from Unreal or Unity" tile appears when the engine's docs have a page whose name says so.
+- **The logo** (`scripts/sync/logo.ts`): the sync copies the engine's app icon (`Editor/resources/AppIcon.ico` and
+  `AppIcon.png`) into git-ignored places: `public/favicon.ico`, `public/favicon.png`, a 180 px
+  `public/apple-touch-icon.png` drawn from the PNG, and `src/assets/logo.png` for the header, where it sits beside the
+  title (its wordmark is too small to read at the header's height). The home page's banner shows it larger. A missing
+  icon is a warning, and the site builds without it.
 - **Freshness**: each page's "Last updated" from the engine's git, an "Edit page" link with `BLUJAY_EDIT_URL`, and the
   engine commit the site was built from in the footer.
 

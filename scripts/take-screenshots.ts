@@ -1,7 +1,7 @@
 // Takes screenshots of the built site for review: a few pages at several widths, in dark and light, into screenshots/
 // (git-ignored). It serves dist/ itself, so run it after npm run build. With --set=features it takes the newer
-// features instead, at 1600 and 1920 px: the banner and headings, a code block's file tab, an API name's hover card
-// and a guide's steps.
+// features instead, at 1600 and 1920 px: the home page's logo, the banner and headings, a code block's file tab, an
+// API name's hover card and a guide's steps.
 //
 //     node scripts/take-screenshots.ts [--set=features]
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
@@ -66,6 +66,9 @@ for (const theme of features ? (['dark', 'light'] as const) : []) {
             await tab.screenshot({ path: file });
             shots.push(file);
         };
+
+        await tab.goto('http://127.0.0.1:4399/', { waitUntil: 'networkidle' });
+        await shoot('home-logo');
 
         await tab.goto(`http://127.0.0.1:4399${guide}`, { waitUntil: 'networkidle' });
         await shoot('banner-and-steps');

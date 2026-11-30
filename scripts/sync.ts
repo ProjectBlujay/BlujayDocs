@@ -25,6 +25,7 @@ import { readSettings, type Settings } from './lib/settings.ts';
 import { type IndexedModule, readSiteIndex, type SiteIndex } from './lib/site-index.ts';
 import { drawDiagrams, mermaidSources, withDiagrams } from './sync/diagrams.ts';
 import { generatedLanding, generatedSummary, homePage, landingSections, type ModuleCard } from './sync/generated.ts';
+import { copyLogo, logoCopies } from './sync/logo.ts';
 import type { DrawnDiagram } from './sync/mermaid-renderer.ts';
 import { type ConvertedPage, convertPage } from './sync/page.ts';
 
@@ -152,9 +153,14 @@ export async function syncDocs(settings: Settings): Promise<Result<RunReport>> {
         diagrams: diagrams.drawings,
     });
     applySync(settings.contentRoot, plan);
+    const logoWarnings = await copyLogo(logoCopies(settings.engineRoot, settings.siteRoot));
     return ok({
         summary: plan.summary,
-        warnings: [...diagrams.warnings, ...(changes.ok ? [] : [`No last-changed dates: ${changes.error}`])],
+        warnings: [
+            ...diagrams.warnings,
+            ...logoWarnings,
+            ...(changes.ok ? [] : [`No last-changed dates: ${changes.error}`]),
+        ],
     });
 }
 

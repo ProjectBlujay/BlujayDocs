@@ -696,6 +696,25 @@ site-search button[data-open-modal]:hover {
     color: var(--blujay-text-strong);
 }
 
+/* On the home page, the engine's logo beside the title, its chrome on the glass. */
+.page-banner.has-logo {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+}
+
+.page-banner-logo {
+    flex: none;
+    width: 6rem;
+    height: 6rem;
+    filter: drop-shadow(0 2px 8px var(--blujay-soft-edge));
+}
+
+/* The header's logo: the engine's, at a height its bird reads at, the site's title beside it. */
+.site-title img {
+    height: 2.35rem;
+}
+
 .page-banner-summary {
     margin: 0.35rem 0 0;
     color: var(--blujay-text);

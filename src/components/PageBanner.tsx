@@ -10,11 +10,13 @@ export interface PageBannerProps {
     readonly titleId: string;
     readonly summary: string | undefined;
     readonly status: string | undefined;
+    /** The engine's logo beside the title, on the home page alone; the title names it, so it's decorative. */
+    readonly logo?: string | undefined;
 }
 
-export function PageBanner({ crumbs, title, titleId, summary, status }: PageBannerProps): ReactElement {
-    return (
-        <div className="page-banner">
+export function PageBanner({ crumbs, title, titleId, summary, status, logo }: PageBannerProps): ReactElement {
+    const text = (
+        <>
             {crumbs.length > 0 && (
                 <nav className="breadcrumbs" aria-label="Breadcrumbs">
                     <ol>
@@ -31,6 +33,14 @@ export function PageBanner({ crumbs, title, titleId, summary, status }: PageBann
                 {status && <span className={`status-badge status-${status.toLowerCase()}`}>{status}</span>}
             </div>
             {summary && <p className="page-banner-summary">{summary}</p>}
+        </>
+    );
+    if (!logo) return <div className="page-banner">{text}</div>;
+
+    return (
+        <div className="page-banner has-logo">
+            <img className="page-banner-logo" src={logo} alt="" width={96} height={96} />
+            <div className="page-banner-text">{text}</div>
         </div>
     );
 }
