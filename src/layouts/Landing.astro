@@ -1,0 +1,95 @@
+---
+// The landing pages' frame: the docs' theme and backdrop (src/styles/theme.css) with the landing's own styles, a glass
+// header with the logo and the tabs, and a footer with the engine commit the facts come from. Static: no script runs
+// but the one line that applies the color scheme the docs' theme picker stored.
+import '../styles/theme.css';
+import '../styles/landing.css';
+import { docsBase } from '../../scripts/lib/settings.ts';
+import { landing } from '../landing/data.ts';
+import { repositoryUrl, siteUrl } from '../landing/facts.ts';
+
+interface Props {
+    readonly title: string;
+    readonly description: string;
+    /** The tab this page is, by its route from the site's root ("" for the home page). */
+    readonly current: string;
+}
+
+const { title, description, current } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const logo = import.meta.env.BLUJAY_HOME_LOGO;
+const tabs = [
+    { label: 'Home', route: '' },
+    { label: 'Features', route: 'features' },
+    { label: 'Roadmap', route: 'roadmap' },
+    { label: 'Demos', route: 'demos' },
+    { label: 'Docs', route: docsBase },
+] as const;
+const pageTitle = current === '' ? 'Blujay: a C++23 game engine' : `${title} | Blujay`;
+---
+
+<!doctype html>
+<html lang="en" dir="ltr">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{pageTitle}</title>
+        <meta name="description" content={description} />
+        <link rel="icon" href={`${base}favicon.ico`} />
+        {logo && <link rel="icon" type="image/png" href={`${base}${logo}`} />}
+        {logo && <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />}
+        <script is:inline>
+            // The scheme the docs' theme picker stored, or the system's: set before paint, so nothing flashes.
+            try {
+                const stored = localStorage.getItem('starlight-theme');
+                const light = matchMedia('(prefers-color-scheme: light)').matches;
+                document.documentElement.dataset.theme =
+                    stored === 'light' || stored === 'dark' ? stored : light ? 'light' : 'dark';
+            } catch {
+                document.documentElement.dataset.theme = 'dark';
+            }
+        </script>
+    </head>
+    <body class="landing">
+        <a class="landing-skip" href="#main">Skip to the content</a>
+        <header class="landing-header">
+            <a class="landing-brand" href={siteUrl(base, '')}>
+                {logo && <img src={`${base}${logo}`} alt="" width="36" height="36" />}
+                <span>Blujay</span>
+            </a>
+            <nav class="landing-tabs" aria-label="Site">
+                <ul>
+                    {
+                        tabs.map((tab) => (
+                            <li>
+                                <a
+                                    href={siteUrl(base, tab.route)}
+                                    aria-current={tab.route === current ? 'page' : undefined}
+                                >
+                                    {tab.label}
+                                </a>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </nav>
+            <a class="landing-github" href={repositoryUrl}>GitHub</a>
+        </header>
+        <main id="main" class="landing-main">
+            <slot />
+        </main>
+        <footer class="landing-footer">
+            <p>
+                Blujay is in early development: what these pages show is what the engine has today, read from its
+                repository when the site was built.
+            </p>
+            {
+                landing.commit && (
+                    <p class="landing-built-from">
+                        Built from BlujayEngine {landing.commit.hash.slice(0, 10)}, committed {landing.commit.date}.
+                    </p>
+                )
+            }
+        </footer>
+    </body>
+</html>

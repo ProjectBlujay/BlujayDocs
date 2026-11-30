@@ -44,6 +44,12 @@ export function landingSections(module: IndexedModule, route: string): string {
     return sections.join('\n\n');
 }
 
+/** A module's title as cards and pages show it: a submodule's with its parent's ("Renderer Raster"). */
+export function moduleTitle(module: { readonly id: string; readonly title: string }): string {
+    const placement = placeModule(module.id, module.title);
+    return placement.parent ? `${placement.parent.title} ${placement.entry.title}` : module.title;
+}
+
 /** A module's one-line summary when it has no page of its own. */
 export function generatedSummary(module: IndexedModule): string {
     return firstSentence(module.overview) || `The API of the ${module.title} module.`;

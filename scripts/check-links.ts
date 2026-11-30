@@ -1,5 +1,6 @@
 // Checks every link between the built site's pages: each must reach a page in dist/, and its #anchor an id on that
-// page. Links to other sites aren't fetched.
+// page. Links to other sites aren't fetched. It also fails a page that names or links the engine's documents for coding
+// agents (its ai/ folder, AGENTS.md, the specs, the capability map and the boxes): they aren't for the site's readers.
 //
 //     node scripts/check-links.ts
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -7,13 +8,23 @@ import path from 'node:path';
 import { relativePosix, walk } from './lib/paths.ts';
 import { fail, ok, type Result } from './lib/result.ts';
 import { finishRun, type RunReport } from './lib/run.ts';
-import { readSettings } from './lib/settings.ts';
+import { docsBase, readSettings } from './lib/settings.ts';
 
 /** What a check found: how many links it followed, in how many pages, and the broken ones. */
 export interface LinkReport {
     readonly checked: number;
     readonly pages: number;
     readonly broken: readonly string[];
+    /** Each page that names the engine's documents for coding agents, as "route: what it names". */
+    readonly agentDocs: readonly string[];
+}
+
+const agentDocsPattern = /(?<![\w.-])ai\/[\w./-]*|AGENTS\.md|SPEC-[\w.-]*|CAPABILITY-MAP[\w.]*|\/boxes\/[\w.-]*/g;
+
+/** What a page's HTML names of the engine's documents for coding agents, each once. */
+export function agentDocsMentions(html: string): string[] {
+    // A sentence's closing period isn't part of the name.
+    return [...new Set([...html.matchAll(agentDocsPattern)].map((match) => match[0].replace(/\.+$/, '')))];
 }
 
 /** A URL's percent-escaped part decoded, or undefined when an escape is malformed. */
@@ -56,10 +67,19 @@ export function checkLinks(dist: string): Result<LinkReport> {
     };
 
     const broken: string[] = [];
+    const agentDocs: string[] = [];
     let checked = 0;
     for (const page of pages) {
-        const route = `/${relativePosix(dist, path.dirname(page))}/`.replace(/\/+/g, '/');
-        for (const match of readFileSync(page, 'utf8').matchAll(/<a\s[^>]*?href="([^"]*)"/g)) {
+        // A folder's index.html is served at the folder's URL; any other page (404.html) at its own, which its
+        // relative links and its own anchors resolve against.
+        const isIndex = path.basename(page) === 'index.html';
+        const route = isIndex
+            ? `/${relativePosix(dist, path.dirname(page))}/`.replace(/\/+/g, '/')
+            : `/${relativePosix(dist, page)}`;
+        const html = readFileSync(page, 'utf8');
+        const mentions = agentDocsMentions(html);
+        if (mentions.length) agentDocs.push(`${route}: ${mentions.join(', ')}`);
+        for (const match of html.matchAll(/<a\s[^>]*?href="([^"]*)"/g)) {
             const href = (match[1] ?? '').replace(/&amp;/g, '&');
             if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('//')) continue;
 
@@ -76,19 +96,27 @@ export function checkLinks(dist: string): Result<LinkReport> {
         }
     }
 
-    return ok({ checked, pages: pages.length, broken });
+    return ok({ checked, pages: pages.length, broken, agentDocs });
 }
 
 function linkRun(dist: string): Result<RunReport> {
     const report = checkLinks(dist);
     if (!report.ok) return report;
 
-    const { checked, pages, broken } = report.value;
+    const { checked, pages, broken, agentDocs } = report.value;
     const summary = `Checked ${checked} links in ${pages} pages.`;
-    if (broken.length)
-        return fail(`${summary} ${broken.length} broken:\n${broken.map((line) => `  ${line}`).join('\n')}`);
+    // shortcut: pages synced from the engine (under /docs/) only warn while the engine's own sweep of its ai/ mentions
+    // lands; fail them too once it has.
+    const isSynced = (line: string): boolean => line.startsWith(`/${docsBase}/`);
+    const failing = agentDocs.filter((line) => !isSynced(line));
+    const problems = [
+        ...(broken.length ? [`${broken.length} broken:`, ...broken] : []),
+        ...(failing.length ? [`${failing.length} pages name the engine's documents for agents:`, ...failing] : []),
+    ];
+    if (problems.length) return fail(`${summary}\n${problems.map((line) => `  ${line}`).join('\n')}`);
 
-    return ok({ summary: [summary], warnings: [] });
+    const warnings = agentDocs.filter(isSynced).map((line) => `a synced page names the engine's agent docs: ${line}`);
+    return ok({ summary: [summary], warnings });
 }
 
 if (import.meta.main) finishRun(linkRun(path.join(readSettings().siteRoot, 'dist')));

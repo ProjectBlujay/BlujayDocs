@@ -1,0 +1,879 @@
+/*
+ * The landing pages' look: a showcase of its own, full-width bands, a big hero and dense grids, but the same family as
+ * the docs: it's built on their tokens (src/styles/theme.css, loaded first), with the same backdrop, glass, bevels,
+ * gloss and motion, and the same rules for reduced motion and transparency. Every color comes from the theme's
+ * properties, so both schemes follow.
+ */
+
+:root {
+    --landing-width: 84rem;
+    --landing-gutter: clamp(1rem, 4vw, 3rem);
+    --landing-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --landing-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --landing-header-height: 3.25rem;
+}
+
+body.landing {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--blujay-text);
+    font-family: var(--landing-font);
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.landing a {
+    color: var(--blujay-link);
+    transition: var(--blujay-fade);
+}
+
+.landing a:hover {
+    text-shadow: 0 0 8px var(--blujay-glow-strong);
+}
+
+.landing :focus-visible {
+    outline: 2px solid var(--blujay-aqua);
+    outline-offset: 2px;
+}
+
+.landing code {
+    font-family: var(--landing-mono);
+    font-size: 0.875em;
+}
+
+.landing h1,
+.landing h2,
+.landing h3,
+.landing h4 {
+    margin: 0;
+    color: var(--blujay-text-strong);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.landing-skip {
+    position: absolute;
+    left: 0.5rem;
+    top: -3rem;
+    z-index: 20;
+    padding: 0.4rem 0.8rem;
+    border-radius: 3px;
+    background: var(--blujay-gloss-button);
+    color: var(--blujay-gloss-text);
+}
+
+.landing-skip:focus {
+    top: 0.5rem;
+}
+
+/* The header: glass across the top, the brand, the tabs lit like selected outliner rows, and GitHub. ------------- */
+
+.landing-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: var(--landing-header-height);
+    padding: 0 var(--landing-gutter);
+    background: var(--blujay-sheen), var(--blujay-glass);
+    -webkit-backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+    backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+    border-bottom: 1px solid var(--blujay-glass-edge);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 0 24px 2px var(--blujay-soft-edge);
+}
+
+.landing .landing-brand {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--blujay-text-strong);
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.landing-tabs {
+    flex: 1;
+    overflow-x: auto;
+}
+
+.landing-tabs ul {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.4rem 0;
+    list-style: none;
+}
+
+.landing .landing-tabs a {
+    display: block;
+    padding: 0.2rem 0.8rem;
+    border-radius: 3px;
+    color: var(--blujay-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.landing .landing-tabs a:hover {
+    background: var(--blujay-tint-hover);
+    box-shadow:
+        inset 0 0 0 1px var(--blujay-glow-soft),
+        0 0 8px var(--blujay-glow-soft);
+}
+
+.landing .landing-tabs a[aria-current="page"] {
+    background: var(--blujay-selected);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-gloss-highlight),
+        0 0 0 1px var(--blujay-gloss-ring),
+        0 0 12px var(--blujay-glow-soft);
+    color: var(--blujay-gloss-text);
+    text-shadow: 0 1px 0 var(--blujay-gloss-ring);
+}
+
+.landing .landing-github {
+    flex: none;
+    color: var(--blujay-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* Bands: each section spans the window, its content in one wide column; every other band is a faint glass strip. */
+
+.landing-main {
+    flex: 1;
+}
+
+.band {
+    padding: clamp(2rem, 5vw, 3.5rem) var(--landing-gutter);
+    animation: blujay-rise var(--blujay-rise) var(--blujay-settle) backwards;
+}
+
+.band.is-strip {
+    border-block: 1px solid var(--blujay-glass-edge);
+    background: var(--blujay-sheet);
+    box-shadow: inset 0 1px 0 var(--blujay-bevel-light);
+}
+
+.band:nth-child(2) {
+    animation-delay: 80ms;
+}
+
+.band:nth-child(n + 3) {
+    animation-delay: 140ms;
+}
+
+.band-inner {
+    max-width: var(--landing-width);
+    margin: 0 auto;
+}
+
+.band-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-bottom: 1.25rem;
+}
+
+.band-head h2 {
+    font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+}
+
+.band-head p {
+    max-width: 46rem;
+    margin: 0.35rem 0 0;
+    color: var(--blujay-text-quiet);
+}
+
+.landing .eyebrow {
+    display: block;
+    margin-bottom: 0.3rem;
+    color: var(--blujay-link);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.landing-lead {
+    max-width: 46rem;
+    margin: 0.75rem 0 0;
+    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+}
+
+.landing-note {
+    max-width: 52rem;
+    margin: 1.25rem 0 0;
+    color: var(--blujay-text-quiet);
+    font-size: 0.9375rem;
+}
+
+/* The hero: the name big, the logo in a glow, the ways in, and the facts at a glance in a glass panel. ----------- */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(2.5rem, 7vw, 5.5rem) var(--landing-gutter);
+    border-bottom: 1px solid var(--blujay-glass-edge);
+}
+
+/* A wide soft light behind the hero, in the accent, under everything else. */
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: -30% -10% auto;
+    height: 160%;
+    background: radial-gradient(ellipse at 70% 40%, oklch(0.6 0.14 var(--blujay-accent-hue) / 0.25), transparent 60%);
+    pointer-events: none;
+}
+
+.hero-inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: center;
+    max-width: var(--landing-width);
+    margin: 0 auto;
+}
+
+.hero-title {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2rem);
+}
+
+.hero-logo {
+    width: clamp(6rem, 14vw, 11rem);
+    height: auto;
+    filter: drop-shadow(0 6px 26px var(--blujay-glow-strong));
+    animation: blujay-rise calc(var(--blujay-rise) * 1.5) var(--blujay-settle) backwards;
+}
+
+.landing .hero h1 {
+    font-size: clamp(2.25rem, 5.5vw, 4rem);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-shadow: 0 2px 24px var(--blujay-glow-soft);
+}
+
+/* The home page's name, bigger than the other pages' titles. */
+.landing .hero .hero-title h1 {
+    font-size: clamp(3rem, 9vw, 6.5rem);
+}
+
+.hero-panel {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--blujay-glass-edge);
+    border-radius: 6px;
+    background: var(--blujay-sheen), var(--blujay-glass);
+    -webkit-backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+    backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 6px 32px var(--blujay-soft-edge);
+}
+
+.hero-panel h2 {
+    margin-bottom: 0.6rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.landing .hero-panel h2 {
+    color: var(--blujay-text-quiet);
+}
+
+.facts {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+}
+
+.facts div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.75rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid var(--blujay-line);
+    font-size: 0.9375rem;
+}
+
+.facts dt {
+    color: var(--blujay-text-quiet);
+}
+
+.facts dd {
+    margin: 0;
+    color: var(--blujay-text-strong);
+}
+
+@media (max-width: 56rem) {
+    .hero-inner {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 34rem) {
+    .hero-title {
+        flex-direction: column;
+        align-items: start;
+    }
+
+    .landing-github {
+        display: none;
+    }
+}
+
+/* Glass that falls back to a solid panel without backdrop-filter, or when less transparency is asked for. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .landing-header,
+    .hero-panel {
+        background: var(--blujay-sheen), var(--blujay-glass-solid);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .landing-header,
+    .hero-panel {
+        background: var(--blujay-glass-solid);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    .band.is-strip {
+        background: var(--blujay-surface-panel);
+    }
+}
+
+.landing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+}
+
+/* Buttons: the primary one glossy in the accent, the others glass; a sweep of light crosses them when pointed at. */
+.landing .button {
+    position: relative;
+    overflow: hidden;
+    padding: 0.55rem 1.25rem;
+    border: 1px solid var(--blujay-glass-edge);
+    border-radius: 4px;
+    background: var(--blujay-sheen), var(--blujay-glass);
+    box-shadow: inset 0 1px 0 var(--blujay-bevel-light);
+    color: var(--blujay-text-strong);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.landing .button.is-primary {
+    border-color: var(--blujay-gloss-border);
+    background: var(--blujay-gloss-button);
+    box-shadow: inset 0 1px 0 var(--blujay-gloss-highlight);
+    color: var(--blujay-gloss-text);
+    text-shadow: 0 1px 0 var(--blujay-gloss-ring);
+}
+
+.landing .button:hover {
+    box-shadow:
+        inset 0 1px 0 var(--blujay-gloss-highlight),
+        0 0 14px var(--blujay-glow-strong);
+    transform: translateY(-1px);
+}
+
+.button::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, var(--blujay-gloss-highlight), transparent);
+    transform: translateX(-150%) skewX(-20deg);
+    pointer-events: none;
+}
+
+.button:hover::after {
+    animation: blujay-sheen 650ms var(--blujay-settle);
+}
+
+/* Panels and tiles: solid and darker than the page, with a title strip like a Houdini pane's. -------------------- */
+
+.grid {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.grid.is-five {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.grid.is-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+}
+
+.grid.is-wide {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--blujay-tile-edge);
+    border-radius: 3px;
+    background: var(--blujay-tile);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 2px 14px var(--blujay-soft-edge);
+    transition: var(--blujay-fade);
+}
+
+.panel:hover {
+    border-color: var(--blujay-accent-strong);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 0 0 1px var(--blujay-glow-soft),
+        0 4px 16px var(--blujay-glow-soft);
+    transform: translateY(-2px);
+}
+
+.landing .panel-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.85rem;
+    border-bottom: 1px solid var(--blujay-tile-edge);
+    background: var(--blujay-tile-strip);
+    box-shadow: inset 0 1px 0 var(--blujay-bevel-light);
+    font-size: 0.9375rem;
+}
+
+.panel:hover .panel-title {
+    background: var(--blujay-tile-strip-hover);
+}
+
+.panel-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.65rem 0.85rem 0.8rem;
+}
+
+.panel-body p {
+    margin: 0;
+    font-size: 0.9375rem;
+}
+
+.landing .panel-link {
+    margin-top: auto;
+    padding-top: 0.25rem;
+    font-size: 0.875rem;
+}
+
+.landing .panel-path {
+    color: var(--blujay-text-quiet);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+}
+
+/* A pillar: its panel lit along the top edge in the accent. */
+.panel.is-pillar {
+    border-top: 2px solid var(--blujay-accent);
+}
+
+/* Code: solid, as the docs' code is; Shiki colors it for either scheme. ------------------------------------------ */
+
+.code {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--blujay-line);
+    border-radius: 4px;
+    box-shadow: 0 2px 16px var(--blujay-soft-edge);
+}
+
+.code figcaption {
+    padding: 0.3rem 0.75rem;
+    border-bottom: 1px solid var(--blujay-line);
+    background: var(--blujay-code-tab);
+    box-shadow: inset 0 1px 0 var(--blujay-bevel-light);
+    color: var(--blujay-code-tab-text);
+    font-family: var(--landing-mono);
+    font-size: 0.75rem;
+}
+
+.code pre {
+    margin: 0;
+    padding: 0.8rem 0.95rem;
+    overflow-x: auto;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+}
+
+.code pre,
+.code pre span {
+    color: var(--shiki-dark);
+    background-color: var(--blujay-surface-code);
+}
+
+.code pre span {
+    background-color: transparent;
+}
+
+:root[data-theme="light"] .code pre,
+:root[data-theme="light"] .code pre span {
+    color: var(--shiki-light);
+}
+
+.split {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: clamp(1rem, 3vw, 2.5rem);
+    align-items: start;
+}
+
+@media (max-width: 60rem) {
+    .split {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.landing-diagram {
+    margin: 0;
+}
+
+/* The roadmap at a glance: a track of dots, the step in progress lit. -------------------------------------------- */
+
+.track {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.track li {
+    position: relative;
+    padding-top: 1.4rem;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    text-align: center;
+}
+
+.track li::before {
+    content: "";
+    position: absolute;
+    top: 0.45rem;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--blujay-step-line);
+}
+
+.track li.is-done::before {
+    background: var(--blujay-stable);
+}
+
+.track-dot {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 0.95rem;
+    height: 0.95rem;
+    margin-left: -0.475rem;
+    box-sizing: border-box;
+    border: 2px solid var(--blujay-step-line);
+    border-radius: 50%;
+    background: var(--blujay-surface-page);
+}
+
+.track li.is-done .track-dot {
+    border-color: var(--blujay-stable);
+    background: var(--blujay-stable);
+}
+
+.track li.is-in-progress .track-dot {
+    border-color: var(--blujay-gloss-border);
+    background: var(--blujay-gloss-button);
+    box-shadow: 0 0 12px var(--blujay-glow-strong);
+    animation: landing-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes landing-pulse {
+    50% {
+        box-shadow: 0 0 2px var(--blujay-glow-soft);
+    }
+}
+
+.track-label {
+    display: block;
+    padding: 0 0.2rem;
+    color: var(--blujay-text-quiet);
+}
+
+.track li.is-in-progress .track-label {
+    color: var(--blujay-text-strong);
+    font-weight: 600;
+}
+
+@media (max-width: 56rem) {
+    .track {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+        row-gap: 0.75rem;
+    }
+}
+
+/* The roadmap: a timeline of panels, each step's dot on the line above it, by state. ----------------------------- */
+
+.progress {
+    display: flex;
+    overflow: hidden;
+    height: 0.6rem;
+    margin-top: 1rem;
+    border: 1px solid var(--blujay-line);
+    border-radius: 999px;
+    background: var(--blujay-surface-code);
+}
+
+.progress span.is-done {
+    background: var(--blujay-stable);
+}
+
+.progress span.is-in-progress {
+    background: var(--blujay-gloss-button);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.timeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 1.75rem 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.timeline-step {
+    position: relative;
+    padding-top: 1.6rem;
+}
+
+/* The line runs through every step's top, so a row of steps reads as one track. */
+.timeline-step::before {
+    content: "";
+    position: absolute;
+    top: 0.55rem;
+    left: -0.75rem;
+    right: 0;
+    height: 2px;
+    background: var(--blujay-step-line);
+}
+
+.timeline-step.is-done::before {
+    background: var(--blujay-stable);
+}
+
+.timeline-dot {
+    position: absolute;
+    top: 0.1rem;
+    left: 0.85rem;
+    width: 1rem;
+    height: 1rem;
+    box-sizing: border-box;
+    border: 2px solid var(--blujay-step-line);
+    border-radius: 50%;
+    background: var(--blujay-surface-page);
+}
+
+.timeline-step.is-done .timeline-dot {
+    border-color: var(--blujay-stable);
+    background: var(--blujay-stable);
+}
+
+.timeline-step.is-in-progress .timeline-dot {
+    border-color: var(--blujay-gloss-border);
+    background: var(--blujay-gloss-button);
+    box-shadow: 0 0 12px var(--blujay-glow-strong);
+    animation: landing-pulse 2.4s ease-in-out infinite;
+}
+
+.timeline-number {
+    position: absolute;
+    top: 0;
+    right: 0;
+    color: var(--blujay-text-quiet);
+    font-family: var(--landing-mono);
+    font-size: 0.75rem;
+}
+
+.timeline-step .panel {
+    height: 100%;
+}
+
+.timeline-step.is-in-progress .panel {
+    border-color: var(--blujay-accent-strong);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 0 0 1px var(--blujay-glow-soft),
+        0 0 22px var(--blujay-glow-soft);
+}
+
+.state {
+    display: inline-block;
+    padding: 0 0.45rem;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.panel-body .state {
+    align-self: flex-start;
+}
+
+.state.is-done,
+.state.is-runs {
+    color: var(--blujay-stable);
+}
+
+.state.is-in-progress {
+    color: var(--blujay-link);
+}
+
+.state.is-planned,
+.state.is-none {
+    color: var(--blujay-text-quiet);
+}
+
+.state.is-pending {
+    color: var(--blujay-experimental);
+}
+
+/* The platforms matrix: a compact table with a beveled header, each cell's state as a mark. ---------------------- */
+
+.matrix {
+    width: 100%;
+    border-collapse: collapse;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--blujay-tile);
+    box-shadow: 0 2px 14px var(--blujay-soft-edge);
+    font-size: 0.9375rem;
+}
+
+.matrix :is(th, td) {
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--blujay-tile-edge);
+    text-align: start;
+    vertical-align: top;
+}
+
+.matrix thead th {
+    background: var(--blujay-tile-strip);
+    box-shadow: inset 0 1px 0 var(--blujay-bevel-light);
+    color: var(--blujay-text-strong);
+}
+
+.matrix tbody th {
+    color: var(--blujay-text-strong);
+    font-weight: 600;
+}
+
+.matrix td .state {
+    margin-bottom: 0.25rem;
+}
+
+.matrix td p {
+    margin: 0;
+}
+
+.matrix-scroll {
+    overflow-x: auto;
+}
+
+/* Domains: the domain's name and count beside its modules' tiles. ------------------------------------------------ */
+
+.domain {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--blujay-line);
+}
+
+.domain:first-of-type {
+    border-top: 0;
+}
+
+.landing .domain h3 {
+    color: var(--blujay-text-quiet);
+    font-size: 0.8125rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.domain-count {
+    margin: 0.3rem 0 0;
+    color: var(--blujay-text-quiet);
+    font-size: 0.8125rem;
+}
+
+@media (max-width: 48rem) {
+    .domain {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* The footer. ---------------------------------------------------------------------------------------------------- */
+
+.landing-footer {
+    padding: 1.25rem var(--landing-gutter) 2rem;
+    border-top: 1px solid var(--blujay-line);
+    color: var(--blujay-text-quiet);
+    font-size: 0.8125rem;
+    text-align: center;
+}
+
+.landing .landing-footer p {
+    max-width: 48rem;
+    margin: 0.25rem auto;
+}
+
+/* Text for screen readers only, such as a roadmap step's state beside its dot. */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

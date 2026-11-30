@@ -1,0 +1,81 @@
+---
+// The roadmap: the order of work to the first playable milestone as a timeline, each step marked done, in progress or
+// planned (src/landing/roadmap.ts, from the engine's status file), with how far along it is.
+import { docsBase } from '../../scripts/lib/settings.ts';
+import { siteUrl } from '../landing/facts.ts';
+import { milestone, roadmap, stateCounts, stateLabel } from '../landing/roadmap.ts';
+import Landing from '../layouts/Landing.astro';
+
+const base = import.meta.env.BASE_URL;
+const counts = stateCounts(roadmap);
+---
+
+<Landing
+    title="Roadmap"
+    current="roadmap"
+    description="The order of work to Blujay's first playable milestone, and where each step stands."
+>
+    <section class="hero">
+        <div class="hero-inner">
+            <div>
+                <span class="eyebrow">Roadmap</span>
+                <h1>The road to a first playable game</h1>
+                <p class="landing-lead">{milestone}</p>
+            </div>
+            <aside class="hero-panel" aria-labelledby="where">
+                <h2 id="where">Where it stands</h2>
+                <dl class="facts">
+                    {
+                        counts.map(([state, count]) => (
+                            <div>
+                                <dt>
+                                    <span class={`state is-${state}`}>{stateLabel(state)}</span>
+                                </dt>
+                                <dd>
+                                    {count} {count === 1 ? 'step' : 'steps'}
+                                </dd>
+                            </div>
+                        ))
+                    }
+                </dl>
+                <div class="progress" aria-hidden="true">
+                    {
+                        counts.map(([state, count]) => (
+                            <span class={`is-${state}`} style={`flex: ${count}`} />
+                        ))
+                    }
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <section class="band" aria-label="The steps, in order">
+        <div class="band-inner">
+            <ol class="timeline">
+                {
+                    roadmap.map((step, index) => (
+                        <li class={`timeline-step is-${step.state}`}>
+                            <span class="timeline-dot" aria-hidden="true" />
+                            <span class="timeline-number" aria-hidden="true">
+                                {String(index + 1).padStart(2, '0')}
+                            </span>
+                            <div class="panel">
+                                <h2 class="panel-title">{step.title}</h2>
+                                <div class="panel-body">
+                                    <span class={`state is-${step.state}`}>{stateLabel(step.state)}</span>
+                                    <p>{step.detail}</p>
+                                </div>
+                            </div>
+                        </li>
+                    ))
+                }
+            </ol>
+            <p class="landing-note">
+                Beside these steps, and not blocking them: reflection's next tasks, BluImGui's reflected panes and a crash
+                handler. Left out of the milestone on purpose, and still designed: animation graphs, bots and AI,
+                networking, the full global illumination stack, materials as graphs, and running the game on macOS and
+                Linux. The <a href={siteUrl(base, `${docsBase}/learn`)}>learn tours</a> show the code as it stands.
+            </p>
+        </div>
+    </section>
+</Landing>

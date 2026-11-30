@@ -6,10 +6,9 @@
 // Each page goes through scripts/sync/page.ts. With the reference's index (.cache/site-index.json, from
 // npm run reference), a module's page also gets "Using the module" and "Classes", a module with no page gets a
 // generated one, and the home page gets its reader tiles and module cards.
-import { copyFileSync, existsSync, type FSWatcher, mkdirSync, readFileSync, rmSync, watch } from 'node:fs';
+import { copyFileSync, existsSync, type FSWatcher, mkdirSync, readdirSync, readFileSync, rmSync, watch } from 'node:fs';
 import path from 'node:path';
-import { placeModule } from './lib/domains.ts';
-import { lastChanges } from './lib/git.ts';
+import { headCommit, lastChanges } from './lib/git.ts';
 import {
     contentPathOf,
     moduleIdOfPage,
@@ -22,9 +21,17 @@ import {
 import { fail, ok, type Result } from './lib/result.ts';
 import { finishRun, type RunReport } from './lib/run.ts';
 import { readSettings, type Settings } from './lib/settings.ts';
-import { type IndexedModule, readSiteIndex, type SiteIndex } from './lib/site-index.ts';
+import { readSiteIndex, type SiteIndex } from './lib/site-index.ts';
 import { drawDiagrams, mermaidSources, withDiagrams } from './sync/diagrams.ts';
-import { generatedLanding, generatedSummary, homePage, landingSections, type ModuleCard } from './sync/generated.ts';
+import {
+    generatedLanding,
+    generatedSummary,
+    homePage,
+    landingSections,
+    type ModuleCard,
+    moduleTitle,
+} from './sync/generated.ts';
+import { planLanding, writeLanding } from './sync/landing.ts';
 import { copyLogo, logoCopies } from './sync/logo.ts';
 import type { DrawnDiagram } from './sync/mermaid-renderer.ts';
 import { type ConvertedPage, convertPage } from './sync/page.ts';
@@ -40,11 +47,6 @@ type Output = { readonly text: string } | { readonly copyFrom: string };
 export interface SyncPlan {
     readonly outputs: ReadonlyMap<string, Output>;
     readonly summary: readonly string[];
-}
-
-function moduleTitle(module: IndexedModule): string {
-    const placement = placeModule(module.id, module.title);
-    return placement.parent ? `${placement.parent.title} ${placement.entry.title}` : module.title;
 }
 
 /** What a sync reads besides the engine's pages: the reference's index, git's dates and the drawn diagrams. */
@@ -117,6 +119,16 @@ export function planSync(settings: Settings, inputs: SyncInputs): SyncPlan {
 
 /** Writes a plan into the content folder: stale files go first, and unchanged ones aren't rewritten. */
 export function applySync(contentRoot: string, plan: SyncPlan): void {
+    // The docs live in docs/ of the content collection; anything beside it there is left from an older layout (or a
+    // dev server still running older code), and would be served at the site's root, over the landing pages.
+    const collection = path.dirname(contentRoot);
+    if (existsSync(collection)) {
+        for (const entry of readdirSync(collection)) {
+            if (entry !== path.basename(contentRoot))
+                rmSync(path.join(collection, entry), { recursive: true, force: true });
+        }
+    }
+
     for (const file of walk(contentRoot)) {
         const contentPath = relativePosix(contentRoot, file);
         if (!plan.outputs.has(contentPath) && !generatedReference.test(contentPath)) rmSync(file);
@@ -153,6 +165,14 @@ export async function syncDocs(settings: Settings): Promise<Result<RunReport>> {
         diagrams: diagrams.drawings,
     });
     applySync(settings.contentRoot, plan);
+    const commit = headCommit(settings.engineRoot);
+    const landing = planLanding(
+        settings.engineRoot,
+        index.value?.modules ?? [],
+        diagrams.drawings,
+        commit.ok ? commit.value : undefined,
+    );
+    writeLanding(settings.cacheRoot, landing);
     const logoWarnings = await copyLogo(logoCopies(settings.engineRoot, settings.siteRoot));
     return ok({
         summary: plan.summary,

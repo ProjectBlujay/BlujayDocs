@@ -72,7 +72,8 @@ const namesBritishSpellings = 'scripts/check-spelling.ts';
 /** Each British spelling in a text, as "line: word (write american)". */
 export function britishSpellings(text: string): string[] {
     const stems = Object.keys(britishToAmerican).join('|');
-    const pattern = new RegExp(`\\b(${stems})[a-z]*`, 'gi');
+    // HTML's own attribute names, such as aria-labelledby, keep the standard's spelling.
+    const pattern = new RegExp(`(?<!aria-)\\b(${stems})[a-z]*`, 'gi');
     return text.split('\n').flatMap((line, index) =>
         [...line.matchAll(pattern)].map((match) => {
             const stem = (match[1] ?? '').toLowerCase();

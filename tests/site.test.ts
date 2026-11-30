@@ -36,7 +36,7 @@ test('the sidebar groups modules by domain, each in a fixed order, and puts an u
     ]);
 
     const [home, learn, modules, reference] = plan.sidebar;
-    assert.deepEqual(home, { label: 'Home', link: '/' });
+    assert.deepEqual(home, { label: 'Docs home', link: '/docs/' });
     assert.equal(typeof learn === 'object' && 'label' in learn ? learn.label : '', 'Learn');
     assert.ok(typeof reference === 'object' && 'label' in reference && reference.label === 'Reference');
     assert.ok(typeof modules === 'object' && 'items' in modules);
@@ -50,6 +50,14 @@ test('the sidebar groups modules by domain, each in a fixed order, and puts an u
     const application = core.items[0];
     assert.ok(typeof application === 'object' && 'items' in application);
     assert.deepEqual(labels(application.items), ['Overview', 'Tutorials', 'Concepts', 'Guides', 'Reference']);
+
+    // Starlight names pages by their path in the content collection, where the docs sit in docs/.
+    assert.deepEqual(application.items[0], { label: 'Overview', slug: 'docs/modules/application' });
+    assert.deepEqual(application.items[3], {
+        label: 'Guides',
+        collapsed: false,
+        items: [{ autogenerate: { directory: 'docs/modules/application/guides' } }],
+    });
 
     const graphics = modules.items[1];
     assert.ok(typeof graphics === 'object' && 'items' in graphics);
@@ -108,7 +116,7 @@ const sidebar: Entry[] = [
 
 test('breadcrumbs follow the tree, link each group’s first page and leave out the domain', () => {
     assert.deepEqual(breadcrumbsOf(sidebar, '/'), [
-        { label: 'Home', href: '/' },
+        { label: 'Docs', href: '/' },
         { label: 'Modules', href: '/#modules' },
         { label: 'Application', href: '/modules/application/' },
         { label: 'Guides', href: '/modules/application/guides/make-a-window/' },

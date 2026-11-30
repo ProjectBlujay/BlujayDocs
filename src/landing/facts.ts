@@ -1,0 +1,30 @@
+// What the landing pages need besides the engine's facts: reading those facts safely, the repository's address, and
+// URLs under the site's base. Pure, so the tests run it; src/landing/data.ts reads the facts' file.
+import type { LandingData } from '../../scripts/sync/landing.ts';
+
+/** No facts: what the pages show before the first sync. */
+export const noFacts: LandingData = {
+    modules: [],
+    demos: [],
+    sample: undefined,
+    diagram: undefined,
+    commit: undefined,
+};
+
+/** The facts in a parsed JSON value, or none if it isn't a landing file. */
+export function landingDataOf(value: unknown): LandingData {
+    if (typeof value !== 'object' || value === null) return noFacts;
+
+    const { modules, demos } = value as { modules?: unknown; demos?: unknown };
+    return Array.isArray(modules) && Array.isArray(demos) ? (value as LandingData) : noFacts;
+}
+
+/** The engine's repository on GitHub. */
+export const repositoryUrl = 'https://github.com/ProjectBlujay/BlujayEngine';
+
+/** A route from the site's root as a URL under the site's base, with a trailing slash ("" is the root). */
+export function siteUrl(base: string, route: string): string {
+    const root = base.endsWith('/') ? base : `${base}/`;
+    const trimmed = route.replace(/^\/+|\/+$/g, '');
+    return trimmed ? `${root}${trimmed}/` : root;
+}

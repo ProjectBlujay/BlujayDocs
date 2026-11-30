@@ -1,11 +1,12 @@
-# Blujay's documentation site
+# Blujay's website and documentation
 
-The website of the Blujay engine's documentation, built with [Astro](https://astro.build) and
-[Starlight](https://starlight.astro.build), with React and TypeScript for the components a page needs.
+The website of the Blujay engine: a few landing pages at `/` (Home, Features, Roadmap and Demos) and the engine's
+documentation under `/docs/`, built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build),
+with React and TypeScript for the components a page needs.
 
-**The engine's `docs/` folder is the source of truth.** Every page here is generated from it: the hand-written pages
-are copied from the engine's `docs/**/*.md`, and the API reference is generated from the doc comments in its public
-headers. Never edit a page in this site; edit the engine's docs or its doc comments, and the site follows.
+**The engine's `docs/` folder is the source of truth.** Every docs page here is generated from it: the hand-written
+pages are copied from the engine's `docs/**/*.md`, and the API reference is generated from the doc comments in its
+public headers. Never edit a page in this site; edit the engine's docs or its doc comments, and the site follows.
 
 ## Use it
 
@@ -24,10 +25,10 @@ npm run check       # format, lint, spelling, types, tests, build and link check
 | Script | What it does |
 | --- | --- |
 | `npm run reference` | Runs Doxygen and writes the API reference, the coverage page and `.cache/site-index.json`. |
-| `npm run sync` | Copies the engine's docs pages and images into `src/content/docs/`, with what the index adds. |
+| `npm run sync` | Copies the engine's docs into `src/content/docs/docs/` and writes the landing pages' facts. |
 | `npm run dev` | Syncs, then runs Astro's dev server, which re-syncs whenever a file in the engine's `docs/` changes. |
 | `npm run build` | The reference, the sync, the site in `dist/` with its Pagefind search, then the link check. |
-| `npm run check-links` | Checks that every `<a href>` between the built pages, and its `#anchor`, resolves. |
+| `npm run check-links` | Checks every link between built pages and its `#anchor`, and that no page names `ai/` docs. |
 | `npm run spelling` | Checks the site's own files for British spellings. |
 | `npm run lint` / `format` | Biome's format and lint check, or its fixes written. |
 | `npm run typecheck` | TypeScript, strict, and every export's type written out. |
@@ -57,7 +58,7 @@ runs, restart it to see the reference in the sidebar.
 
 ## The layout
 
-- **The sidebar** (`scripts/sidebar.ts`): Home, Learn, the modules grouped by domain, then the whole engine's
+- **The sidebar** (`scripts/sidebar.ts`): Docs home, Learn, the modules grouped by domain, then the whole engine's
   Reference (its overview and the coverage page). The domains and each module's id and title are one table,
   `scripts/lib/domains.ts`; a module the table doesn't name goes under "Other", and the reference and the build warn.
   Each module is a collapsible branch in a fixed order: Overview, Tutorials, Concepts, Guides, Internals,
@@ -69,28 +70,31 @@ runs, restart it to see the reference in the sidebar.
 - **A module's page**: the engine's `index.md`, then "Using the module" (the CMake a game on an installed engine
   writes, with the module's imported target from its `CMakeLists.txt`) and "Classes" (from the reference). A module
   the engine's docs have no page for gets a generated one with the same sections and its namespace's doc comment.
-- **The home page**: `docs/README.md`'s opening, then tiles for each kind of reader, then the modules as cards by
-  domain, then the README's other sections. Its "The modules" section is left out, since the cards list every
-  module. A "Coming from Unreal or Unity" tile appears when the engine's docs have a page whose name says so.
+- **The docs' home page** (`/docs/`): `docs/README.md`'s opening, then tiles for each kind of reader, then the modules
+  as cards by domain, then the README's other sections. Its "The modules" section is left out, since the cards list
+  every module. A "Coming from Unreal or Unity" tile appears when the engine's docs have a page whose name says so.
 - **The logo** (`scripts/sync/logo.ts`): the sync copies the engine's app icon (`Editor/resources/AppIcon.ico` and
   `AppIcon.png`) into git-ignored places: `public/favicon.ico`, `public/favicon.png`, a 180 px
   `public/apple-touch-icon.png` drawn from the PNG, and `src/assets/logo.png` for the header, where it sits beside the
-  title (its wordmark is too small to read at the header's height). The home page's banner shows it larger. A missing
-  icon is a warning, and the site builds without it.
+  title (its wordmark is too small to read at the header's height). The docs' home banner and the landing hero show it
+  larger. A missing icon is a warning, and the site builds without it.
 - **Freshness**: each page's "Last updated" from the engine's git, an "Edit page" link with `BLUJAY_EDIT_URL`, and the
   engine commit the site was built from in the footer.
 
 ## Addresses never move
 
-A page's address mirrors the tree: `/modules/<id>/` for a module, `/modules/<id>/guides/<page>/` for its pages,
-`/modules/<id>/reference/classes/<class>/` for its reference. A module's id is fixed in `scripts/lib/domains.ts`
-(or by its docs folder in the engine), and a page's by its file name in the engine's `docs/`. An address, once
-published, never moves: a page that must move gets a redirect from its old address in `astro.config.ts`'s
-`redirects`, in the same change.
+The landing pages are `/`, `/features/`, `/roadmap/` and `/demos/`. A docs page's address mirrors the tree under
+`/docs/`: `/docs/modules/<id>/` for a module, `/docs/modules/<id>/guides/<page>/` for its pages,
+`/docs/modules/<id>/reference/classes/<class>/` for its reference. The docs live in the content collection's `docs/`
+folder (`src/content/docs/docs/`, `docsBase` in `scripts/lib/settings.ts`), so the sidebar's slugs start with `docs/`;
+the sync clears everything else in the collection, so a page written there by an older layout never lingers. A module's
+id is fixed in `scripts/lib/domains.ts` (or by its docs folder in the engine), and a page's by its file name in the
+engine's `docs/`. An address, once published, never moves: a page that must move gets a redirect from its old address in
+`astro.config.ts`'s `redirects`, in the same change.
 
 ## How the pages are made
 
-`scripts/sync.ts` copies `docs/**/*.md` and their images into `src/content/docs/` (git-ignored), through
+`scripts/sync.ts` copies `docs/**/*.md` and their images into `src/content/docs/docs/` (git-ignored), through
 `scripts/sync/page.ts`:
 
 - `docs/README.md` becomes the home page and each folder's `README.md` its folder's index.
@@ -174,8 +178,33 @@ Glass falls back to solid panels without `backdrop-filter` and under `prefers-re
 moves under `prefers-reduced-motion`. The "On this page" column is `--blujay-toc-width` wide, and text, code, tables
 and diagrams all fill the content column (`--sl-content-width`).
 
-`node scripts/take-screenshots.ts`, after a build, takes screenshots of a few pages at 1280, 1600, 2000 and 2560 px
-and a phone's width, in dark and light, into `screenshots/` (git-ignored).
+`node scripts/take-screenshots.ts`, after a build, takes screenshots of a few docs pages at 1280, 1600, 2000 and
+2560 px and a phone's width, in dark and light, into `screenshots/` (git-ignored); `--set=landing` takes the landing
+pages whole at 1600 and 1920 px and a phone's width.
+
+## The landing pages
+
+Astro pages of their own (`src/pages/`, on `src/layouts/Landing.astro`, styled by `src/styles/landing.css`), with no
+sidebar: a glass header with the tabs (Home, Features, Roadmap, Demos, Docs) and the GitHub link, full-width bands, and
+the docs' theme tokens, glass, backdrop and motion rules, reduced motion and transparency included. They are static;
+the theme follows the docs' choice (`starlight-theme` in local storage).
+
+- **Home**: the name and logo, what Blujay is, the facts at a glance, five pillars, a demo's code beside the learn
+  tour's frame diagram, the roadmap as a track, and three demos.
+- **Features**: the platforms and graphics APIs as a matrix, then every module by domain as tiles linking its docs.
+- **Roadmap**: the first playable milestone's steps as a timeline, each done, in progress or planned.
+- **Demos**: every demo by module, with what it shows, its first lines and the docs page that quotes it.
+
+Every claim comes from the engine's files. **Generated** at sync (`scripts/sync/landing.ts`, into
+`.cache/landing.json`, read through `src/landing/data.ts`): the modules (title, domain, status, summary, docs link),
+the demos (from `Demos/*/*/source/Main.cpp`: the first comment for what each shows, the first marked region or else
+`main` for its code, the docs page with the most `<!-- example:` markers for its link), the home page's code sample
+(`Demos/Application/MinimalWindow`'s `minimal-window` region), the frame diagram from the first learn tour, and the
+engine commit. **Hand-written** from the engine's `ai/reference/status.md`, `ai/CAPABILITY-MAP.md` and
+`ai/drafts/first-playable.md`, so check them when those change: the home page's pillars and facts at a glance
+(`src/pages/index.astro`), the roadmap's steps (`src/landing/roadmap.ts`) and the platform matrix
+(`src/landing/platforms.ts`). No download button, no license and no numbers the engine's files don't state: nothing is
+released, and the repository has no license.
 
 ## Demos, later
 
@@ -189,6 +218,6 @@ a demo gallery by module.
 - `scripts/`: the sync, the reference, the sidebar and the checks; `scripts/lib/` holds what they share,
   `scripts/sync/` and `scripts/reference/` their parts.
 - `src/`: the content config, the components that replace Starlight's title and footer, the route middleware and the
-  theme.
+  theme; `src/pages/`, `src/layouts/` and `src/landing/` hold the landing pages, their layout and their facts.
 - `tests/`: the tests and their fixtures.
 - `docs/code-style.md`: the code style. `AGENTS.md`: the rules for agents.

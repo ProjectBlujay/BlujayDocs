@@ -18,10 +18,17 @@ the API reference from its headers' doc comments through Doxygen. `README.md` sa
 
 ## Rules
 
-- **The engine's docs folder is the source of truth.** Never write a page here, and never write to the engine's
+- **The engine's docs folder is the source of truth.** Never write a docs page here, and never write to the engine's
   repository: no files, no commits, no build output. Everything under `src/content/docs/` is generated.
-- **Addresses never move.** A page's address mirrors the tree (`/modules/<id>/guides/<page>/`), and a module's id is
-  fixed in `scripts/lib/domains.ts`. A move needs a redirect in `astro.config.ts` (`redirects`).
+- **The landing pages say only what's true.** Every claim on `/`, `/features/`, `/roadmap/` and `/demos/` comes from
+  the engine's files; the hand-written facts (`src/landing/roadmap.ts`, `platforms.ts`, the home page's pillars) are
+  checked against its `ai/reference/status.md`. No download button, license, invented numbers or testimonials.
+- **No page names the engine's documents for agents:** its `ai/` folder, `AGENTS.md`, the specs, the capability map,
+  the reference files, the boxes, the status file or the drafts, in text, links or credits. The landing pages may
+  read them as data at build time; a page that points somewhere points to `/docs/`, the README or the engine's `docs/`.
+  The link check fails a built page that names them; for now it only warns on the pages synced from the engine.
+- **Addresses never move.** A docs page's address mirrors the tree (`/docs/modules/<id>/guides/<page>/`), and a
+  module's id is fixed in `scripts/lib/domains.ts`. A move needs a redirect in `astro.config.ts` (`redirects`).
 - **Errors are results.** A function that can fail returns a `Result`; only a script's top level ends a run.
 - **Reusable code lives once,** in `scripts/lib/`.
 - **American English** everywhere.

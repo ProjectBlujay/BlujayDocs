@@ -1,0 +1,139 @@
+---
+// Features: the platforms and graphics APIs (hand-written from the engine's status file), then every module the engine
+// has today, by domain, as tiles linking its docs. The modules come from the engine when the site is synced: each
+// one's title, status and the first sentence of its page, or for a module with no page of its own, its line in
+// src/landing/summaries.ts.
+import { domains, otherDomain } from '../../scripts/lib/domains.ts';
+import { landing } from '../landing/data.ts';
+import { siteUrl } from '../landing/facts.ts';
+import { platformRows, platforms, supportLabel } from '../landing/platforms.ts';
+import { moduleSummaries } from '../landing/summaries.ts';
+import Landing from '../layouts/Landing.astro';
+
+const base = import.meta.env.BASE_URL;
+const groups = [...domains.map((domain) => domain.name), otherDomain]
+    .map((name) => ({ name, modules: landing.modules.filter((module) => module.domain === name) }))
+    .filter((group) => group.modules.length > 0);
+---
+
+<Landing
+    title="Features"
+    current="features"
+    description="What Blujay runs on, and every module it has today, by domain, with what it does and a link to its docs."
+>
+    <section class="hero">
+        <div class="hero-inner">
+            <div>
+                <span class="eyebrow">Features</span>
+                <h1>What Blujay has today</h1>
+                <p class="landing-lead">
+                    The platforms and graphics APIs it runs on, and every module it builds now, grouped as the docs group
+                    them. Each tile says what its module does in its own docs' words, and leads to its page and its API
+                    reference.
+                </p>
+            </div>
+            <aside class="hero-panel" aria-labelledby="counts">
+                <h2 id="counts">By domain</h2>
+                <dl class="facts">
+                    {
+                        groups.map((group) => (
+                            <div>
+                                <dt>{group.name}</dt>
+                                <dd>{group.modules.map((module) => module.title).join(', ')}</dd>
+                            </div>
+                        ))
+                    }
+                </dl>
+            </aside>
+        </div>
+    </section>
+
+    <section class="band" aria-labelledby="platforms">
+        <div class="band-inner">
+            <div class="band-head">
+                <div>
+                    <span class="eyebrow">Platforms</span>
+                    <h2 id="platforms">Where it runs</h2>
+                    <p>
+                        Windows comes first. What has been built and run on a platform but waits for a confirming run
+                        says so.
+                    </p>
+                </div>
+            </div>
+            <div class="matrix-scroll">
+                <table class="matrix">
+                    <thead>
+                        <tr>
+                            <th scope="col">Piece</th>
+                            {platforms.map((platform) => <th scope="col">{platform.name}</th>)}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {
+                            platformRows.map((row) => (
+                                <tr>
+                                    <th scope="row">{row.piece}</th>
+                                    {platforms.map((platform) => {
+                                        const cell = row.cells[platform.id];
+                                        return (
+                                            <td>
+                                                <span class={`state is-${cell.support}`}>
+                                                    {supportLabel(cell.support)}
+                                                </span>
+                                                <p>{cell.text}</p>
+                                            </td>
+                                        );
+                                    })}
+                                </tr>
+                            ))
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="band is-strip" aria-labelledby="modules">
+        <div class="band-inner">
+            <div class="band-head">
+                <div>
+                    <span class="eyebrow">Modules</span>
+                    <h2 id="modules">Every module, by domain</h2>
+                </div>
+                <a href={siteUrl(base, 'docs/reference/coverage')}>How much of each is documented</a>
+            </div>
+            {
+                groups.map((group) => (
+                    <div class="domain">
+                        <div>
+                            <h3>{group.name}</h3>
+                            <p class="domain-count">
+                                {group.modules.length} {group.modules.length === 1 ? 'module' : 'modules'}
+                            </p>
+                        </div>
+                        <ul class="grid is-tiles">
+                            {group.modules.map((module) => (
+                                <li class="panel">
+                                    <h4 class="panel-title">
+                                        {module.title}
+                                        {module.status && (
+                                            <span class={`status-badge status-${module.status.toLowerCase()}`}>
+                                                {module.status}
+                                            </span>
+                                        )}
+                                    </h4>
+                                    <div class="panel-body">
+                                        <p>{moduleSummaries[module.id] ?? module.summary}</p>
+                                        <a class="panel-link" href={siteUrl(base, module.route)}>
+                                            {module.title} in the docs
+                                        </a>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))
+            }
+        </div>
+    </section>
+</Landing>

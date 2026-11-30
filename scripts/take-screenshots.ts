@@ -1,9 +1,10 @@
 // Takes screenshots of the built site for review: a few pages at several widths, in dark and light, into screenshots/
 // (git-ignored). It serves dist/ itself, so run it after npm run build. With --set=features it takes the newer
 // features instead, at 1600 and 1920 px: the home page's logo, the banner and headings, a code block's file tab, an
-// API name's hover card, a guide's steps, and a per-platform function's header.
+// API name's hover card, a guide's steps, and a per-platform function's header. With --set=landing it takes the
+// landing pages whole, at 1600 and 1920 px and phone width.
 //
-//     node scripts/take-screenshots.ts [--set=features]
+//     node scripts/take-screenshots.ts [--set=features|landing]
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import path from 'node:path';
@@ -18,13 +19,14 @@ const dist = path.join(settings.siteRoot, 'dist');
 const output = path.join(settings.siteRoot, 'screenshots');
 
 const pages = [
-    ['home', '/'],
-    ['module-application', '/modules/application/'],
-    ['guide-make-a-window', '/modules/application/guides/make-a-window/'],
-    ['class-window', '/modules/application/reference/classes/window/'],
-    ['coverage', '/reference/coverage/'],
-    ['learn-diagram', '/learn/01-a-frame-end-to-end/#the-mental-model-first'],
+    ['home', '/docs/'],
+    ['module-application', '/docs/modules/application/'],
+    ['guide-make-a-window', '/docs/modules/application/guides/make-a-window/'],
+    ['class-window', '/docs/modules/application/reference/classes/window/'],
+    ['coverage', '/docs/reference/coverage/'],
+    ['learn-diagram', '/docs/learn/01-a-frame-end-to-end/#the-mental-model-first'],
 ] as const;
+const landingPages = ['/', '/features/', '/roadmap/', '/demos/'] as const;
 const widths = [1280, 1600, 2000, 2560] as const;
 const types: Readonly<Record<string, string>> = {
     '.html': 'text/html',
@@ -54,7 +56,7 @@ const shots: string[] = [];
 const { values: options } = parseArgs({ options: { set: { type: 'string', default: 'pages' } } });
 
 // The newer features, each at the two widths they were checked at, in both schemes.
-const guide = '/modules/framework/guides/log-from-your-module/';
+const guide = '/docs/modules/framework/guides/log-from-your-module/';
 const features = options.set === 'features';
 for (const theme of features ? (['dark', 'light'] as const) : []) {
     for (const width of [1600, 1920]) {
@@ -67,11 +69,11 @@ for (const theme of features ? (['dark', 'light'] as const) : []) {
             shots.push(file);
         };
 
-        await tab.goto('http://127.0.0.1:4399/', { waitUntil: 'networkidle' });
+        await tab.goto('http://127.0.0.1:4399/docs/', { waitUntil: 'networkidle' });
         await shoot('home-logo');
 
         // A function defined per platform, whose header comes from its declaration.
-        await tab.goto('http://127.0.0.1:4399/modules/system-info/reference/functions/systeminfo-getuptime/', {
+        await tab.goto('http://127.0.0.1:4399/docs/modules/system-info/reference/functions/systeminfo-getuptime/', {
             waitUntil: 'networkidle',
         });
         await shoot('function-header');
@@ -100,7 +102,29 @@ for (const theme of features ? (['dark', 'light'] as const) : []) {
     }
 }
 
-for (const theme of features ? [] : (['dark', 'light'] as const)) {
+// The landing pages, each whole.
+const landing = options.set === 'landing';
+for (const theme of landing ? (['dark', 'light'] as const) : []) {
+    for (const size of [
+        { name: '1600', width: 1600 },
+        { name: '1920', width: 1920 },
+        { name: 'phone', width: 390 },
+    ]) {
+        const context = await browser.newContext({ viewport: { width: size.width, height: 1000 }, colorScheme: theme });
+        await context.addInitScript((chosen) => localStorage.setItem('starlight-theme', chosen), theme);
+        const tab = await context.newPage();
+        for (const url of landingPages) {
+            await tab.goto(`http://127.0.0.1:4399${url}`, { waitUntil: 'networkidle' });
+            const file = path.join(output, `landing-${url.replaceAll('/', '') || 'home'}-${size.name}-${theme}.png`);
+            await tab.screenshot({ path: file, fullPage: true });
+            shots.push(file);
+        }
+
+        await context.close();
+    }
+}
+
+for (const theme of features || landing ? [] : (['dark', 'light'] as const)) {
     const sizes = [
         ...widths.map((width) => ({ name: String(width), width, height: 1100 })),
         { name: 'phone', width: 390, height: 844 },
@@ -135,7 +159,7 @@ for (const theme of features ? [] : (['dark', 'light'] as const)) {
 }
 
 // The full-screen viewer, once, in dark.
-if (features) {
+if (features || landing) {
     await browser.close();
     server.close();
     finishRun(ok({ summary: shots, warnings: [] }));
@@ -144,7 +168,7 @@ if (features) {
 
 const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, colorScheme: 'dark' });
 const tab = await context.newPage();
-await tab.goto('http://127.0.0.1:4399/learn/01-a-frame-end-to-end/', { waitUntil: 'networkidle' });
+await tab.goto('http://127.0.0.1:4399/docs/learn/01-a-frame-end-to-end/', { waitUntil: 'networkidle' });
 await tab.locator('[data-diagram-expand]').first().click();
 await tab.waitForTimeout(300);
 const viewer = path.join(output, 'learn-diagram-viewer-1600-dark.png');

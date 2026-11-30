@@ -1,5 +1,5 @@
 // The page banner's breadcrumbs, from the sidebar Starlight gives each page: the groups from the top down to the
-// page's own link, each linking its first page, the domain groups left out (Home > Modules > Application > Guides).
+// page's own link, each linking its first page, the domain groups left out (Docs > Modules > Application > Guides).
 import type { StarlightRouteData } from '@astrojs/starlight/route-data';
 import { domains, otherDomain } from '../scripts/lib/domains.ts';
 
@@ -48,5 +48,5 @@ export function breadcrumbsOf(sidebar: readonly Entry[], homeHref: string): Crum
             label: group.label,
             href: group.label === 'Modules' ? `${homeHref}#modules` : (firstHref(group.entries) ?? homeHref),
         }));
-    return [{ label: 'Home', href: homeHref }, ...crumbs];
+    return [{ label: 'Docs', href: homeHref }, ...crumbs];
 }

@@ -1,14 +1,17 @@
 ---
 // Replaces Starlight's title with the page banner: breadcrumbs that follow the sidebar's tree, the title, the page's
 // summary (its description, when it's the page's own) and its status.
+import { docsBase } from '../../scripts/lib/settings.ts';
 import { bannerSummary } from '../banner.ts';
 import { breadcrumbsOf } from '../breadcrumbs.ts';
 import { PageBanner } from './PageBanner.tsx';
 
 const route = Astro.locals.starlightRoute;
-const crumbs = breadcrumbsOf(route.sidebar, import.meta.env.BASE_URL);
+// The docs live under /docs/; the site's root is the landing pages'.
+const docsHome = `${import.meta.env.BASE_URL}${docsBase}/`;
+const crumbs = breadcrumbsOf(route.sidebar, docsHome);
 const homeLogo = import.meta.env.BLUJAY_HOME_LOGO;
-const logo = route.id === '' && homeLogo ? `${import.meta.env.BASE_URL}${homeLogo}` : undefined;
+const logo = route.id === docsBase && homeLogo ? `${import.meta.env.BASE_URL}${homeLogo}` : undefined;
 ---
 
 <PageBanner

@@ -11,7 +11,8 @@ export interface Settings {
     readonly engineRoot: string;
     /** The engine's docs folder, the source of every page. */
     readonly engineDocs: string;
-    /** Starlight's content folder, generated and git-ignored. */
+    /** Where the sync and the reference write the docs: the docs/ folder of Starlight's content, generated and
+     * git-ignored, so every page's route starts with /docs/. Routes the scripts compute are relative to it. */
     readonly contentRoot: string;
     /** Doxygen's output and the reference's index, git-ignored. */
     readonly cacheRoot: string;
@@ -20,6 +21,9 @@ export interface Settings {
     /** The base URL of an editor for the engine's files (BLUJAY_EDIT_URL), or empty. */
     readonly editUrl: string;
 }
+
+/** The route the docs live under: the landing pages have the site's root, the docs and the reference /docs/. */
+export const docsBase = 'docs';
 
 const defaultSiteRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -35,7 +39,7 @@ export function readSettings(
         siteRoot,
         engineRoot,
         engineDocs: path.join(engineRoot, 'docs'),
-        contentRoot: path.join(siteRoot, 'src', 'content', 'docs'),
+        contentRoot: path.join(siteRoot, 'src', 'content', 'docs', docsBase),
         cacheRoot: path.join(siteRoot, '.cache'),
         sourceUrl: trimSlashes(environment.BLUJAY_SOURCE_URL),
         editUrl: trimSlashes(environment.BLUJAY_EDIT_URL),

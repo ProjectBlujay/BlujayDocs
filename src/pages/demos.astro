@@ -1,0 +1,91 @@
+---
+// Demos: every program under the engine's Demos/ folder, by module, each with what its own opening comment says it
+// shows, a few lines of its code, and the docs page that quotes it. All of it comes from the engine when the site is
+// synced.
+import { Code } from 'astro:components';
+import { landing } from '../landing/data.ts';
+import { siteUrl } from '../landing/facts.ts';
+import Landing from '../layouts/Landing.astro';
+
+const base = import.meta.env.BASE_URL;
+const modules = [...new Set(landing.demos.map((demo) => demo.module))];
+---
+
+<Landing
+    title="Demos"
+    current="demos"
+    description="The demo programs in Blujay's repository, what each shows, its code, and the docs that walk through it."
+>
+    <section class="hero">
+        <div class="hero-inner">
+            <div>
+                <span class="eyebrow">Demos</span>
+                <h1>Programs that show it working</h1>
+                <p class="landing-lead">
+                    Small programs that each show one thing, on the engine's public headers alone. The docs quote them,
+                    and the engine's tests build every one, so an example that stops compiling breaks the build. Each
+                    says what it shows in its own first comment, quoted here with a few of its lines.
+                </p>
+            </div>
+            <aside class="hero-panel" aria-labelledby="by-module">
+                <h2 id="by-module">By module</h2>
+                <dl class="facts">
+                    {
+                        modules.map((module) => (
+                            <div>
+                                <dt>{module}</dt>
+                                <dd>
+                                    {landing.demos
+                                        .filter((demo) => demo.module === module)
+                                        .map((demo) => demo.name)
+                                        .join(', ')}
+                                </dd>
+                            </div>
+                        ))
+                    }
+                </dl>
+            </aside>
+        </div>
+    </section>
+
+    {
+        modules.map((module, index) => (
+            <section class={index % 2 === 0 ? 'band' : 'band is-strip'} aria-labelledby={`demos-${module}`}>
+                <div class="band-inner">
+                    <div class="band-head">
+                        <div>
+                            <span class="eyebrow">Demos/{module}</span>
+                            <h2 id={`demos-${module}`}>{module}</h2>
+                        </div>
+                    </div>
+                    <ul class="grid is-wide">
+                        {landing.demos
+                            .filter((demo) => demo.module === module)
+                            .map((demo) => (
+                                <li class="panel">
+                                    <h3 class="panel-title">{demo.name}</h3>
+                                    <div class="panel-body">
+                                        <p>{demo.summary}</p>
+                                        {demo.excerpt && (
+                                            <figure class="code">
+                                                <figcaption>{demo.file}</figcaption>
+                                                <Code
+                                                    code={demo.excerpt}
+                                                    lang="cpp"
+                                                    themes={{ light: 'github-light', dark: 'github-dark' }}
+                                                    defaultColor={false}
+                                                />
+                                            </figure>
+                                        )}
+                                        <a class="panel-link" href={siteUrl(base, demo.route)}>
+                                            Read about it in the docs
+                                        </a>
+                                    </div>
+                                </li>
+                            ))}
+                    </ul>
+                </div>
+            </section>
+        ))
+    }
+</Landing>

@@ -1,9 +1,9 @@
-// The site's own checks: the link check must catch a broken link, a broken anchor and a malformed escape, and the
-// spelling check a British spelling. The British words are put together at run time, so this file needs no exemption.
+// The site's own checks: the link check must catch a broken link, a broken anchor, a malformed escape and a page that
+// names the engine's documents for agents, and the spelling check a British spelling. The British words are put together at run time, so this file needs no exemption.
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { test } from 'node:test';
-import { checkLinks } from '../scripts/check-links.ts';
+import { agentDocsMentions, checkLinks } from '../scripts/check-links.ts';
 import { britishSpellings, checkSpelling } from '../scripts/check-spelling.ts';
 import { temporaryFolder, writeFiles } from './helpers.ts';
 
@@ -41,12 +41,14 @@ const britishColor = ['col', 'our'].join('');
 const britishGray = ['gr', 'ey'].join('');
 const britishAnalyzed = ['analy', 'sed'].join('');
 const britishCenter = ['cent', 're'].join('');
+const britishLabeled = ['label', 'led'].join('');
 
 test('the spelling check finds British spellings and names the American ones', () => {
     assert.deepEqual(
         britishSpellings(`The ${britishColor} is ${britishGray}.\nIt behaves.\nWe ${britishAnalyzed} it.`),
         [`1: ${britishColor} (write color)`, `1: ${britishGray} (write gray)`, `3: ${britishAnalyzed} (write analyze)`],
     );
+    assert.deepEqual(britishSpellings(`<aside aria-${britishLabeled}by="facts">`), []);
 });
 
 test('the spelling check fails a site with a British spelling and passes one without', (context) => {
@@ -69,4 +71,42 @@ test('the spelling check fails a site with a British spelling and passes one wit
     });
     assert.ok(checkSpelling(clean).ok);
     assert.equal(checkSpelling(writeFiles(clean, { 'src/nested/deep/note.md': britishGray })).ok, false);
+});
+
+test('a page that isn’t an index (404.html) resolves its own anchors against itself, not its folder’s index', (context) => {
+    const dist = writeFiles(temporaryFolder(context), {
+        'index.html': '<h1>Landing</h1>',
+        '404.html': '<a href="#_top">top</a><a href="docs/">docs</a><h1 id="_top">Not found</h1>',
+        'docs/index.html': '<h1>Docs</h1>',
+    });
+
+    const report = checkLinks(dist);
+    assert.ok(report.ok);
+    assert.deepEqual(report.value.broken, []);
+});
+
+test('a page that names the engine’s documents for agents is caught, and words that only look alike are not', (context) => {
+    assert.deepEqual(
+        agentDocsMentions(
+            '<code>ai/reference/rhi.md</code> and <a href="../AGENTS.md">rules</a>, SPEC-rhi.md, CAPABILITY-MAP.md ' +
+                'and <code>ai/reference/boxes/rhi.md</code>; the box /boxes/math.md',
+        ),
+        [
+            'ai/reference/rhi.md',
+            'AGENTS.md',
+            'SPEC-rhi.md',
+            'CAPABILITY-MAP.md',
+            'ai/reference/boxes/rhi.md',
+            '/boxes/math.md',
+        ],
+    );
+    assert.deepEqual(agentDocsMentions('openai/x, email/, mai/ and a spec-free page'), []);
+
+    const dist = writeFiles(temporaryFolder(context), {
+        'index.html': '<p>Clean</p>',
+        'guide/index.html': '<p>See ai/CAPABILITY-MAP.md.</p>',
+    });
+    const report = checkLinks(dist);
+    assert.ok(report.ok);
+    assert.deepEqual(report.value.agentDocs, ['/guide/: ai/CAPABILITY-MAP.md']);
 });
