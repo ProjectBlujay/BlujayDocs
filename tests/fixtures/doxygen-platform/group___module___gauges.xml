@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<!-- A function declared in a public header and defined once per platform: Doxygen read the Linux definition, so
+     `file` is that .cpp and `declfile` the header. And one that Doxygen only knows from a source file. -->
+<doxygen version="1.18.0">
+  <compounddef id="group___module___gauges" kind="group">
+    <compoundname>Module_Gauges</compoundname>
+    <title>Gauges</title>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="group___gauges_1_get_uptime" prot="public" static="no" virt="non-virtual">
+        <type>double</type>
+        <definition>double Blu::Gauges::GetUptime</definition>
+        <argsstring>()</argsstring>
+        <name>GetUptime</name>
+        <qualifiedname>Blu::Gauges::GetUptime</qualifiedname>
+        <briefdescription><para>How long the machine has been up, in seconds.</para></briefdescription>
+        <detaileddescription></detaileddescription>
+        <location file="C:/engine/Engine/Gauges/source/Platform/Linux/LinuxGauges.cpp" line="332" column="10" bodyfile="C:/engine/Engine/Gauges/source/Platform/Linux/LinuxGauges.cpp" bodystart="332" bodyend="340" declfile="C:/engine/Engine/Gauges/include/Blu/Gauges/Gauges.h" declline="34" declcolumn="12"/>
+      </memberdef>
+      <memberdef kind="function" id="group___gauges_1_read_sensor" prot="public" static="no" virt="non-virtual">
+        <type>double</type>
+        <definition>double Blu::Gauges::ReadSensor</definition>
+        <argsstring>()</argsstring>
+        <name>ReadSensor</name>
+        <qualifiedname>Blu::Gauges::ReadSensor</qualifiedname>
+        <briefdescription><para>Reads the sensor.</para></briefdescription>
+        <detaileddescription></detaileddescription>
+        <location file="C:/engine/Engine/Gauges/source/Platform/Windows/WindowsGauges.cpp" line="12" column="10"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription></briefdescription>
+    <detaileddescription></detaileddescription>
+  </compounddef>
+</doxygen>

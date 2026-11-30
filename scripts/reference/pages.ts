@@ -19,8 +19,10 @@ import {
 import { deprecationOf, describe, describeInline, hasText, type Linker } from './describe.ts';
 import {
     type ClassModel,
+    declarationLocation,
     type EnumModel,
     type FunctionGroup,
+    isPublicHeader,
     lastPart,
     type ModuleModel,
     type NamespaceModel,
@@ -72,8 +74,10 @@ function linkerFor(route: string, targets: ReadonlyMap<string, Target>): Linker 
     };
 }
 
-function headerOf(declaration: XmlNode, engineRoot: string): string {
-    return relativePosix(engineRoot, child(declaration, 'location')?.attributes.file ?? '');
+/** The header a declaration is declared in, from the engine's root, or empty when it isn't in a public header. */
+export function headerOf(declaration: XmlNode, engineRoot: string): string {
+    const file = relativePosix(engineRoot, declarationLocation(declaration).file);
+    return isPublicHeader(file) ? file : '';
 }
 
 const cell = (markdown: string): string => markdown.replace(/\|/g, '\\|');
@@ -239,10 +243,13 @@ function definitionBlock(declaration: XmlNode, pages: ModulePages, route: string
     const includeAt = header.lastIndexOf('/include/');
     const include = includeAt >= 0 ? header.slice(includeAt + '/include/'.length) : '';
     const moduleRoute = pages.hasManual ? `modules/${pages.module.id}` : pages.module.route;
-    const headerLink = codeLink(codeSpan(header), header, '', context.sourceUrl);
+    // The source browser opens the header at the declaration's line; as code text, the header reads alone.
+    const line = declarationLocation(declaration).line;
+    const hash = context.sourceUrl && line ? `#L${line}` : '';
+    const headerLink = header ? ` · **Header:** ${codeLink(codeSpan(header), header, hash, context.sourceUrl)}` : '';
     return [
         include ? fence('cpp', [`#include "${include}"`]) : '',
-        `**Module:** [${pages.module.title}](${relativeUrl(route, moduleRoute)}) · **Header:** ${headerLink}`,
+        `**Module:** [${pages.module.title}](${relativeUrl(route, moduleRoute)})${headerLink}`,
     ]
         .filter(Boolean)
         .join('\n\n');

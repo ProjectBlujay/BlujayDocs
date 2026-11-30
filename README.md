@@ -134,6 +134,11 @@ namespace, and their public members. Under each module, `reference/` has:
   in summary tables with a full entry for each below, and "Used in": the docs pages and demos whose code names it.
 - `enums/`, `functions/` (each function's overloads together) and `namespaces/`.
 
+A declaration's header, include line, edit link and source link come from where it's declared: Doxygen's `declfile`
+and `declline` when it gives them (a function declared in a public header and defined per platform in
+`source/Platform/<OS>/` has its `.cpp` as `file`), `file` otherwise. A declaration that still lands outside an
+`include/` folder (a pimpl's `State` defined in its `.cpp`) names no header, and the run warns once per module.
+
 `reference/index.md` lists every module's reference by domain, and `reference/coverage.md` counts each module's and
 each class's documented and total declarations by kind, the biggest gaps first. A declaration without a doc comment
 shows a quiet note that says where to add one (a `///` comment above it in its header); a deprecated one is labeled

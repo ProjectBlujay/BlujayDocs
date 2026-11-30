@@ -11,12 +11,12 @@ import { ok, type Result } from './lib/result.ts';
 import { finishRun, type RunReport } from './lib/run.ts';
 import { readSettings, type Settings } from './lib/settings.ts';
 import { type IndexedModule, writeSiteIndex } from './lib/site-index.ts';
-import { child, type XmlNode } from './lib/xml.ts';
+import { child } from './lib/xml.ts';
 import { moduleCoverage, overall } from './reference/coverage.ts';
 import { unknownTagsIn } from './reference/describe.ts';
 import { runDoxygen } from './reference/doxygen.ts';
 import { moduleStatus, readCMakeUse, readDocsIds } from './reference/engine-facts.ts';
-import { loadModel, type ModuleModel } from './reference/model.ts';
+import { declarationsOf, loadModel, outsideHeaderWarnings } from './reference/model.ts';
 import {
     classPage,
     coveragePage,
@@ -51,17 +51,6 @@ function clearReference(contentRoot: string): void {
     }
 
     rmSync(path.join(contentRoot, referenceRoute), { recursive: true, force: true });
-}
-
-function declarationsOf(module: ModuleModel): XmlNode[] {
-    return [
-        ...module.classes.flatMap((item) => [item.compound, ...item.members]),
-        ...module.enums.map((item) => item.declaration),
-        ...module.functionGroups.flatMap((group) => group.overloads),
-        ...module.typedefs,
-        ...module.variables,
-        ...module.macros,
-    ];
 }
 
 function indexedModule(pages: ModulePages, settings: Settings): IndexedModule {
@@ -153,6 +142,7 @@ export function generateReference(settings: Settings): Result<RunReport> {
         warnings: [
             ...doxygen.value.warnings,
             ...model.value.warnings,
+            ...model.value.modules.flatMap(outsideHeaderWarnings),
             ...(changes.ok ? [] : [`No last-changed dates: ${changes.error}`]),
             ...(unknownTags.size
                 ? [`Doxygen markup the converter doesn't handle yet: ${[...unknownTags].join(', ')}`]

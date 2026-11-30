@@ -153,6 +153,29 @@ export function slugify(name: string): string {
     return slug || 'unnamed';
 }
 
+/** Where a declaration is declared: its file (absolute, as Doxygen gives it) and line. */
+export interface DeclarationLocation {
+    readonly file: string;
+    readonly line: string;
+}
+
+/**
+ * Where a declaration is declared. Doxygen's `file` is where a member is defined when its definition is elsewhere (a
+ * function declared in a public header and defined per platform in source/Platform/<OS>/), and `declfile` and
+ * `declline` where it's declared, so those win whenever they're there.
+ */
+export function declarationLocation(declaration: XmlNode): DeclarationLocation {
+    const location = child(declaration, 'location')?.attributes ?? {};
+    return location.declfile
+        ? { file: location.declfile, line: location.declline ?? '' }
+        : { file: location.file ?? '', line: location.line ?? '' };
+}
+
+/** Whether a file is a public header: one under a module's include/ folder. */
+export function isPublicHeader(file: string): boolean {
+    return /(^|\/)include\//.test(file.replaceAll('\\', '/'));
+}
+
 /** A class's (or a group's or a file's) public members, friends left out. */
 export function publicMembers(compound: XmlNode): XmlNode[] {
     return childrenOf(compound, 'sectiondef')
@@ -301,9 +324,7 @@ function readModuleSource(
     }
 
     // Macros sit outside the namespaces the filter groups, so they come from the module's headers' own pages.
-    const headers = new Set(
-        [...classes, ...publicMembers(group.value)].map((node) => child(node, 'location')?.attributes.file ?? ''),
-    );
+    const headers = new Set([...classes, ...publicMembers(group.value)].map((node) => declarationLocation(node).file));
     const headerNames = new Set([...headers].map((file) => path.posix.basename(file)));
     const macros: XmlNode[] = [];
     for (const file of files.filter((item) => headerNames.has(textOfChild(item, 'name')))) {
@@ -475,4 +496,43 @@ function targetsOf(modules: readonly ModuleModel[]): Map<string, Target> {
     }
 
     return targets;
+}
+
+/** Every declaration of a module that has an entry: its classes and their members, enums, functions and the rest. */
+export function declarationsOf(module: ModuleModel): XmlNode[] {
+    return [
+        ...module.classes.flatMap((item) => [item.compound, ...item.members]),
+        ...module.enums.map((item) => item.declaration),
+        ...module.functionGroups.flatMap((group) => group.overloads),
+        ...module.typedefs,
+        ...module.variables,
+        ...module.macros,
+    ];
+}
+
+/**
+ * A module's warning, if it has declarations Doxygen places outside a public header (a pimpl's State defined in its
+ * .cpp): their pages then name no header rather than a source file. One line per module, the declarations listed.
+ */
+export function outsideHeaderWarnings(module: ModuleModel): string[] {
+    const outside = declarationsOf(module).flatMap((declaration) => {
+        const location = declarationLocation(declaration);
+        if (isPublicHeader(location.file)) return [];
+
+        const name =
+            textOfChild(declaration, 'compoundname') ||
+            textOfChild(declaration, 'qualifiedname') ||
+            textOfChild(declaration, 'name');
+        const file = location.file.replace(/^.*?\/(Engine|Framework|Tools|Editor)\//, '$1/');
+        return [`${name} (${file ? `${file}:${location.line}` : 'no file'})`];
+    });
+    if (outside.length === 0) return [];
+
+    const [count, pages] =
+        outside.length === 1
+            ? ['One declaration is', 'its page names']
+            : [`${outside.length} declarations are`, 'their pages name'];
+    return [
+        `${module.title}: ${count} declared outside a public header, so ${pages} no header: ${outside.join(', ')}.`,
+    ];
 }

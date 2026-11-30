@@ -2,11 +2,18 @@
 // Deprecated label, the names pages may link, operator addresses, "Used in", and what the engine's CMake says about
 // linking a module.
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import { test } from 'node:test';
 import { moduleCoverage, overall } from '../scripts/reference/coverage.ts';
 import { runDoxygen, threadSafeFilter } from '../scripts/reference/doxygen.ts';
 import { cmakeUseOf, docsIdsOf } from '../scripts/reference/engine-facts.ts';
-import { loadModel, type ReferenceModel, slugify, withoutTemplate } from '../scripts/reference/model.ts';
+import {
+    loadModel,
+    outsideHeaderWarnings,
+    type ReferenceModel,
+    slugify,
+    withoutTemplate,
+} from '../scripts/reference/model.ts';
 import {
     classPage,
     cleanType,
@@ -312,4 +319,62 @@ test('a type reads as the engine writes it: no spaces inside brackets, & and * o
         ['void(*)(int)', 'void(*)(int)'],
     ];
     for (const [type, cleaned] of types) assert.equal(cleanType(type), cleaned, type);
+});
+
+test('a function defined per platform takes its header, include line and links from its declaration', () => {
+    const model = loadModel(
+        path.join(doxygenFixtures, '..', 'doxygen-platform'),
+        new Map([['Engine/Gauges/', 'gauges']]),
+    );
+    assert.ok(model.ok, model.ok ? '' : model.error);
+    const module = model.value.modules[0];
+    assert.ok(module);
+    const pages: ModulePages = { module, status: '', hasManual: false, coverage: moduleCoverage(module) };
+    const links = {
+        ...context(model.value),
+        sourceUrl: 'https://code.example/blob/main',
+        editUrl: 'https://code.example/edit/main',
+    };
+    const [uptime, sensor] = module.functionGroups;
+    assert.ok(uptime && sensor);
+
+    const page = functionPage(uptime, pages, links);
+    assert.match(page, /```cpp\n#include "Blu\/Gauges\/Gauges\.h"\n```/);
+    assert.match(
+        page,
+        /\*\*Header:\*\* \[`Engine\/Gauges\/include\/Blu\/Gauges\/Gauges\.h`\]\(https:\/\/code\.example\/blob\/main\/Engine\/Gauges\/include\/Blu\/Gauges\/Gauges\.h#L34\)/,
+    );
+    assert.match(
+        page,
+        /\neditUrl: "https:\/\/code\.example\/edit\/main\/Engine\/Gauges\/include\/Blu\/Gauges\/Gauges\.h"\n/,
+    );
+    assert.doesNotMatch(page, /LinuxGauges/);
+
+    // Without a source browser, the header reads as code text, without the line.
+    assert.match(
+        functionPage(uptime, pages, context(model.value)),
+        /\*\*Header:\*\* `Engine\/Gauges\/include\/Blu\/Gauges\/Gauges\.h`/,
+    );
+});
+
+test('a declaration Doxygen only places in a source file names no header, and the run warns of it', () => {
+    const model = loadModel(
+        path.join(doxygenFixtures, '..', 'doxygen-platform'),
+        new Map([['Engine/Gauges/', 'gauges']]),
+    );
+    assert.ok(model.ok);
+    const module = model.value.modules[0];
+    const sensor = module?.functionGroups[1];
+    assert.ok(module && sensor);
+
+    const page = functionPage(
+        sensor,
+        { module, status: '', hasManual: false, coverage: moduleCoverage(module) },
+        context(model.value),
+    );
+    assert.doesNotMatch(page, /Header:|#include|WindowsGauges/);
+    assert.deepEqual(outsideHeaderWarnings(module), [
+        'Gauges: One declaration is declared outside a public header, so its page names no header: ' +
+            'Blu::Gauges::ReadSensor (Engine/Gauges/source/Platform/Windows/WindowsGauges.cpp:12).',
+    ]);
 });
