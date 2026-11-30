@@ -68,15 +68,29 @@ export function rewriteLinks(body: string, docsPath: string, route: string, sett
     const lines = body.split('\n');
     const roles = fenceRoles(lines);
 
-    return lines
-        .map((line, index) => {
-            if (roles[index] !== 'text') return line;
+    // A paragraph's lines go together, so a link whose text wraps onto the next line is still one link; a table's
+    // rows stay apart, each a block of its own.
+    const isTableRow = (line: string): boolean => /^\s*\|/.test(line);
+    const blocks: { text: string; isProse: boolean }[] = [];
+    lines.forEach((line, index) => {
+        const isProse = roles[index] === 'text';
+        const previous = blocks.at(-1);
+        const continues =
+            previous?.isProse && isProse && line.trim() !== '' && lines[index - 1]?.trim() !== '' && !isTableRow(line);
+        if (previous && continues && !isTableRow(lines[index - 1] ?? '')) previous.text += `\n${line}`;
+        else blocks.push({ text: line, isProse });
+    });
 
-            const isHeading = /^\s*#/.test(line);
-            return line.replace(
+    return blocks
+        .map(({ text: block, isProse }) => {
+            if (!isProse) return block;
+
+            return block.replace(
                 linkOrCode,
-                (match, ticks?: string, code?: string, bang?: string, label?: string, target?: string) => {
+                (match, ticks?: string, code?: string, bang?: string, label?: string, target?: string, ...rest) => {
                     if (ticks) {
+                        const offset = rest.find((value): value is number => typeof value === 'number') ?? 0;
+                        const isHeading = /^\s*#/.test(block.slice(block.lastIndexOf('\n', offset - 1) + 1));
                         if (isHeading) return match;
 
                         const mention = mentionLink(code ?? '', route, settings.symbols);

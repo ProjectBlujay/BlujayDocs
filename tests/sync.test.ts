@@ -65,6 +65,16 @@ test('links to pages become relative routes, anchors kept, READMEs their folder'
     assert.match(page.text, /\[tick\]\(\.\.\/\.\.\/\.\.\/\.\.\/learn\/\)/);
 });
 
+test('a link whose text wraps onto the next line is still rewritten, and a table row stays its own block', () => {
+    const source =
+        '# Testing\n\nSee [Downloads, and building\noffline](building.md#offline) first.\n\n' +
+        '| A | [one](building.md) |\n| `x | y` [two](testing.md) |\n';
+    const page = convertPage('testing.md', source, plain);
+    assert.match(page.text, /\[Downloads, and building\noffline\]\(\.\.\/building\/#offline\)/);
+    assert.match(page.text, /\[one\]\(\.\.\/building\/\)/);
+    assert.match(page.text, /\[two\]\(\.\/\)/);
+});
+
 test('links into the code become code text without a source browser, and links with one', () => {
     const source =
         '# Tour\n\n[Main.h:26](../../Engine/Launch/include/Blu/Launch/Main.h#L26) and [the loop](../../Editor/source/Main.cpp)\n';
@@ -183,11 +193,11 @@ test('a sync writes the pages, adds the module sections, generates missing modul
     assert.doesNotMatch(tick, /Using the module/);
 
     const home = content('index.md');
-    assert.doesNotMatch(home, /## The modules/);
+    assert.doesNotMatch(home, /A list\./);
     assert.match(home, /<div class="reader-tiles">/);
     assert.match(
         home,
-        /## Modules\n\n### Core\n\n<div class="module-cards"><a class="module-card" href="modules\/application\/">/,
+        /## The modules\n\n### Core\n\n<div class="module-cards"><a class="module-card" href="modules\/application\/">/,
     );
     assert.match(home, /## Writing a page/);
     assert.deepEqual(plan.summary, [`Synced 3 pages and 0 images from ${settings.engineDocs}`]);

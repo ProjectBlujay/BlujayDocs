@@ -408,7 +408,7 @@ header.header {
 }
 
 /* Motion, kept small and quick as a tool's UI is: things rise a few pixels into place as a page opens, pointed-at tiles
-   lift a little, glossy buttons catch a sweep of light as Windows 7's did. Pages change without a transition, so the
+   lift a little. Pages change without a transition, so the
    browser holds the old page until the new one is painted: the header and side columns never flicker or blur. The rule
    above turns all of it off for readers who ask for less. */
 
@@ -416,16 +416,6 @@ header.header {
     from {
         opacity: 0;
         transform: translateY(var(--blujay-rise-distance));
-    }
-}
-
-@keyframes blujay-sheen {
-    from {
-        transform: translateX(-150%) skewX(-20deg);
-    }
-
-    to {
-        transform: translateX(350%) skewX(-20deg);
     }
 }
 
@@ -1323,20 +1313,6 @@ site-search button[data-open-modal]:hover {
     box-shadow:
         inset 0 1px 0 var(--blujay-gloss-highlight),
         0 0 10px var(--blujay-glow-strong);
-}
-
-.diagram-button::after {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 40%;
-    background: linear-gradient(90deg, transparent, var(--blujay-gloss-highlight), transparent);
-    transform: translateX(-150%) skewX(-20deg);
-    pointer-events: none;
-}
-
-.diagram-button:hover::after {
-    animation: blujay-sheen 650ms var(--blujay-settle);
 }
 
 .diagram .diagram-source summary {

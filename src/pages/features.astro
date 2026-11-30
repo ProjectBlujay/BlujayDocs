@@ -100,7 +100,7 @@ const groups = [...domains.map((domain) => domain.name), otherDomain]
                     <span class="eyebrow">Modules</span>
                     <h2 id="modules">Every module, by domain</h2>
                 </div>
-                <a href={siteUrl(base, 'docs/reference/coverage')}>How much of each is documented</a>
+                <a class="action" href={siteUrl(base, 'docs/reference/coverage')}>How much of each is documented</a>
             </div>
             {
                 groups.map((group) => (
@@ -124,7 +124,7 @@ const groups = [...domains.map((domain) => domain.name), otherDomain]
                                     </h4>
                                     <div class="panel-body">
                                         <p>{moduleSummaries[module.id] ?? module.summary}</p>
-                                        <a class="panel-link" href={siteUrl(base, module.route)}>
+                                        <a class="panel-link action" href={siteUrl(base, module.route)}>
                                             {module.title} in the docs
                                         </a>
                                     </div>

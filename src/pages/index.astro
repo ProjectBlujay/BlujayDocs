@@ -2,8 +2,10 @@
 // The home page: the name big, what Blujay is, its facts at a glance, its pillars, a real piece of its code beside the
 // learn tour's diagram of a frame, the roadmap at a glance and a few demos. The pillars and the glance are
 // hand-written from the engine's status file; the code, the diagram, the counts and the demos come from the engine.
+import { Image } from 'astro:assets';
 import { Code } from 'astro:components';
 import { docsBase } from '../../scripts/lib/settings.ts';
+import { captureAlt, captureOf } from '../landing/captures.ts';
 import { landing } from '../landing/data.ts';
 import { repositoryUrl, siteUrl } from '../landing/facts.ts';
 import { roadmap, stateLabel } from '../landing/roadmap.ts';
@@ -57,7 +59,7 @@ const pillars = [
     current=""
     description="Blujay is an early-stage, cross-platform C++23 game engine with its own GPU interface, reflection, an Editor and a raster renderer."
 >
-    <section class="hero">
+    <section class="hero is-intro">
         <div class="hero-inner">
             <div>
                 <div class="hero-title">
@@ -98,7 +100,7 @@ const pillars = [
                     <span class="eyebrow">Today</span>
                     <h2 id="pillars">What it's built on</h2>
                 </div>
-                <a href={siteUrl(base, 'features')}>Every module</a>
+                <a class="action" href={siteUrl(base, 'features')}>Every module</a>
             </div>
             <ul class="grid is-five">
                 {
@@ -107,7 +109,7 @@ const pillars = [
                             <h3 class="panel-title">{pillar.title}</h3>
                             <div class="panel-body">
                                 <p>{pillar.text}</p>
-                                <a class="panel-link" href={docs(pillar.route)}>
+                                <a class="panel-link action" href={docs(pillar.route)}>
                                     In the docs
                                 </a>
                             </div>
@@ -140,11 +142,9 @@ const pillars = [
                                     defaultColor={false}
                                 />
                             </figure>
-                            <p>
-                                <a href={docs('modules/application/guides/make-a-window')}>
-                                    Make a window, step by step
-                                </a>
-                            </p>
+                            <a class="action is-below" href={docs('modules/application/guides/make-a-window')}>
+                                Make a window, step by step
+                            </a>
                         </div>
                     )}
                     {landing.diagram && (
@@ -163,9 +163,9 @@ const pillars = [
                             >
                                 <div class="diagram-canvas" set:html={landing.diagram.svg} />
                             </figure>
-                            <p>
-                                <a href={siteUrl(base, landing.diagram.route)}>Take the tour</a>
-                            </p>
+                            <a class="action is-below" href={siteUrl(base, landing.diagram.route)}>
+                                Take the tour
+                            </a>
                         </div>
                     )}
                 </div>
@@ -184,7 +184,7 @@ const pillars = [
                         system it needs, in the order it needs them.
                     </p>
                 </div>
-                <a href={siteUrl(base, 'roadmap')}>The whole roadmap</a>
+                <a class="action" href={siteUrl(base, 'roadmap')}>The whole roadmap</a>
             </div>
             <ol class="track">
                 {
@@ -209,16 +209,25 @@ const pillars = [
                             <span class="eyebrow">Demos</span>
                             <h2 id="demos">Programs that show it working</h2>
                         </div>
-                        <a href={siteUrl(base, 'demos')}>All {landing.demos.length} demos</a>
+                        <a class="action" href={siteUrl(base, 'demos')}>All {landing.demos.length} demos</a>
                     </div>
                     <ul class="grid is-tiles">
                         {featured.map((demo) => (
                             <li class="panel">
                                 <h3 class="panel-title">{demo.name}</h3>
                                 <div class="panel-body">
+                                    {captureOf(demo.name) && (
+                                        <Image
+                                            class="capture"
+                                            src={captureOf(demo.name) as ImageMetadata}
+                                            alt={captureAlt[demo.name] ?? `The ${demo.name} demo's window.`}
+                                            widths={[480, 800]}
+                                            sizes="(min-width: 60rem) 26rem, 100vw"
+                                        />
+                                    )}
                                     <p>{demo.summary}</p>
                                     <code class="panel-path">{demo.folder}</code>
-                                    <a class="panel-link" href={siteUrl(base, demo.route)}>
+                                    <a class="panel-link action" href={siteUrl(base, demo.route)}>
                                         In the docs
                                     </a>
                                 </div>

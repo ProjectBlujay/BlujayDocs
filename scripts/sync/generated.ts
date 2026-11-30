@@ -132,7 +132,7 @@ export function homeTiles(site: HomeSite, homeAnchors: ReadonlySet<string>): Til
             title: 'Use a module',
             text: 'Each module has an overview, concepts, guides and its classes.',
             links: [
-                { label: 'All modules', route: '', hash: '#modules' },
+                { label: 'All modules', route: '', hash: '#the-modules' },
                 ...existing(site, ['modules/framework', 'modules/application', 'modules/blu-imgui']),
             ],
         },
@@ -191,7 +191,8 @@ export function moduleCards(cards: readonly ModuleCard[]): string {
         return [`### ${domainName}`, `<div class="module-cards">${html}</div>`];
     });
 
-    return ['## Modules', ...sections].join('\n\n');
+    // Named as the README's own list was, so a link to its #the-modules anchor lands on the cards.
+    return ['## The modules', ...sections].join('\n\n');
 }
 
 /**

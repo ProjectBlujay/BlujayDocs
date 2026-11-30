@@ -46,7 +46,7 @@ export function breadcrumbsOf(sidebar: readonly Entry[], homeHref: string): Crum
         .filter((group) => !domainNames.has(group.label))
         .map((group) => ({
             label: group.label,
-            href: group.label === 'Modules' ? `${homeHref}#modules` : (firstHref(group.entries) ?? homeHref),
+            href: group.label === 'Modules' ? `${homeHref}#the-modules` : (firstHref(group.entries) ?? homeHref),
         }));
     return [{ label: 'Docs', href: homeHref }, ...crumbs];
 }

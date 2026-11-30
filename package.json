@@ -10,6 +10,7 @@
         "preview": "astro preview",
         "check-links": "node scripts/check-links.ts",
         "spelling": "node scripts/check-spelling.ts",
+        "capture-demos": "node scripts/capture-demos.ts",
         "format": "biome check --write .",
         "lint": "biome ci .",
         "typecheck": "astro sync && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.declarations.json",

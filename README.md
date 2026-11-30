@@ -30,6 +30,7 @@ npm run check       # format, lint, spelling, types, tests, build and link check
 | `npm run build` | The reference, the sync, the site in `dist/` with its Pagefind search, then the link check. |
 | `npm run check-links` | Checks every link between built pages and its `#anchor`, and that no page names `ai/` docs. |
 | `npm run spelling` | Checks the site's own files for British spellings. |
+| `npm run capture-demos` | Retakes the demos' pictures from their own windows (Windows, the engine built). |
 | `npm run lint` / `format` | Biome's format and lint check, or its fixes written. |
 | `npm run typecheck` | TypeScript, strict, and every export's type written out. |
 | `npm test` | The tests, on Node's own runner. |
@@ -193,7 +194,15 @@ the theme follows the docs' choice (`starlight-theme` in local storage).
   tour's frame diagram, the roadmap as a track, and three demos.
 - **Features**: the platforms and graphics APIs as a matrix, then every module by domain as tiles linking its docs.
 - **Roadmap**: the first playable milestone's steps as a timeline, each done, in progress or planned.
-- **Demos**: every demo by module, with what it shows, its first lines and the docs page that quotes it.
+- **Demos**: every demo by module, with what it shows, its picture when it draws something, its first lines and the
+  docs page that quotes it.
+
+The demos' pictures (`src/assets/demos/`, committed) are real captures of their own windows, never the desktop:
+`npm run capture-demos` (`scripts/capture-demos.ts` and `capture-window.ps1`) runs each demo from the engine's
+`build/windows-debug/bin`, copies its window with `PrintWindow` and `PW_RENDERFULLCONTENT`, and saves it as WebP.
+SystemMonitor runs in a Windows Terminal window of its own, and only its header and CPU panel are kept, since its
+process list shows the machine's processes. The Application demos open empty windows, so they have none. The demos'
+windows open on screen while it runs, and Triangle and DebugOverlay use the GPU: run it when no GPU tests are.
 
 Every claim comes from the engine's files. **Generated** at sync (`scripts/sync/landing.ts`, into
 `.cache/landing.json`, read through `src/landing/data.ts`): the modules (title, domain, status, summary, docs link),

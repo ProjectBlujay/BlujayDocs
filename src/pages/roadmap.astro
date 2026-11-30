@@ -41,7 +41,7 @@ const counts = stateCounts(roadmap);
                 <div class="progress" aria-hidden="true">
                     {
                         counts.map(([state, count]) => (
-                            <span class={`is-${state}`} style={`flex: ${count}`} />
+                            <span class={`progress-part is-${state}`} style={`flex: ${count}`} />
                         ))
                     }
                 </div>

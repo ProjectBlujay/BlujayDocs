@@ -6,11 +6,17 @@
  */
 
 :root {
+    /* A divider bright enough to read over the glass and the backdrop behind it. */
+    --landing-divider: rgb(170 205 255 / 0.3);
     --landing-width: 84rem;
     --landing-gutter: clamp(1rem, 4vw, 3rem);
     --landing-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --landing-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     --landing-header-height: 3.25rem;
+}
+
+:root[data-theme="light"] {
+    --landing-divider: rgb(30 60 100 / 0.24);
 }
 
 body.landing {
@@ -180,7 +186,7 @@ body.landing {
 .band-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: end;
+    align-items: last baseline;
     justify-content: space-between;
     gap: 0.5rem 2rem;
     margin-bottom: 1.25rem;
@@ -258,7 +264,6 @@ body.landing {
     width: clamp(6rem, 14vw, 11rem);
     height: auto;
     filter: drop-shadow(0 6px 26px var(--blujay-glow-strong));
-    animation: blujay-rise calc(var(--blujay-rise) * 1.5) var(--blujay-settle) backwards;
 }
 
 .landing .hero h1 {
@@ -307,7 +312,7 @@ body.landing {
     grid-template-columns: 7.5rem 1fr;
     gap: 0.75rem;
     padding-top: 0.45rem;
-    border-top: 1px solid var(--blujay-line);
+    border-top: 1px solid var(--landing-divider);
     font-size: 0.9375rem;
 }
 
@@ -394,20 +399,6 @@ body.landing {
     transform: translateY(-1px);
 }
 
-.button::after {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 40%;
-    background: linear-gradient(90deg, transparent, var(--blujay-gloss-highlight), transparent);
-    transform: translateX(-150%) skewX(-20deg);
-    pointer-events: none;
-}
-
-.button:hover::after {
-    animation: blujay-sheen 650ms var(--blujay-settle);
-}
-
 /* Panels and tiles: solid and darker than the page, with a title strip like a Houdini pane's. -------------------- */
 
 .grid {
@@ -482,8 +473,11 @@ body.landing {
 }
 
 .landing .panel-link {
-    margin-top: auto;
-    padding-top: 0.25rem;
+    margin: auto -0.85rem -0.8rem;
+    padding: 0.5rem 0.85rem;
+    border-top: 1px solid var(--blujay-tile-edge);
+    border-radius: 0;
+    box-shadow: inset 0 1px 0 var(--blujay-bevel-light);
     font-size: 0.875rem;
 }
 
@@ -653,11 +647,26 @@ body.landing {
     background: var(--blujay-surface-code);
 }
 
-.progress span.is-done {
-    background: var(--blujay-stable);
+/* Each filled part ends in a chevron that overlaps the next, so the line reads as moving forward. */
+.progress-part {
+    position: relative;
+    margin-right: -0.4rem;
+    clip-path: polygon(0 0, calc(100% - 0.4rem) 0, 100% 50%, calc(100% - 0.4rem) 100%, 0 100%);
 }
 
-.progress span.is-in-progress {
+.progress-part.is-done {
+    z-index: 2;
+    background: linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--blujay-stable), white 30%) 0%,
+        var(--blujay-stable) 50%,
+        color-mix(in oklab, var(--blujay-stable), black 14%) 51%,
+        var(--blujay-stable) 100%
+    );
+}
+
+.progress-part.is-in-progress {
+    z-index: 1;
     background: var(--blujay-gloss-button);
 }
 
@@ -725,11 +734,24 @@ body.landing {
 
 .timeline-number {
     position: absolute;
-    top: 0;
+    top: 0.05rem;
     right: 0;
-    color: var(--blujay-text-quiet);
+    padding: 0 0.4rem;
+    border: 1px solid var(--blujay-step-line);
+    border-radius: 999px;
+    background: var(--blujay-surface-page);
+    color: var(--blujay-text-strong);
     font-family: var(--landing-mono);
     font-size: 0.75rem;
+    line-height: 1rem;
+}
+
+.timeline-step.is-done .timeline-number {
+    border-color: var(--blujay-stable);
+}
+
+.timeline-step.is-in-progress .timeline-number {
+    border-color: var(--blujay-gloss-border);
 }
 
 .timeline-step .panel {
@@ -876,4 +898,90 @@ body.landing {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+}
+
+/* An action link: where a section or a tile leads, in the accent, with an arrow that moves on hover. Prose links stay
+   as the docs' are. */
+.landing .action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 3px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.landing .action::after {
+    content: "→" / "";
+    transition: transform 160ms var(--blujay-settle);
+}
+
+.landing .action:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.landing .action:is(:hover, :focus-visible)::after {
+    transform: translateX(3px);
+}
+
+.landing .action.is-below {
+    margin-top: 0.75rem;
+}
+
+/* The home page's intro, played once on load: the logo rises with a glow that settles, then the name, the lead, the
+   buttons and the facts follow in turn, all done within a second. Under reduced motion theme.css turns it off. */
+.hero.is-intro .hero-logo {
+    animation: landing-logo-in 720ms var(--blujay-settle) backwards;
+}
+
+.hero.is-intro :is(h1, .landing-lead, .landing-actions, .hero-panel) {
+    animation: landing-intro 560ms var(--blujay-settle) backwards;
+}
+
+.landing .hero.is-intro h1 {
+    animation-delay: 90ms;
+}
+
+.hero.is-intro .landing-lead {
+    animation-delay: 180ms;
+}
+
+.hero.is-intro .landing-actions {
+    animation-delay: 260ms;
+}
+
+.hero.is-intro .hero-panel {
+    animation-delay: 340ms;
+}
+
+@keyframes landing-intro {
+    from {
+        opacity: 0;
+        filter: blur(3px);
+        transform: translateY(14px);
+    }
+}
+
+@keyframes landing-logo-in {
+    from {
+        opacity: 0;
+        filter: drop-shadow(0 0 0 transparent) brightness(1.7);
+        transform: translateY(10px) scale(0.88);
+    }
+
+    55% {
+        filter: drop-shadow(0 0 40px var(--blujay-glow-strong)) brightness(1.3);
+    }
+}
+
+/* A demo's picture, taken from its own window. */
+.landing .capture {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--blujay-tile-edge);
+    border-radius: 3px;
+    box-shadow: 0 4px 18px var(--blujay-soft-edge);
 }

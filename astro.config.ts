@@ -16,6 +16,7 @@ import { watchEngineDocs } from './scripts/sync.ts';
 
 const settings = readSettings(process.env, fileURLToPath(new URL('.', import.meta.url)));
 const sidebar = planSidebar(settings.contentRoot);
+const plannedSidebar = JSON.stringify(sidebar.sidebar);
 for (const warning of sidebar.warnings) console.warn(`Warning: ${warning}`);
 
 const commit = headCommit(settings.engineRoot);
@@ -42,6 +43,8 @@ const config: AstroUserConfig = defineConfig({
             expressiveCode: { shiki: { langAlias: { slang: 'hlsl' } } },
             sidebar: [...sidebar.sidebar],
             routeMiddleware: './src/routeData.ts',
+            // The site's own 404 page (src/pages/404.astro) is a landing page, since a missing address may be anywhere.
+            disable404Route: true,
             components: {
                 PageTitle: './src/components/PageTitle.astro',
                 Footer: './src/components/Footer.astro',
@@ -59,6 +62,20 @@ const config: AstroUserConfig = defineConfig({
                     });
                     // A config change restarts the server; its watcher goes with it rather than piling up.
                     server.httpServer?.once('close', () => watcher.close());
+
+                    // The sidebar is planned when the config loads, so a page added or removed in the content folder
+                    // (a sync, a reference run) that changes it restarts the server, as a config change does.
+                    let replan: ReturnType<typeof setTimeout> | undefined;
+                    const onContentChange = (file: string): void => {
+                        if (path.relative(settings.contentRoot, file).startsWith('..')) return;
+                        clearTimeout(replan);
+                        replan = setTimeout(() => {
+                            if (JSON.stringify(planSidebar(settings.contentRoot).sidebar) === plannedSidebar) return;
+                            logger.info('The content folder changed the sidebar: restarting to show it.');
+                            server.watcher.emit('change', fileURLToPath(import.meta.url));
+                        }, 1000);
+                    };
+                    server.watcher.on('add', onContentChange).on('unlink', onContentChange);
                 },
             },
         },

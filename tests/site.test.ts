@@ -117,7 +117,7 @@ const sidebar: Entry[] = [
 test('breadcrumbs follow the tree, link each group’s first page and leave out the domain', () => {
     assert.deepEqual(breadcrumbsOf(sidebar, '/'), [
         { label: 'Docs', href: '/' },
-        { label: 'Modules', href: '/#modules' },
+        { label: 'Modules', href: '/#the-modules' },
         { label: 'Application', href: '/modules/application/' },
         { label: 'Guides', href: '/modules/application/guides/make-a-window/' },
     ]);
