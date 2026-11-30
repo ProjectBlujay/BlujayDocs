@@ -19,8 +19,11 @@ export function landingDataOf(value: unknown): LandingData {
     return Array.isArray(modules) && Array.isArray(demos) ? (value as LandingData) : noFacts;
 }
 
-/** The engine's repository on GitHub. */
-export const repositoryUrl = 'https://github.com/ProjectBlujay/BlujayEngine';
+/**
+ * The repository the GitHub buttons open: this site's, since the engine's is private and would show visitors a 404.
+ * shortcut: point it at https://github.com/ProjectBlujay/BlujayEngine once the engine's repository is public.
+ */
+export const repositoryUrl = 'https://github.com/ProjectBlujay/BlujayDocs';
 
 /** A route from the site's root as a URL under the site's base, with a trailing slash ("" is the root). */
 export function siteUrl(base: string, route: string): string {
