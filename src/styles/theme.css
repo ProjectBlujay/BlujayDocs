@@ -209,6 +209,17 @@
     --blujay-gloss-highlight: rgb(255 255 255 / 0.28);
     --blujay-gloss-ring: rgb(0 0 0 / 0.35);
     --blujay-gloss-border: rgb(0 0 0 / 0.45);
+    /* The gloss of a finished step, the accent's button gloss in the done green, dark enough for white text in both
+       schemes. */
+    --blujay-gloss-done: linear-gradient(
+        180deg,
+        oklch(0.66 0.14 150) 0%,
+        oklch(0.54 0.14 150) 50%,
+        oklch(0.47 0.13 150) 51%,
+        oklch(0.53 0.13 150) 100%
+    );
+    /* The shine over a small glass tile's top half, ending in a crisp edge as a Windows 7 caption button's does. */
+    --blujay-tile-gloss: linear-gradient(180deg, rgb(255 255 255 / 0.36), rgb(255 255 255 / 0.1) 50%, transparent 50%);
     --blujay-tint-hover: rgb(127 127 127 / 0.1);
     --blujay-tint-stripe: rgb(127 127 127 / 0.05);
     --blujay-card-glow: rgb(60 120 220 / 0.25);

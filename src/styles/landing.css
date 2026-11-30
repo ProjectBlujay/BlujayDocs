@@ -13,6 +13,8 @@
     --landing-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --landing-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     --landing-header-height: 3.25rem;
+    /* A bold, slightly narrow face for the roadmap's step numbers, as Windows 7's captions set theirs. */
+    --landing-condensed: Bahnschrift, "Roboto Condensed", "Arial Narrow", var(--landing-font);
 }
 
 :root[data-theme="light"] {
@@ -552,7 +554,66 @@ body.landing {
     margin: 0;
 }
 
-/* The roadmap at a glance: a track of dots, the step in progress lit. -------------------------------------------- */
+/* A roadmap step's number: a small glass tile like a Windows 7 caption button, glossy and beveled, in its state's
+   color: done green, in progress the accent's blue with its glow, planned smoked glass. Opaque, so it reads over the
+   line it sits on, and the same when less transparency is asked for. ------------------------------------------- */
+
+.step-tile {
+    --step-fill: var(--blujay-tile-strip);
+    --step-edge: var(--blujay-tile-edge);
+    --step-text: var(--blujay-text-strong);
+    --step-text-shadow: var(--blujay-bevel-dark);
+    position: absolute;
+    top: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    min-width: 1.9rem;
+    height: 1.25rem;
+    padding: 0 0.3rem;
+    border: 1px solid var(--step-edge);
+    border-radius: 3px;
+    background: var(--blujay-tile-gloss), var(--step-fill);
+    box-shadow:
+        inset 0 0 0 1px var(--blujay-gloss-highlight),
+        0 1px 3px var(--blujay-soft-edge);
+    color: var(--step-text);
+    font-family: var(--landing-condensed);
+    font-size: 0.78rem;
+    font-stretch: 87.5%;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: calc(1.25rem - 2px);
+    text-align: center;
+    text-shadow: 0 1px 1px var(--step-text-shadow);
+}
+
+.is-done > .step-tile {
+    --step-fill: var(--blujay-gloss-done);
+    --step-edge: var(--blujay-gloss-border);
+    --step-text: var(--blujay-gloss-text);
+    --step-text-shadow: var(--blujay-gloss-ring);
+}
+
+.is-in-progress > .step-tile {
+    --step-fill: var(--blujay-gloss-button);
+    --step-edge: var(--blujay-gloss-border);
+    --step-text: var(--blujay-gloss-text);
+    --step-text-shadow: var(--blujay-gloss-ring);
+    box-shadow:
+        inset 0 0 0 1px var(--blujay-gloss-highlight),
+        0 0 12px var(--blujay-glow-strong);
+    animation: landing-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes landing-pulse {
+    50% {
+        box-shadow:
+            inset 0 0 0 1px var(--blujay-gloss-highlight),
+            0 0 2px var(--blujay-glow-soft);
+    }
+}
+
+/* The roadmap at a glance: a track of numbered tiles, the step in progress lit. ---------------------------------- */
 
 .track {
     display: grid;
@@ -565,16 +626,17 @@ body.landing {
 
 .track li {
     position: relative;
-    padding-top: 1.4rem;
+    padding-top: 1.75rem;
     font-size: 0.75rem;
     line-height: 1.3;
     text-align: center;
 }
 
+/* The line runs through the tiles' middles. */
 .track li::before {
     content: "";
     position: absolute;
-    top: 0.45rem;
+    top: calc(0.625rem - 1px);
     left: 0;
     right: 0;
     height: 2px;
@@ -585,35 +647,9 @@ body.landing {
     background: var(--blujay-stable);
 }
 
-.track-dot {
-    position: absolute;
-    top: 0;
+.track .step-tile {
     left: 50%;
-    width: 0.95rem;
-    height: 0.95rem;
-    margin-left: -0.475rem;
-    box-sizing: border-box;
-    border: 2px solid var(--blujay-step-line);
-    border-radius: 50%;
-    background: var(--blujay-surface-page);
-}
-
-.track li.is-done .track-dot {
-    border-color: var(--blujay-stable);
-    background: var(--blujay-stable);
-}
-
-.track li.is-in-progress .track-dot {
-    border-color: var(--blujay-gloss-border);
-    background: var(--blujay-gloss-button);
-    box-shadow: 0 0 12px var(--blujay-glow-strong);
-    animation: landing-pulse 2.4s ease-in-out infinite;
-}
-
-@keyframes landing-pulse {
-    50% {
-        box-shadow: 0 0 2px var(--blujay-glow-soft);
-    }
+    transform: translateX(-50%);
 }
 
 .track-label {
@@ -635,7 +671,7 @@ body.landing {
     }
 }
 
-/* The roadmap: a timeline of panels, each step's dot on the line above it, by state. ----------------------------- */
+/* The roadmap: a timeline of panels, each step's tile on the line above it, by state. ----------------------------- */
 
 .progress {
     display: flex;
@@ -690,14 +726,14 @@ body.landing {
 
 .timeline-step {
     position: relative;
-    padding-top: 1.6rem;
+    padding-top: 1.75rem;
 }
 
-/* The line runs through every step's top, so a row of steps reads as one track. */
+/* The line runs through every step's tile, so a row of steps reads as one track. */
 .timeline-step::before {
     content: "";
     position: absolute;
-    top: 0.55rem;
+    top: calc(0.625rem - 1px);
     left: -0.75rem;
     right: 0;
     height: 2px;
@@ -708,50 +744,8 @@ body.landing {
     background: var(--blujay-stable);
 }
 
-.timeline-dot {
-    position: absolute;
-    top: 0.1rem;
+.timeline-step .step-tile {
     left: 0.85rem;
-    width: 1rem;
-    height: 1rem;
-    box-sizing: border-box;
-    border: 2px solid var(--blujay-step-line);
-    border-radius: 50%;
-    background: var(--blujay-surface-page);
-}
-
-.timeline-step.is-done .timeline-dot {
-    border-color: var(--blujay-stable);
-    background: var(--blujay-stable);
-}
-
-.timeline-step.is-in-progress .timeline-dot {
-    border-color: var(--blujay-gloss-border);
-    background: var(--blujay-gloss-button);
-    box-shadow: 0 0 12px var(--blujay-glow-strong);
-    animation: landing-pulse 2.4s ease-in-out infinite;
-}
-
-.timeline-number {
-    position: absolute;
-    top: 0.05rem;
-    right: 0;
-    padding: 0 0.4rem;
-    border: 1px solid var(--blujay-step-line);
-    border-radius: 999px;
-    background: var(--blujay-surface-page);
-    color: var(--blujay-text-strong);
-    font-family: var(--landing-mono);
-    font-size: 0.75rem;
-    line-height: 1rem;
-}
-
-.timeline-step.is-done .timeline-number {
-    border-color: var(--blujay-stable);
-}
-
-.timeline-step.is-in-progress .timeline-number {
-    border-color: var(--blujay-gloss-border);
 }
 
 .timeline-step .panel {
@@ -890,7 +884,7 @@ body.landing {
     margin: 0.25rem auto;
 }
 
-/* Text for screen readers only, such as a roadmap step's state beside its dot. */
+/* Text for screen readers only, such as a roadmap step's state beside its tile. */
 .sr-only {
     position: absolute;
     width: 1px;

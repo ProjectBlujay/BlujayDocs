@@ -8,7 +8,7 @@ import { docsBase } from '../../scripts/lib/settings.ts';
 import { captureAlt, captureOf } from '../landing/captures.ts';
 import { landing } from '../landing/data.ts';
 import { repositoryUrl, siteUrl } from '../landing/facts.ts';
-import { roadmap, stateLabel } from '../landing/roadmap.ts';
+import { roadmap, stateLabel, stepNumber } from '../landing/roadmap.ts';
 import Landing from '../layouts/Landing.astro';
 
 const base = import.meta.env.BASE_URL;
@@ -188,9 +188,11 @@ const pillars = [
             </div>
             <ol class="track">
                 {
-                    roadmap.map((step) => (
+                    roadmap.map((step, index) => (
                         <li class={`is-${step.state}`}>
-                            <span class="track-dot" aria-hidden="true" />
+                            <span class="step-tile" aria-hidden="true">
+                                {stepNumber(index)}
+                            </span>
                             <span class="track-label">{step.title}</span>
                             <span class="sr-only">({stateLabel(step.state)})</span>
                         </li>

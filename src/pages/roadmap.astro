@@ -3,7 +3,7 @@
 // planned (src/landing/roadmap.ts, from the engine's status file), with how far along it is.
 import { docsBase } from '../../scripts/lib/settings.ts';
 import { siteUrl } from '../landing/facts.ts';
-import { milestone, roadmap, stateCounts, stateLabel } from '../landing/roadmap.ts';
+import { milestone, roadmap, stateCounts, stateLabel, stepNumber } from '../landing/roadmap.ts';
 import Landing from '../layouts/Landing.astro';
 
 const base = import.meta.env.BASE_URL;
@@ -55,9 +55,8 @@ const counts = stateCounts(roadmap);
                 {
                     roadmap.map((step, index) => (
                         <li class={`timeline-step is-${step.state}`}>
-                            <span class="timeline-dot" aria-hidden="true" />
-                            <span class="timeline-number" aria-hidden="true">
-                                {String(index + 1).padStart(2, '0')}
+                            <span class="step-tile" aria-hidden="true">
+                                {stepNumber(index)}
                             </span>
                             <div class="panel">
                                 <h2 class="panel-title">{step.title}</h2>

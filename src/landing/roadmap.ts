@@ -93,6 +93,11 @@ export function stateLabel(state: StepState): string {
     return { done: 'Done', 'in-progress': 'In progress', planned: 'Planned' }[state];
 }
 
+/** A step's number as the pages show it, two digits from 01, from its index in the roadmap. */
+export function stepNumber(index: number): string {
+    return String(index + 1).padStart(2, '0');
+}
+
 /** How many steps are in each state, in the order the page lists them. */
 export function stateCounts(steps: readonly RoadmapStep[]): readonly (readonly [StepState, number])[] {
     const states: readonly StepState[] = ['done', 'in-progress', 'planned'];

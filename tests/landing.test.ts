@@ -17,7 +17,7 @@ import {
 } from '../scripts/sync/landing.ts';
 import { landingDataOf, noFacts, siteUrl } from '../src/landing/facts.ts';
 import { platformRows, platforms, supportLabel } from '../src/landing/platforms.ts';
-import { roadmap, stateCounts, stateLabel } from '../src/landing/roadmap.ts';
+import { roadmap, stateCounts, stateLabel, stepNumber } from '../src/landing/roadmap.ts';
 import { moduleSummaries } from '../src/landing/summaries.ts';
 import { temporaryFolder, writeFiles } from './helpers.ts';
 
@@ -150,6 +150,8 @@ test('the roadmap counts its steps by state, and names each state', () => {
         roadmap.length,
     );
     assert.equal(stateLabel('in-progress'), 'In progress');
+    assert.equal(stepNumber(0), '01');
+    assert.equal(stepNumber(11), '12');
 });
 
 test('a demo quotes its first region, or else its main, without includes, cut after a few lines', () => {
