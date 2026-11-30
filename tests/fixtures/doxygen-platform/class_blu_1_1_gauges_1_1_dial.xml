@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen version="1.18.0">
+  <compounddef id="class_blu_1_1_gauges_1_1_dial" kind="class" prot="public">
+    <compoundname>Blu::Gauges::Dial</compoundname>
+    <innerclass refid="struct_blu_1_1_gauges_1_1_dial_1_1_state" prot="public">Blu::Gauges::Dial::State</innerclass>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="dial_1_read" prot="public" static="no" virt="non-virtual">
+        <type>double</type>
+        <definition>double Blu::Gauges::Dial::Read</definition>
+        <argsstring>() const</argsstring>
+        <name>Read</name>
+        <qualifiedname>Blu::Gauges::Dial::Read</qualifiedname>
+        <briefdescription><para>The dial's value.</para></briefdescription>
+        <detaileddescription></detaileddescription>
+        <location file="C:/engine/Engine/Gauges/include/Blu/Gauges/Dial.h" line="20" column="16" bodyfile="C:/engine/Engine/Gauges/source/Dial.cpp" bodystart="8" bodyend="11"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription><para>A dial.</para></briefdescription>
+    <detaileddescription></detaileddescription>
+    <location file="C:/engine/Engine/Gauges/include/Blu/Gauges/Dial.h" line="15" column="5"/>
+  </compounddef>
+</doxygen>

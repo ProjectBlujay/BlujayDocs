@@ -12,6 +12,7 @@ import {
     outsideHeaderWarnings,
     type ReferenceModel,
     slugify,
+    textOfChild,
     withoutTemplate,
 } from '../scripts/reference/model.ts';
 import {
@@ -377,4 +378,37 @@ test('a declaration Doxygen only places in a source file names no header, and th
         'Gauges: One declaration is declared outside a public header, so its page names no header: ' +
             'Blu::Gauges::ReadSensor (Engine/Gauges/source/Platform/Windows/WindowsGauges.cpp:12).',
     ]);
+});
+
+test('a type only defined in a .cpp (a pimpl State its header declares as private) is no public API', () => {
+    const model = loadModel(
+        path.join(doxygenFixtures, '..', 'doxygen-platform'),
+        new Map([['Engine/Gauges/', 'gauges']]),
+    );
+    assert.ok(model.ok);
+    const module = model.value.modules[0];
+    assert.ok(module);
+
+    assert.deepEqual(
+        module.classes.map((item) => item.name),
+        ['Blu::Gauges::Dial'],
+    );
+    assert.deepEqual(
+        module.classes[0]?.members.map((member) => textOfChild(member, 'name')),
+        ['Read'],
+    );
+    assert.equal(model.value.targets.has('struct_blu_1_1_gauges_1_1_dial_1_1_state'), false);
+    assert.equal(moduleCoverage(module).tallies.classes.total, 1);
+    assert.equal(
+        Object.keys(symbolsOf([module])).some((name) => name.includes('State')),
+        false,
+    );
+    assert.equal(
+        Object.keys(cardsOf([module])).some((key) => key.includes('state')),
+        false,
+    );
+
+    // What's left outside include/ is a real gap, and still warned of.
+    assert.equal(outsideHeaderWarnings(module).length, 1);
+    assert.doesNotMatch(outsideHeaderWarnings(module)[0] ?? '', /State/);
 });

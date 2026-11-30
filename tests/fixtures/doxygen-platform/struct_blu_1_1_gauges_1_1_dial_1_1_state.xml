@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen version="1.18.0">
+  <compounddef id="struct_blu_1_1_gauges_1_1_dial_1_1_state" kind="struct" prot="public">
+    <compoundname>Blu::Gauges::Dial::State</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="dial_state_1_ticks" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int Blu::Gauges::Dial::State::Ticks</definition>
+        <argsstring></argsstring>
+        <name>Ticks</name>
+        <qualifiedname>Blu::Gauges::Dial::State::Ticks</qualifiedname>
+        <briefdescription></briefdescription>
+        <detaileddescription></detaileddescription>
+        <location file="C:/engine/Engine/Gauges/source/Dial.cpp" line="5" column="9"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription></briefdescription>
+    <detaileddescription></detaileddescription>
+    <location file="C:/engine/Engine/Gauges/source/Dial.cpp" line="4" column="12" bodyfile="C:/engine/Engine/Gauges/source/Dial.cpp" bodystart="4" bodyend="6"/>
+  </compounddef>
+</doxygen>

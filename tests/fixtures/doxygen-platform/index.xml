@@ -1,6 +1,8 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
 <doxygenindex version="1.18.0">
   <compound refid="group___module___gauges" kind="group"><name>Module_Gauges</name></compound>
+  <compound refid="class_blu_1_1_gauges_1_1_dial" kind="class"><name>Blu::Gauges::Dial</name></compound>
+  <compound refid="struct_blu_1_1_gauges_1_1_dial_1_1_state" kind="struct"><name>Blu::Gauges::Dial::State</name></compound>
   <compound refid="namespace_blu" kind="namespace"><name>Blu</name></compound>
   <compound refid="namespace_blu_1_1_gauges" kind="namespace"><name>Blu::Gauges</name></compound>
 </doxygenindex>

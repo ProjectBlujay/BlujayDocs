@@ -125,7 +125,8 @@ so two Doxygen threads filtering one header at once can delete each other's file
 
 Each Doxygen group becomes a module, its id from the module's docs folder (the engine's `ai/scripts/DocMap.txt`) or
 the domain table. Only the public API is written: declarations in namespace `Blu`, outside any `Private` or `Detail`
-namespace, and their public members. Under each module, `reference/` has:
+namespace, declared in a public header (under an `include/` folder), and their public members. Under each module,
+`reference/` has:
 
 - `index.md`: the module's namespaces, classes, structs, enums, functions, type aliases, variables and macros, each
   with its brief, and its coverage line, linked to its row on the coverage page.
@@ -137,7 +138,9 @@ namespace, and their public members. Under each module, `reference/` has:
 A declaration's header, include line, edit link and source link come from where it's declared: Doxygen's `declfile`
 and `declline` when it gives them (a function declared in a public header and defined per platform in
 `source/Platform/<OS>/` has its `.cpp` as `file`), `file` otherwise. A declaration that still lands outside an
-`include/` folder (a pimpl's `State` defined in its `.cpp`) names no header, and the run warns once per module.
+`include/` folder names no header, and the run warns once per module. A class, struct or member declared in no
+`include/` folder isn't public API and gets no entry at all: a pimpl's `State`, which its header forward-declares as
+private and its `.cpp` defines, reads to Doxygen as public, since the definition outside the class has no access.
 
 `reference/index.md` lists every module's reference by domain, and `reference/coverage.md` counts each module's and
 each class's documented and total declarations by kind, the biggest gaps first. A declaration without a doc comment

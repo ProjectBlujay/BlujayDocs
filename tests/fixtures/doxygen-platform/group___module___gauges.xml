@@ -1,10 +1,12 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
 <!-- A function declared in a public header and defined once per platform: Doxygen read the Linux definition, so
-     `file` is that .cpp and `declfile` the header. And one that Doxygen only knows from a source file. -->
+     `file` is that .cpp and `declfile` the header. One that Doxygen only knows from a source file. And a class whose
+     pimpl State its header forward-declares as private and its .cpp defines, which Doxygen calls public. -->
 <doxygen version="1.18.0">
   <compounddef id="group___module___gauges" kind="group">
     <compoundname>Module_Gauges</compoundname>
     <title>Gauges</title>
+    <innerclass refid="class_blu_1_1_gauges_1_1_dial" prot="public">Blu::Gauges::Dial</innerclass>
     <sectiondef kind="func">
       <memberdef kind="function" id="group___gauges_1_get_uptime" prot="public" static="no" virt="non-virtual">
         <type>double</type>

@@ -176,6 +176,16 @@ export function isPublicHeader(file: string): boolean {
     return /(^|\/)include\//.test(file.replaceAll('\\', '/'));
 }
 
+/**
+ * Whether a class or member is declared in a public header, which public API is. A type a header only forward-declares
+ * in its private section (a pimpl's `struct State;`) and its .cpp defines (`struct Session::State { ... }`) reads to
+ * Doxygen as public, since the definition outside the class has no access of its own; its declaration, in the .cpp,
+ * says what it is. A namespace-level declaration isn't judged here: one outside include/ is a gap the run warns of.
+ */
+export function isDeclaredInHeader(declaration: XmlNode): boolean {
+    return isPublicHeader(declarationLocation(declaration).file);
+}
+
 /** A class's (or a group's or a file's) public members, friends left out. */
 export function publicMembers(compound: XmlNode): XmlNode[] {
     return childrenOf(compound, 'sectiondef')
@@ -307,6 +317,7 @@ function readModuleSource(
         const compound = read(classRefid);
         if (!compound.ok) return compound;
         if (!isPublicName(textOfChild(compound.value, 'compoundname'))) return ok(true);
+        if (!isDeclaredInHeader(compound.value)) return ok(true);
 
         classes.push(compound.value);
         for (const inner of childrenOf(compound.value, 'innerclass')) {
@@ -369,7 +380,7 @@ function buildModule(
             name,
             display,
             route: `${route}/classes/${pageName.classes(slugify(display))}`,
-            members: publicMembers(compound),
+            members: publicMembers(compound).filter(isDeclaredInHeader),
         };
     });
 
@@ -511,8 +522,9 @@ export function declarationsOf(module: ModuleModel): XmlNode[] {
 }
 
 /**
- * A module's warning, if it has declarations Doxygen places outside a public header (a pimpl's State defined in its
- * .cpp): their pages then name no header rather than a source file. One line per module, the declarations listed.
+ * A module's warning, if it has declarations Doxygen places outside a public header: a namespace-level one whose
+ * header Doxygen lost (classes and members outside include/ aren't public API, and are left out before this). Their
+ * pages then name no header rather than a source file. One line per module, the declarations listed.
  */
 export function outsideHeaderWarnings(module: ModuleModel): string[] {
     const outside = declarationsOf(module).flatMap((declaration) => {
