@@ -16,5 +16,6 @@ export const captureAlt: Readonly<Record<string, string>> = {
         "The DebugOverlay demo's window: a ring of colored triangles, with BluImGui's Scene pane over it holding " +
         'the speed, triangle count, hue and pause controls.',
     SystemMonitor:
-        "SystemMonitor in a terminal: its sort buttons and uptime, and the CPU panel's total and a meter per core.",
+        "SystemMonitor in a terminal: its sort buttons and uptime, the CPU panel's total, graph and a meter per core, " +
+        'the memory panel, and the process list sorted by CPU.',
 };

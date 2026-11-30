@@ -22,25 +22,20 @@ interface Capture {
     readonly waitMs: number;
     /** For a console program, the title of the Windows Terminal window it runs in. */
     readonly terminal?: string;
-    /** The share of the picture's height kept, from the top, when the rest shouldn't be published. */
-    readonly keepTop?: number;
 }
 
 // The demos whose windows show something; the Application demos open empty windows.
 const captures: readonly Capture[] = [
     { name: 'Triangle', program: 'Triangle.exe', waitMs: 2500 },
     { name: 'DebugOverlay', program: 'BluImGuiDebugOverlay.exe', waitMs: 3000 },
-    // Long enough for the CPU graph to fill in. Only the header and the CPU panel are kept: the rest lists the
-    // processes of the machine it ran on, which a published picture shouldn't show.
-    {
-        name: 'SystemMonitor',
-        program: 'SystemMonitor.exe',
-        waitMs: 20000,
-        terminal: 'BlujaySystemMonitor',
-        keepTop: 0.44,
-    },
+    // Six minutes: it samples once a second, two samples a graph column, and the CPU graph is about 150 columns wide
+    // in the frame below. Its process list shows what the machine it ran on was running.
+    { name: 'SystemMonitor', program: 'SystemMonitor.exe', waitMs: 360000, terminal: 'BlujaySystemMonitor' },
 ];
 const widest = 1280;
+// A terminal's frame in pixels: the windowed demos' 1280 by 751 (a 16:9 view and its title bar) at one and a half
+// times, so its picture scales down to theirs exactly.
+const terminalFrame = '1920,1127';
 
 async function captureDemos(engineRoot: string, siteRoot: string): Promise<Result<RunReport>> {
     if (process.platform !== 'win32') return fail('The demos are captured on Windows, where the engine builds them.');
@@ -74,7 +69,7 @@ async function captureDemos(engineRoot: string, siteRoot: string): Promise<Resul
                     png,
                     '-WaitMs',
                     String(capture.waitMs),
-                    ...(capture.terminal ? ['-Terminal', capture.terminal, '-Size', '130,36'] : []),
+                    ...(capture.terminal ? ['-Terminal', capture.terminal, '-Frame', terminalFrame] : []),
                 ],
                 { encoding: 'utf8' },
             );
@@ -84,13 +79,7 @@ async function captureDemos(engineRoot: string, siteRoot: string): Promise<Resul
             }
 
             const file = path.join(output, `${capture.name}.webp`);
-            const { width = 0, height = 0 } = await sharp(png).metadata();
-            const kept = Math.round(height * (capture.keepTop ?? 1));
-            await sharp(png)
-                .extract({ left: 0, top: 0, width, height: kept })
-                .resize({ width: widest, withoutEnlargement: true })
-                .webp({ quality: 86 })
-                .toFile(file);
+            await sharp(png).resize({ width: widest, withoutEnlargement: true }).webp({ quality: 86 }).toFile(file);
             summary.push(path.relative(siteRoot, file));
         }
     } finally {

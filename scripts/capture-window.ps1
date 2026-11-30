@@ -2,15 +2,16 @@
 # by the process it started, waits for it to draw, and copies the window with PrintWindow's PW_RENDERFULLCONTENT, which
 # includes Direct3D's content, cropped to the frame the user sees. Then it ends the program. A console program runs in a
 # new Windows Terminal window of its own, found by its title, since the old console window draws box and graph
-# characters wrongly. Windows only; scripts/capture-demos.ts runs it.
+# characters wrongly, sized in pixels to the frame given so its picture matches the windowed demos'. Windows only;
+# scripts/capture-demos.ts runs it.
 #
 #     powershell -File capture-window.ps1 -Program <exe> -Output <png> [-WaitMs 2500]
-#     powershell -File capture-window.ps1 -Program <exe> -Output <png> -Terminal <title> [-Size 150,40]
+#     powershell -File capture-window.ps1 -Program <exe> -Output <png> -Terminal <title> [-Frame 1920,1127]
 param(
     [Parameter(Mandatory)] [string] $Program,
     [Parameter(Mandatory)] [string] $Output,
     [string] $Terminal = '',
-    [string] $Size = '150,40',
+    [string] $Frame = '1920,1127',
     [int] $WaitMs = 2500
 )
 
@@ -34,6 +35,7 @@ public static class WindowCapture
     [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr window, IntPtr dc, uint flags);
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
     [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr window, uint command);
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
     [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out Rect rect, int size);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr window, System.Text.StringBuilder text, int count);
 
@@ -49,6 +51,18 @@ public static class WindowCapture
             return true;
         }, IntPtr.Zero);
         return found;
+    }
+
+    /// Sizes the window so the frame the user sees (DWM's extended frame bounds, without the invisible resize borders)
+    /// is the width and height given, in pixels.
+    public static void Resize(IntPtr window, int width, int height)
+    {
+        Rect outer, frame;
+        GetWindowRect(window, out outer);
+        if (DwmGetWindowAttribute(window, 9, out frame, Marshal.SizeOf(typeof(Rect))) != 0) frame = outer;
+        int borderX = (outer.Right - outer.Left) - (frame.Right - frame.Left);
+        int borderY = (outer.Bottom - outer.Top) - (frame.Bottom - frame.Top);
+        SetWindowPos(window, IntPtr.Zero, 0, 0, width + borderX, height + borderY, 0x0002 | 0x0004);   // No move, no z-order.
     }
 
     /// Asks the window to close, as its close button does.
@@ -110,7 +124,7 @@ public static class WindowCapture
 
 if ($Terminal) {
     $since = Get-Date
-    Start-Process -FilePath 'wt.exe' -ArgumentList @('-w', 'new', '--size', $Size, 'new-tab', '--title', $Terminal, '--suppressApplicationTitle', "`"$Program`"")
+    Start-Process -FilePath 'wt.exe' -ArgumentList @('-w', 'new', 'new-tab', '--title', $Terminal, '--suppressApplicationTitle', "`"$Program`"")
     try {
         $window = [IntPtr]::Zero
         $deadline = (Get-Date).AddSeconds(30)
@@ -123,6 +137,9 @@ if ($Terminal) {
         $name = [IO.Path]::GetFileName($Program)
         $process = Get-CimInstance Win32_Process -Filter "Name = '$name'" | Where-Object { $_.CreationDate -ge $since.AddSeconds(-1) } | Select-Object -First 1
         if (-not $process) { throw "$name didn't start in the terminal." }
+
+        $width, $height = $Frame.Split(',') | ForEach-Object { [int]$_ }
+        [WindowCapture]::Resize($window, $width, $height)
 
         Start-Sleep -Milliseconds $WaitMs
 
