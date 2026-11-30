@@ -102,6 +102,7 @@ published, never moves: a page that must move gets a redirect from its old addre
 - A code block whose first line is a comment naming its file (`// Inventory/InventoryLog.h: ...`, a word with a
   slash or an extension, then a colon) gets that file as its tab (`scripts/sync/code-titles.ts`), and keeps the rest of
   the comment as its first line.
+- A run of h2 sections numbered 1, 2, 3 in order (`
 
 The pages stay Markdown (not MDX), so their HTML comments, such as `<!-- example: ... -->`, pass through harmlessly.
 

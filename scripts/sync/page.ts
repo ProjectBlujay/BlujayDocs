@@ -7,6 +7,7 @@ import { codeLink, escapeHtml, firstSentence, formatFrontMatter, parsePage } fro
 import { contentPathOf, relativeUrl, routeOf } from '../lib/paths.ts';
 import { type ApiCard, cardKey, type SymbolTarget } from '../lib/site-index.ts';
 import { withFileTitles } from './code-titles.ts';
+import { withSteps } from './steps.ts';
 
 /** What converting a page needs beyond the page itself. */
 export interface PageSettings {
@@ -51,7 +52,7 @@ export function convertPage(docsPath: string, source: string, settings: PageSett
         .trimEnd();
     const frontMatter = [page.frontMatter, added].filter(Boolean).join('\n');
     const route = routeOf(contentPathOf(docsPath));
-    const text = `---\n${frontMatter}\n---\n\n${rewriteLinks(withFileTitles(body), docsPath, route, settings)}`;
+    const text = `---\n${frontMatter}\n---\n\n${withSteps(rewriteLinks(withFileTitles(body), docsPath, route, settings))}`;
     return { title, summary, text };
 }
 
