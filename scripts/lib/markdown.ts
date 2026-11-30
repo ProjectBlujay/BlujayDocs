@@ -88,15 +88,18 @@ export function readPageField(file: string, name: string): string | undefined {
 
 /** Markdown as plain text: links, code, emphasis and HTML reduced to their words. */
 export function plainText(markdown: string): string {
-    return markdown
-        .replace(/<!--[\s\S]*?-->/g, '')
-        .replace(/<[^>]+>/g, '')
-        .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-        .replace(/`+([^`]*)`+/g, '$1')
-        .replace(/(\*\*|__|\*|_)(\S[^*_]*?)\1/g, '$2')
-        .replace(/\\([\\`*_[\]<>|])/g, '$1')
-        .replace(/\s+/g, ' ')
-        .trim();
+    return (
+        markdown
+            .replace(/<!--[\s\S]*?-->/g, '')
+            .replace(/<[^>]+>/g, '')
+            .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+            .replace(/`+([^`]*)`+/g, '$1')
+            // Emphasis, but not an escaped marker: BLU\_DEFINE\_LOGGER keeps its underscores.
+            .replace(/(?<!\\)(\*\*|__|\*|_)(\S[^*_]*?)(?<!\\)\1/g, '$2')
+            .replace(/\\([\\`*_[\]<>|])/g, '$1')
+            .replace(/\s+/g, ' ')
+            .trim()
+    );
 }
 
 /**

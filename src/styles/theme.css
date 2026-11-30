@@ -104,6 +104,11 @@
     --blujay-code-tab-text: #e6ebf1;
     --blujay-code-language: #8e9aab;
 
+    /* An API name's hover card: glass a little denser than the chrome's, so its code reads over any page. */
+    --blujay-api-card: rgb(30 37 47 / 0.86);
+    --blujay-api-card-solid: #1e252f;
+    --blujay-api-link-underline: oklch(0.8 0.1 var(--blujay-accent-hue) / 0.45);
+
     /* Statuses and labels. */
     --blujay-experimental: oklch(0.8 0.13 70);
     --blujay-beta: oklch(0.8 0.1 210);
@@ -175,6 +180,9 @@
     --blujay-code-tab-edge: #aebccd;
     --blujay-code-tab-text: #172130;
     --blujay-code-language: #556274;
+    --blujay-api-card: rgb(250 252 255 / 0.9);
+    --blujay-api-card-solid: #fafcff;
+    --blujay-api-link-underline: oklch(0.45 0.15 var(--blujay-accent-hue) / 0.4);
 
     --blujay-experimental: oklch(0.5 0.13 60);
     --blujay-beta: oklch(0.48 0.1 220);
@@ -907,6 +915,75 @@ site-search button[data-open-modal]:hover {
 
 .sl-markdown-content .expressive-code .frame:is(:hover, :focus-within) .copy button {
     opacity: 1;
+}
+
+/* An API name the page links to its reference: a dotted underline says it has a card; the card is glass, its signature
+   in the code font. Fixed to the viewport, placed by src/api-cards.ts. */
+.sl-markdown-content a.api-link {
+    text-decoration: underline dotted var(--blujay-api-link-underline);
+    text-underline-offset: 3px;
+}
+
+.api-card {
+    position: fixed;
+    z-index: 100;
+    width: max-content;
+    max-width: min(34rem, calc(100vw - 1rem));
+    padding: 0.55rem 0.7rem 0.5rem;
+    border: 1px solid var(--blujay-glass-edge);
+    border-radius: 4px;
+    background: var(--blujay-sheen), var(--blujay-api-card);
+    -webkit-backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+    backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 6px 24px var(--blujay-soft-edge);
+    color: var(--blujay-text);
+    font-size: var(--sl-text-sm);
+    animation: blujay-rise 160ms var(--blujay-settle);
+}
+
+.api-card.is-above {
+    --blujay-rise-distance: -4px;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .api-card {
+        background: var(--blujay-api-card-solid);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+.api-card-signature {
+    margin: 0;
+    overflow-x: auto;
+    color: var(--blujay-text-strong);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.78rem;
+    white-space: pre-wrap;
+}
+
+.api-card-brief {
+    margin: 0.4rem 0 0;
+}
+
+.api-card-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.45rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--blujay-line);
+    font-size: var(--sl-text-xs);
+}
+
+.api-card-module {
+    color: var(--blujay-text-quiet);
+}
+
+.api-card-open {
+    color: var(--blujay-link);
 }
 
 /* Code blocks and callouts fade into the page like the panels do. */

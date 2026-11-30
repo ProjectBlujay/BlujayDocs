@@ -15,7 +15,7 @@ import {
     moduleIndexPage,
     type PageContext,
 } from '../scripts/reference/pages.ts';
-import { symbolsOf } from '../scripts/reference/symbols.ts';
+import { cardsOf, symbolsOf } from '../scripts/reference/symbols.ts';
 import { namesIn, pageUse, type Use, usedInSection } from '../scripts/reference/uses.ts';
 import { doxygenFixtures, temporaryFolder, testSettings } from './helpers.ts';
 
@@ -279,4 +279,24 @@ test('a missing engine file is a failure, not a crash', (test) => {
     const run = runDoxygen(testSettings(temporaryFolder(test)));
     assert.equal(run.ok, false);
     assert.match(run.ok ? '' : run.error, /ModuleGroups\.cmake or .*Doxyfile: set BLUJAY_ENGINE/);
+});
+
+test('each entry a name leads to has a hover card: its signature, its brief as plain text and its module', () => {
+    const cards = cardsOf(fixtureModel().modules);
+    assert.deepEqual(cards['modules/widgets/reference/classes/button#'], {
+        signature: 'class Blu::Widgets::Button',
+        brief: 'A button that can be pressed.',
+        module: 'Widgets',
+    });
+    assert.deepEqual(cards['modules/widgets/reference/classes/button#m-press'], {
+        signature: 'void Press();',
+        brief: 'Presses the button.',
+        module: 'Widgets',
+    });
+    assert.equal(
+        cards['modules/widgets/reference#m-blu-press-all']?.signature,
+        '#define BLU_PRESS_ALL(Buttons) PressAll(Buttons)',
+    );
+    const makeButton = Object.entries(cards).find(([key]) => key.includes('/functions/'));
+    assert.equal(makeButton?.[1].signature, 'Result<Button> MakeButton(const Button::Desc& Desc);');
 });

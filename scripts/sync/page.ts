@@ -3,9 +3,9 @@
 // the engine's code into source-browser links or code text, and its first mention of each documented name linked to
 // that name's reference entry.
 import path from 'node:path';
-import { codeLink, firstSentence, formatFrontMatter, parsePage } from '../lib/markdown.ts';
+import { codeLink, escapeHtml, firstSentence, formatFrontMatter, parsePage } from '../lib/markdown.ts';
 import { contentPathOf, relativeUrl, routeOf } from '../lib/paths.ts';
-import type { SymbolTarget } from '../lib/site-index.ts';
+import { type ApiCard, cardKey, type SymbolTarget } from '../lib/site-index.ts';
 import { withFileTitles } from './code-titles.ts';
 
 /** What converting a page needs beyond the page itself. */
@@ -13,6 +13,8 @@ export interface PageSettings {
     readonly sourceUrl: string;
     readonly editUrl: string;
     readonly symbols: Readonly<Record<string, SymbolTarget>>;
+    /** The hover card of each entry a name leads to, by `cardKey`. */
+    readonly cards: Readonly<Record<string, ApiCard>>;
     /** When the page last changed in the engine's git, if known. */
     readonly lastUpdated: Date | undefined;
 }
@@ -83,7 +85,8 @@ export function rewriteLinks(body: string, docsPath: string, route: string, sett
                         if (!mention || linked.has(mention.key)) return match;
 
                         linked.add(mention.key);
-                        return `[${match}](${mention.url})`;
+                        const card = settings.cards[cardKey(mention.target)];
+                        return card ? apiLink(mention.url, code ?? '', card) : `[${match}](${mention.url})`;
                     }
 
                     return rewriteLink(
@@ -106,13 +109,26 @@ export function mentionLink(
     code: string,
     route: string,
     symbols: Readonly<Record<string, SymbolTarget>>,
-): { key: string; url: string } | undefined {
+): { key: string; url: string; target: SymbolTarget } | undefined {
     const name = code.trim().replace(/\(\)$/, '').replace(/<.*>$/, '');
     const target = Object.hasOwn(symbols, name) ? symbols[name] : undefined;
     if (!target || target.route === route) return undefined;
 
     const hash = target.anchor ? `#${target.anchor}` : '';
-    return { key: `${target.route}${hash}`, url: relativeUrl(route, target.route, hash) };
+    return { key: `${target.route}${hash}`, url: relativeUrl(route, target.route, hash), target };
+}
+
+/**
+ * A first mention's link with its hover card's data on it: the signature, brief and module the card script
+ * (src/api-cards.ts) shows. HTML, since Markdown links take no attributes; on one line, as the paragraph it's in.
+ */
+export function apiLink(url: string, code: string, card: ApiCard): string {
+    const attribute = (text: string): string => escapeHtml(text).replace(/\n/g, '&#10;');
+    return (
+        `<a href="${attribute(url)}" class="api-link" data-api-signature="${attribute(card.signature)}" ` +
+        `data-api-brief="${attribute(card.brief)}" data-api-module="${attribute(card.module)}">` +
+        `<code>${escapeHtml(code.trim())}</code></a>`
+    );
 }
 
 function rewriteLink(

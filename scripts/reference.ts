@@ -33,7 +33,7 @@ import {
     referenceOverviewPage,
     referenceRoute,
 } from './reference/pages.ts';
-import { symbolsOf } from './reference/symbols.ts';
+import { cardsOf, symbolsOf } from './reference/symbols.ts';
 import { collectUses } from './reference/uses.ts';
 
 function writePage(contentRoot: string, route: string, page: string): void {
@@ -128,6 +128,7 @@ export function generateReference(settings: Settings): Result<RunReport> {
     writeSiteIndex(settings.cacheRoot, {
         modules: allPages.map((pages) => indexedModule(pages, settings)),
         symbols,
+        cards: cardsOf(model.value.modules),
     });
 
     const coverageLines = allPages.map((pages) => {

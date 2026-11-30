@@ -129,13 +129,17 @@ function templateLine(declaration: XmlNode): string {
 
 /** Collapses Doxygen's spacing in types ("Result< T > &" to "Result<T>&"). */
 export function cleanType(type: string): string {
-    return type
-        .replace(/\s+/g, ' ')
-        .replace(/<\s+/g, '<')
-        .replace(/\s+>/g, '>')
-        .replace(/\s+([&*]+)(?=[\s,)>]|$)/g, '$1')
-        .replace(/\s*=\s*(delete|default|0)$/, ' = $1')
-        .trim();
+    return (
+        type
+            .replace(/\s+/g, ' ')
+            .replace(/<\s+/g, '<')
+            .replace(/\s+>/g, '>')
+            .replace(/\s+([&*]+)(?=[\s,)>]|$)/g, '$1')
+            // A named parameter: "const Desc &Desc" reads "const Desc& Desc", as the engine's code writes it.
+            .replace(/(\w|>)\s+([&*]+)(?=[A-Za-z_])/g, '$1$2 ')
+            .replace(/\s*=\s*(delete|default|0)$/, ' = $1')
+            .trim()
+    );
 }
 
 /** A member's declaration as C++. */
@@ -288,11 +292,22 @@ function usedInName(name: string, symbols: Readonly<Record<string, SymbolTarget>
     return Object.hasOwn(symbols, shortName) ? shortName : withoutTemplate(name.replace(/^Blu::/, ''));
 }
 
+/** A class's declaration as C++: its template line, its kind and name, and the bases it shows. */
+export function classDeclaration(item: ClassModel): string {
+    const { compound } = item;
+    const bases = childrenOf(compound, 'basecompoundref').filter((base) => base.attributes.prot !== 'private');
+    const baseList = bases.map((base) => `${base.attributes.prot ?? 'public'} ${cleanType(textOf(base))}`).join(', ');
+    const kind = compound.attributes.kind ?? 'class';
+    return (
+        `${templateLine(compound)}${kind} ${item.name}${compound.attributes.final === 'yes' ? ' final' : ''}` +
+        (bases.length ? ` : ${baseList}` : '')
+    );
+}
+
 /** A class's page. */
 export function classPage(item: ClassModel, pages: ModulePages, context: PageContext): string {
     const { compound, route } = item;
     const link = linkerFor(route, context.targets);
-    const kind = compound.attributes.kind ?? 'class';
     const shortName = withoutTemplate(lastPart(item.name));
     const linkTo = (refid: string, label: string): string => {
         const target = context.targets.get(refid);
@@ -300,10 +315,7 @@ export function classPage(item: ClassModel, pages: ModulePages, context: PageCon
     };
 
     const bases = childrenOf(compound, 'basecompoundref').filter((base) => base.attributes.prot !== 'private');
-    const baseList = bases.map((base) => `${base.attributes.prot ?? 'public'} ${cleanType(textOf(base))}`).join(', ');
-    const declaration =
-        `${templateLine(compound)}${kind} ${item.name}${compound.attributes.final === 'yes' ? ' final' : ''}` +
-        (bases.length ? ` : ${baseList}` : '');
+    const declaration = classDeclaration(item);
     const derived = childrenOf(compound, 'derivedcompoundref').filter((derivedClass) =>
         context.targets.has(derivedClass.attributes.refid ?? ''),
     );

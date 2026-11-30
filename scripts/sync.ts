@@ -58,6 +58,7 @@ export function planSync(settings: Settings, inputs: SyncInputs): SyncPlan {
     const { index, changes, diagrams } = inputs;
     const modules = new Map((index?.modules ?? []).map((module) => [module.id, module]));
     const symbols = index?.symbols ?? {};
+    const cards = index?.cards ?? {};
     const outputs = new Map<string, Output>();
     const converted = new Map<string, ConvertedPage>();
 
@@ -71,6 +72,7 @@ export function planSync(settings: Settings, inputs: SyncInputs): SyncPlan {
             sourceUrl: settings.sourceUrl,
             editUrl: settings.editUrl,
             symbols,
+            cards,
             lastUpdated: changes.get(`docs/${docsPath}`),
         });
         const moduleId = moduleIdOfPage(contentPath);

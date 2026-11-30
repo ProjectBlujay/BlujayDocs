@@ -2,9 +2,11 @@
 // links: a qualified name ("Blu::Window", "Window::Show"), the name without Blu::, and a short name only when one
 // declaration has it. A member's or an enum value's bare name never links, but it makes a short name it shares
 // ambiguous: on a page about HandlePool, `Find` means its member, not a free function of another module.
-import type { SymbolTarget } from '../lib/site-index.ts';
-import { childrenOf } from '../lib/xml.ts';
+import { plainText } from '../lib/markdown.ts';
+import { type ApiCard, cardKey, type SymbolTarget } from '../lib/site-index.ts';
+import { childrenOf, type XmlNode } from '../lib/xml.ts';
 import { lastPart, type ModuleModel, memberAnchors, type Target, textOfChild, withoutTemplate } from './model.ts';
+import { classDeclaration, plainBrief, signatureOf } from './pages.ts';
 
 interface Candidate {
     /** What the name stands for: two candidates with one identity (a function's overloads) are one declaration. */
@@ -74,4 +76,41 @@ export function symbolsOf(modules: readonly ModuleModel[]): Record<string, Symbo
     }
 
     return symbols;
+}
+
+/** Each entry's hover card, by its `cardKey`: a class's or member's, an enum's, a function's (its first overload) or
+ * a macro's signature, brief and module. */
+export function cardsOf(modules: readonly ModuleModel[]): Record<string, ApiCard> {
+    const cards: Record<string, ApiCard> = {};
+    const add = (target: Target, signature: string, declaration: XmlNode, module: string): void => {
+        cards[cardKey(target)] = { signature, brief: plainText(plainBrief(declaration)), module };
+    };
+
+    for (const module of modules) {
+        for (const item of module.classes) {
+            add({ route: item.route, anchor: '' }, classDeclaration(item), item.compound, module.title);
+            const anchors = memberAnchors(item.members);
+            for (const member of item.members) {
+                const anchor = anchors.get(member.attributes.id ?? '') ?? '';
+                add({ route: item.route, anchor }, signatureOf(member), member, module.title);
+            }
+        }
+
+        for (const item of module.enums) {
+            add({ route: item.route, anchor: '' }, signatureOf(item.declaration), item.declaration, module.title);
+        }
+
+        for (const group of module.functionGroups) {
+            const first = group.overloads[0];
+            if (first) add({ route: group.route, anchor: '' }, signatureOf(first), first, module.title);
+        }
+
+        const indexAnchors = memberAnchors([...module.typedefs, ...module.variables, ...module.macros]);
+        for (const member of [...module.typedefs, ...module.variables, ...module.macros]) {
+            const anchor = indexAnchors.get(member.attributes.id ?? '') ?? '';
+            add({ route: module.route, anchor }, signatureOf(member), member, module.title);
+        }
+    }
+
+    return cards;
 }

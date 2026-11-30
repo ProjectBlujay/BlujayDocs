@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { test } from 'node:test';
 import { headCommit, lastChanges } from '../scripts/lib/git.ts';
-import { parsePage, readPageField } from '../scripts/lib/markdown.ts';
+import { parsePage, plainText, readPageField } from '../scripts/lib/markdown.ts';
 import { moduleIdOfPage, relativeUrl, routeOf } from '../scripts/lib/paths.ts';
 import { fail, ok } from '../scripts/lib/result.ts';
 import { finishRun } from '../scripts/lib/run.ts';
@@ -102,6 +102,7 @@ test('the site index reads back what was written; none is there before the refer
     const index: SiteIndex = {
         modules: [],
         symbols: { Window: { route: 'modules/a/reference/classes/window', anchor: '' } },
+        cards: {},
     };
     writeSiteIndex(cache, index);
     assert.deepEqual(readSiteIndex(cache), ok(index));
@@ -115,4 +116,16 @@ test('a front matter value JSON can\u2019t read stays as written, and a missing 
     assert.equal(page.fields.get('title'), '"X" # a note');
     assert.equal(page.fields.get('status'), 'Beta');
     assert.equal(readPageField(path.join(temporaryFolder(context), 'missing.md'), 'title'), undefined);
+});
+
+test('plain text drops links, code and emphasis, and keeps escaped markers as their characters', () => {
+    assert.equal(
+        plainText('A [link](x/) and `code`, *stressed* and **strong**.'),
+        'A link and code, stressed and strong.',
+    );
+    assert.equal(
+        plainText('Declares Name, a logger that BLU\\_DEFINE\\_LOGGER defines.'),
+        'Declares Name, a logger that BLU_DEFINE_LOGGER defines.',
+    );
+    assert.equal(plainText('a \\* b and \\*c\\*'), 'a * b and *c*');
 });

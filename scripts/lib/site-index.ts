@@ -40,11 +40,25 @@ export interface SymbolTarget {
     readonly anchor: string;
 }
 
+/** What a hover card shows for a declaration: its signature, its one-line brief and its module. */
+export interface ApiCard {
+    readonly signature: string;
+    readonly brief: string;
+    readonly module: string;
+}
+
+/** The key of a declaration's card: its entry's route and anchor, as `route#anchor`. */
+export function cardKey(target: SymbolTarget): string {
+    return `${target.route}#${target.anchor}`;
+}
+
 /** Everything the reference tells the sync. */
 export interface SiteIndex {
     readonly modules: readonly IndexedModule[];
     /** Each name a page may write (qualified, without Blu::, or short when only one thing has it) and its entry. */
     readonly symbols: Readonly<Record<string, SymbolTarget>>;
+    /** The hover card of each entry a name leads to, by `cardKey`. */
+    readonly cards: Readonly<Record<string, ApiCard>>;
 }
 
 export function siteIndexFile(cacheRoot: string): string {
@@ -67,7 +81,8 @@ export function readSiteIndex(cacheRoot: string): Result<SiteIndex | undefined> 
             typeof parsed === 'object' &&
             parsed !== null &&
             Array.isArray((parsed as { modules?: unknown }).modules) &&
-            typeof (parsed as { symbols?: unknown }).symbols === 'object';
+            typeof (parsed as { symbols?: unknown }).symbols === 'object' &&
+            typeof (parsed as { cards?: unknown }).cards === 'object';
         return looksRight ? ok(parsed as SiteIndex) : fail(`${file} isn't a site index: run npm run reference again.`);
     } catch (error) {
         return fail(`Couldn't read ${file} (${String(error)}): run npm run reference again.`);

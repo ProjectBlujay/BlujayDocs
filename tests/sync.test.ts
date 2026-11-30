@@ -5,11 +5,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import type { SiteIndex } from '../scripts/lib/site-index.ts';
-import { convertPage, mentionLink, type PageSettings } from '../scripts/sync/page.ts';
+import { apiLink, convertPage, mentionLink, type PageSettings } from '../scripts/sync/page.ts';
 import { applySync, oneAtATime, planSync } from '../scripts/sync.ts';
 import { temporaryFolder, testSettings, writeFiles } from './helpers.ts';
 
-const plain: PageSettings = { sourceUrl: '', editUrl: '', symbols: {}, lastUpdated: undefined };
+const plain: PageSettings = { sourceUrl: '', editUrl: '', symbols: {}, cards: {}, lastUpdated: undefined };
 const symbols: PageSettings['symbols'] = {
     'Blu::Window': { route: 'modules/application/reference/classes/window', anchor: '' },
     Window: { route: 'modules/application/reference/classes/window', anchor: '' },
@@ -113,6 +113,7 @@ test('a name with no entry, or only an ambiguous one, isn’t linked', () => {
     assert.deepEqual(mentionLink('Blu::Window', 'learn', symbols), {
         key: 'modules/application/reference/classes/window',
         url: '../modules/application/reference/classes/window/',
+        target: { route: 'modules/application/reference/classes/window', anchor: '' },
     });
 });
 
@@ -145,6 +146,7 @@ const index: SiteIndex = {
         },
     ],
     symbols,
+    cards: {},
 };
 
 test('a sync writes the pages, adds the module sections, generates missing module pages and removes stale files', (context) => {
@@ -252,4 +254,22 @@ test('a task asked for while it runs runs once more after it, never twice at onc
     await settle();
     assert.equal(runs, 2);
     assert.equal(most, 1);
+});
+
+test('a first mention with a hover card carries the card’s data, escaped; one without stays a Markdown link', () => {
+    const card = { signature: 'class Blu::Window', brief: 'A window, <made> by "MakeWindow".', module: 'Application' };
+    const settings: PageSettings = {
+        ...plain,
+        symbols,
+        cards: { 'modules/application/reference/classes/window#': card },
+    };
+    const text = convertPage('learn/page.md', '# Page\n\nA `Window` and `Window::Show()`.\n', settings).text;
+    assert.match(
+        text,
+        /A <a href="\.\.\/\.\.\/modules\/application\/reference\/classes\/window\/" class="api-link" data-api-signature="class Blu::Window" data-api-brief="A window, &lt;made&gt; by &quot;MakeWindow&quot;\." data-api-module="Application"><code>Window<\/code><\/a> and \[`Window::Show\(\)`\]/,
+    );
+    assert.match(
+        apiLink('x/', 'f', { signature: 'void f();\nint g();', brief: '', module: 'M' }),
+        /void f\(\);&#10;int g\(\);/,
+    );
 });

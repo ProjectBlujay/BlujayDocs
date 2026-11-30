@@ -96,6 +96,8 @@ published, never moves: a page that must move gets a redirect from its old addre
 - A page's first mention of a documented class, function or macro in inline code links its reference entry:
   qualified names always, short names only when one declaration has them (a class member's or an enum value's name
   counts), never in a heading or a code block.
+  The link carries the entry's signature, brief and module from the reference's index, and `src/api-cards.ts` shows
+  them in a hover card (on hover or keyboard focus, after a short delay; never on a touch screen without hover).
 - Each ```` ```mermaid ```` block is drawn as a diagram (below).
 - A code block whose first line is a comment naming its file (`// Inventory/InventoryLog.h: ...`, a word with a
   slash or an extension, then a colon) gets that file as its tab (`scripts/sync/code-titles.ts`), and keeps the rest of
