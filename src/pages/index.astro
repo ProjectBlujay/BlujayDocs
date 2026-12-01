@@ -1,14 +1,14 @@
 ---
 // The home page: the name big, what Blujay is, its facts at a glance, its pillars, a real piece of its code beside the
 // learn tour's diagram of a frame, the roadmap at a glance and a few demos. The pillars and the glance are
-// hand-written from the engine's status file; the code, the diagram, the counts and the demos come from the engine.
+// hand-written from the engine's status file; the code, the diagram, the counts, the roadmap and the demos come from the engine.
 import { Image } from 'astro:assets';
 import { Code } from 'astro:components';
 import { docsBase } from '../../scripts/lib/settings.ts';
 import { captureAlt, captureOf } from '../landing/captures.ts';
 import { landing } from '../landing/data.ts';
 import { repositoryUrl, siteUrl } from '../landing/facts.ts';
-import { roadmap, stateLabel, stepNumber } from '../landing/roadmap.ts';
+import { stateLabel, stepNumber } from '../landing/roadmap.ts';
 import Landing from '../layouts/Landing.astro';
 
 const base = import.meta.env.BASE_URL;
@@ -188,7 +188,7 @@ const pillars = [
             </div>
             <ol class="track">
                 {
-                    roadmap.map((step, index) => (
+                    landing.roadmap.map((step, index) => (
                         <li class={`is-${step.state}`}>
                             <span class="step-tile" aria-hidden="true">
                                 {stepNumber(index)}

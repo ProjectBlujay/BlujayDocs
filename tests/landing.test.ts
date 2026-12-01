@@ -15,9 +15,10 @@ import {
     quotingPages,
     regionOf,
 } from '../scripts/sync/landing.ts';
+import { roadmapSteps, roadmapWords, stateCells, stateOfCell } from '../scripts/sync/roadmap.ts';
 import { landingDataOf, noFacts, siteUrl } from '../src/landing/facts.ts';
 import { platformRows, platforms, supportLabel } from '../src/landing/platforms.ts';
-import { roadmap, stateCounts, stateLabel, stepNumber } from '../src/landing/roadmap.ts';
+import { stateCounts, stateLabel, stepNumber } from '../src/landing/roadmap.ts';
 import { moduleSummaries } from '../src/landing/summaries.ts';
 import { temporaryFolder, writeFiles } from './helpers.ts';
 
@@ -131,15 +132,74 @@ test('demos are read from the engine’s Demos/ folder, each linked to its docs 
 test('the facts read back only when they look like facts, and URLs sit under the base', () => {
     assert.equal(landingDataOf(undefined), noFacts);
     assert.equal(landingDataOf({ modules: 'no' }), noFacts);
-    const facts = { modules: [], demos: [], sample: undefined, diagram: undefined, commit: undefined };
+    const facts = { modules: [], demos: [], sample: undefined, diagram: undefined, commit: undefined, roadmap: [] };
     assert.equal(landingDataOf(facts), facts);
+    const { roadmap: _, ...older } = facts;
+    assert.deepEqual(landingDataOf(older), facts);
 
     assert.equal(siteUrl('/', ''), '/');
     assert.equal(siteUrl('/', 'docs/modules/rhi'), '/docs/modules/rhi/');
     assert.equal(siteUrl('/blujay', '/features/'), '/blujay/features/');
 });
 
+/** A roadmap page with a milestone table of as many steps as the site has words for, each in the given state. */
+function roadmapPage(states: readonly string[]): string {
+    const rows = states.map((state, index) => `| ${index + 1} | Step ${index + 1} | ${state} |`);
+    return ['# Roadmap', '', '| Step | What | State |', '|:-:|---|---|', ...rows, '', 'After the table.', ''].join(
+        '\n',
+    );
+}
+
+test("a State cell's state is its first word after any emoji", () => {
+    assert.equal(stateOfCell('✅ Done'), 'done');
+    assert.equal(stateOfCell('✅ Built: the Editor shows it, with the MSVC build'), 'done');
+    assert.equal(stateOfCell('🚧 In progress'), 'in-progress');
+    assert.equal(stateOfCell('📋 Planned'), 'planned');
+    assert.equal(stateOfCell('❓ Maybe'), undefined);
+    assert.equal(stateOfCell('Undone'), undefined);
+});
+
+test('the state cells are the first Step and State table, by step number, outside code blocks', () => {
+    const fenced = ['```', '| Step | What | State |', '|---|---|---|', '| 1 | Fake | ✅ Done |', '```', ''].join('\n');
+    const cells = stateCells(`${fenced}${roadmapPage(['📋 Planned', '✅ Done'])}| 9 | Not in the table | Done |\n`);
+    assert.deepEqual(
+        [...cells],
+        [
+            [1, '📋 Planned'],
+            [2, '✅ Done'],
+        ],
+    );
+    assert.equal(stateCells('# No table\n').size, 0);
+});
+
+test("the roadmap's steps take their states from the page, and warn on a missing page, count or state", () => {
+    const states = roadmapWords.map((_, index) =>
+        index === 0 ? '✅ Done' : index === 1 ? '🚧 In progress' : '📋 Planned',
+    );
+    const matched = roadmapSteps(roadmapPage(states));
+    assert.deepEqual(matched.warnings, []);
+    assert.deepEqual(
+        matched.steps.map((step) => step.state),
+        roadmapWords.map((_, index) => (index === 0 ? 'done' : index === 1 ? 'in-progress' : 'planned')),
+    );
+    assert.equal(matched.steps[0]?.title, roadmapWords[0]?.title);
+
+    const missing = roadmapSteps(undefined);
+    assert.equal(missing.warnings.length, 1);
+    assert.ok(missing.steps.every((step) => step.state === 'planned'));
+
+    const short = roadmapSteps(roadmapPage(['✅ Done', '❓ Maybe']));
+    assert.equal(short.warnings.length, 2);
+    assert.match(short.warnings[0] ?? '', /has 2 steps/);
+    assert.match(short.warnings[1] ?? '', /step 2 has a state the site doesn't know/);
+    assert.deepEqual(
+        short.steps.slice(0, 2).map((step) => step.state),
+        ['done', 'planned'],
+    );
+});
+
 test('the roadmap counts its steps by state, and names each state', () => {
+    const roadmap = roadmapSteps(roadmapPage(roadmapWords.map(() => '📋 Planned'))).steps;
     const counts = stateCounts(roadmap);
     assert.deepEqual(
         counts.map(([state]) => state),

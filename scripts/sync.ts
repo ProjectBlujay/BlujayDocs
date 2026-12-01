@@ -166,7 +166,7 @@ export async function syncDocs(settings: Settings): Promise<Result<RunReport>> {
     });
     applySync(settings.contentRoot, plan);
     const commit = headCommit(settings.engineRoot);
-    const landing = planLanding(
+    const { landing, warnings: landingWarnings } = planLanding(
         settings.engineRoot,
         index.value?.modules ?? [],
         diagrams.drawings,
@@ -178,6 +178,7 @@ export async function syncDocs(settings: Settings): Promise<Result<RunReport>> {
         summary: plan.summary,
         warnings: [
             ...diagrams.warnings,
+            ...landingWarnings,
             ...logoWarnings,
             ...(changes.ok ? [] : [`No last-changed dates: ${changes.error}`]),
         ],

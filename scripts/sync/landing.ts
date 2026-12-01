@@ -14,6 +14,7 @@ import { diagramLabel, mermaidSources } from './diagrams.ts';
 import { generatedSummary, moduleTitle } from './generated.ts';
 import type { DrawnDiagram } from './mermaid-renderer.ts';
 import { convertPage } from './page.ts';
+import { type RoadmapStep, roadmapPage, roadmapSteps } from './roadmap.ts';
 
 /** A module as the landing pages show it. */
 export interface LandingModule {
@@ -58,6 +59,7 @@ export interface LandingData {
     readonly sample: CodeSample | undefined;
     readonly diagram: (DrawnDiagram & { readonly label: string; readonly route: string }) | undefined;
     readonly commit: { readonly hash: string; readonly date: string } | undefined;
+    readonly roadmap: readonly RoadmapStep[];
 }
 
 /** Where the landing's facts are written. */
@@ -235,13 +237,16 @@ export function landingDemos(engineRoot: string, quotes: ReadonlyMap<string, str
         );
 }
 
-/** The landing's facts, from the engine's docs and demos, the reference's index and the drawn diagrams. */
+/**
+ * The landing's facts, from the engine's docs and demos, the reference's index and the drawn diagrams, with what the
+ * sync should warn about.
+ */
 export function planLanding(
     engineRoot: string,
     indexModules: readonly IndexedModule[],
     drawings: ReadonlyMap<string, DrawnDiagram>,
     commit: Commit | undefined,
-): LandingData {
+): { readonly landing: LandingData; readonly warnings: readonly string[] } {
     const engineDocs = path.join(engineRoot, 'docs');
     const pages = new Map(
         walk(engineDocs)
@@ -262,8 +267,9 @@ export function planLanding(
     const drawing = tourSource === undefined ? undefined : drawings.get(tourSource);
     const headings = [...tour.slice(0, tour.indexOf('```mermaid')).matchAll(/^#{1,6}\s+(.+?)\s*$/gm)];
     const headingAbove = headings.at(-1)?.[1] ?? '';
+    const roadmap = roadmapSteps(pages.get(roadmapPage));
 
-    return {
+    const landing: LandingData = {
         modules: landingModules(indexModules, manualPages),
         demos: landingDemos(engineRoot, quotingPages(pages)),
         sample: sampleCode ? { file: sampleDemo.file, code: sampleCode } : undefined,
@@ -272,7 +278,9 @@ export function planLanding(
                 ? { ...drawing, label: diagramLabel(tourSource, headingAbove), route: docsRoute(tourPage) }
                 : undefined,
         commit: commit ? { hash: commit.hash, date: commit.date.toISOString().slice(0, 10) } : undefined,
+        roadmap: roadmap.steps,
     };
+    return { landing, warnings: roadmap.warnings };
 }
 
 /** Writes the landing's facts where the pages read them. */

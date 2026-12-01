@@ -195,7 +195,8 @@ the theme follows the docs' choice (`starlight-theme` in local storage).
 - **Home**: the name and logo, what Blujay is, the facts at a glance, five pillars, a demo's code beside the learn
   tour's frame diagram, the roadmap as a track, and three demos.
 - **Features**: the platforms and graphics APIs as a matrix, then every module by domain as tiles linking its docs.
-- **Roadmap**: the first playable milestone's steps as a timeline, each done, in progress or planned.
+- **Roadmap**: the first playable milestone's steps as a timeline, each done, in progress or planned as the engine's
+  roadmap page says.
 - **Demos**: every demo by module, with what it shows, its picture when it draws something, its first lines and the
   docs page that quotes it.
 
@@ -210,10 +211,13 @@ Every claim comes from the engine's files. **Generated** at sync (`scripts/sync/
 `.cache/landing.json`, read through `src/landing/data.ts`): the modules (title, domain, status, summary, docs link),
 the demos (from `Demos/*/*/source/Main.cpp`: the first comment for what each shows, the first marked region or else
 `main` for its code, the docs page with the most `<!-- example:` markers for its link), the home page's code sample
-(`Demos/Application/MinimalWindow`'s `minimal-window` region), the frame diagram from the first learn tour, and the
-engine commit. **Hand-written** from the engine's `ai/reference/status.md`, `ai/CAPABILITY-MAP.md` and
-`ai/drafts/first-playable.md`, so check them when those change: the home page's pillars and facts at a glance
-(`src/pages/index.astro`), the roadmap's steps (`src/landing/roadmap.ts`) and the platform matrix
+(`Demos/Application/MinimalWindow`'s `minimal-window` region), the frame diagram from the first learn tour, the engine
+commit, and each roadmap step's state, from the State column of the milestone table in the engine's `docs/roadmap.md`
+(`scripts/sync/roadmap.ts`: "Done" or "Built" is done, "In progress" in progress, "Planned" planned; the sync warns on
+any other state, or when the table's steps and the site's don't match in number). **Hand-written** from the engine's
+`ai/reference/status.md`, `ai/CAPABILITY-MAP.md` and `ai/drafts/first-playable.md`, so check them when those change:
+the home page's pillars and facts at a glance (`src/pages/index.astro`), the roadmap steps' words
+(`scripts/sync/roadmap.ts`, one per row of the milestone table, in its order) and the platform matrix
 (`src/landing/platforms.ts`). No download button, no license and no numbers the engine's files don't state: nothing is
 released, and the repository has no license.
 
