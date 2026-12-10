@@ -17,7 +17,8 @@ const page = (title: string): string => `---\ntitle: "${title}"\n---\n\nText.\n`
 
 test('the sidebar groups modules by domain, each in a fixed order, and puts an unknown module under Other with a warning', (context) => {
     const content = writeFiles(temporaryFolder(context), {
-        'learn/index.md': page('Learn'),
+        'architecture/a-frame-end-to-end.md': page('A frame, end to end'),
+        'contributing/index.md': page('Contributing'),
         'modules/application/index.md': page('Application'),
         'modules/application/guides/make-a-window.md': page('Make a window'),
         'modules/application/tutorials/your-first-window.md': page('Your first window'),
@@ -35,9 +36,10 @@ test('the sidebar groups modules by domain, each in a fixed order, and puts an u
         "Module Gizmos (modules/gizmos) isn't in scripts/lib/domains.ts: the sidebar puts it under Other.",
     ]);
 
-    const [home, learn, modules, reference] = plan.sidebar;
+    const [home, architecture, modules, contributing, reference] = plan.sidebar;
     assert.deepEqual(home, { label: 'Docs home', link: '/docs/' });
-    assert.equal(typeof learn === 'object' && 'label' in learn ? learn.label : '', 'Learn');
+    assert.equal(typeof architecture === 'object' && 'label' in architecture ? architecture.label : '', 'Architecture');
+    assert.equal(typeof contributing === 'object' && 'label' in contributing ? contributing.label : '', 'Contributing');
     assert.ok(typeof reference === 'object' && 'label' in reference && reference.label === 'Reference');
     assert.ok(typeof modules === 'object' && 'items' in modules);
 

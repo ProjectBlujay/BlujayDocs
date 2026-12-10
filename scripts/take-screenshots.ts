@@ -24,7 +24,7 @@ const pages = [
     ['guide-make-a-window', '/docs/modules/application/guides/make-a-window/'],
     ['class-window', '/docs/modules/application/reference/classes/window/'],
     ['coverage', '/docs/reference/coverage/'],
-    ['learn-diagram', '/docs/learn/01-a-frame-end-to-end/#the-mental-model-first'],
+    ['learn-diagram', '/docs/architecture/a-frame-end-to-end/#the-mental-model-first'],
 ] as const;
 const landingPages = ['/', '/features/', '/roadmap/', '/demos/'] as const;
 const widths = [1280, 1600, 2000, 2560] as const;
@@ -175,7 +175,7 @@ if (features || landing) {
 
 const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, colorScheme: 'dark' });
 const tab = await context.newPage();
-await tab.goto('http://127.0.0.1:4399/docs/learn/01-a-frame-end-to-end/', { waitUntil: 'networkidle' });
+await tab.goto('http://127.0.0.1:4399/docs/architecture/a-frame-end-to-end/', { waitUntil: 'networkidle' });
 await tab.locator('[data-diagram-expand]').first().click();
 await tab.waitForTimeout(300);
 const viewer = path.join(output, 'learn-diagram-viewer-1600-dark.png');

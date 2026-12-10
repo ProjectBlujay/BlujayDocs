@@ -1,4 +1,4 @@
-// Runs Doxygen in the engine's docs folder with the engine's Doxyfile, its settings overridden on stdin so it writes
+// Runs Doxygen in the engine's docs/doxygen folder with the engine's Doxyfile, its settings overridden on stdin so it writes
 // only XML, and only into the site's cache: nothing lands in the engine's tree.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -26,8 +26,9 @@ export function threadSafeFilter(source: string): { text: string; threadSafe: bo
 
 /** Runs Doxygen and returns where its XML is. */
 export function runDoxygen(settings: Settings): Result<DoxygenRun> {
-    const engineFilterFile = path.join(settings.engineDocs, 'ModuleGroups.cmake');
-    const engineDoxyfile = path.join(settings.engineDocs, 'Doxyfile');
+    const engineDoxygen = path.join(settings.engineDocs, 'doxygen');
+    const engineFilterFile = path.join(engineDoxygen, 'ModuleGroups.cmake');
+    const engineDoxyfile = path.join(engineDoxygen, 'Doxyfile');
     const absent = [engineFilterFile, engineDoxyfile].filter((file) => !existsSync(file));
     if (absent.length) return fail(`No ${absent.join(' or ')}: set BLUJAY_ENGINE to the engine's folder.`);
 
@@ -53,7 +54,7 @@ export function runDoxygen(settings: Settings): Result<DoxygenRun> {
     ];
     const doxyfile = readFileSync(engineDoxyfile, 'utf8');
     const run = spawnSync('doxygen', ['-'], {
-        cwd: settings.engineDocs,
+        cwd: engineDoxygen,
         input: `${doxyfile}\n${overrides.join('\n')}\n`,
         encoding: 'utf8',
     });

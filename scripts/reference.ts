@@ -106,7 +106,7 @@ export function generateReference(settings: Settings): Result<RunReport> {
     const allPages: ModulePages[] = model.value.modules.map((module) => ({
         module,
         status: moduleStatus(settings.engineDocs, module.id),
-        hasManual: existsSync(path.join(settings.engineDocs, 'modules', module.id, 'index.md')),
+        hasManual: existsSync(path.join(settings.engineDocs, 'modules', module.id, 'README.md')),
         coverage: moduleCoverage(module),
     }));
 

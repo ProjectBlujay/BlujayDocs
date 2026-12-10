@@ -4,7 +4,7 @@
 
 /** A module in the table, with its submodules. */
 export interface ModuleEntry {
-    /** Doxygen's group for the module's public headers, without "Module_" (the engine's docs/ModuleGroups.cmake). */
+    /** Doxygen's group for the module's public headers, without "Module_" (the engine's docs/doxygen/ModuleGroups.cmake). */
     readonly group: string;
     /** The module's id: its folder under modules/ and its address. */
     readonly id: string;
