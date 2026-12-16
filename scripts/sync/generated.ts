@@ -123,7 +123,7 @@ export function homeTiles(site: HomeSite, homeAnchors: ReadonlySet<string>): Til
             title: 'New to Blujay',
             text: 'Start with the tour of one frame, then make a window of your own.',
             links: existing(site, [
-                'learn/01-a-frame-end-to-end',
+                'architecture/a-frame-end-to-end',
                 'modules/launch',
                 'modules/application/tutorials/your-first-window',
             ]),

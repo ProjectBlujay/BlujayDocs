@@ -153,7 +153,7 @@ test('the sidebar finds the current page however deep it is, and with none trims
 
 test('the home page’s tiles link only pages that exist, and a "Coming from" tile only when there is such a page', () => {
     const titles = new Map([
-        ['learn/01-a-frame-end-to-end', 'A frame, end to end'],
+        ['architecture/a-frame-end-to-end', 'A frame, end to end'],
         ['modules/framework', 'Framework'],
     ]);
     const tiles = homeTiles({ titles, cards: [], hasReference: false }, new Set(['writing-a-page']));
@@ -161,7 +161,7 @@ test('the home page’s tiles link only pages that exist, and a "Coming from" ti
         tiles.map((tile) => tile.title),
         ['New to Blujay', 'Use a module', 'Work on the engine'],
     );
-    assert.deepEqual(tiles[0]?.links, [{ label: 'A frame, end to end', route: 'learn/01-a-frame-end-to-end' }]);
+    assert.deepEqual(tiles[0]?.links, [{ label: 'A frame, end to end', route: 'architecture/a-frame-end-to-end' }]);
 
     const withUnreal = new Map([...titles, ['coming-from/unreal', 'Coming from Unreal']]);
     const comingFrom = homeTiles({ titles: withUnreal, cards: [], hasReference: true }, new Set(['writing-a-page']));

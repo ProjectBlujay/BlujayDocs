@@ -25,8 +25,11 @@ declare global {
 }
 
 const origin = 'http://diagrams.invalid';
-const fontFamily =
-    "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif";
+// The font Mermaid sizes each box for. The site shows the labels in its own font, which differs by platform, so the
+// boxes are measured in a wider one that every platform has in about the same widths: Verdana on Windows and macOS,
+// DejaVu Sans (Verdana's metrics) on the Linux that deploys the site. Measured in the site's font, a box drawn on
+// Linux was narrower than its label shown on Windows, and cut it off.
+const fontFamily = "Verdana, 'DejaVu Sans', sans-serif";
 
 /** Mermaid's settings: the ELK layout for flowcharts, straight orthogonal edges, and body-size text. */
 export const mermaidConfig: Readonly<Record<string, unknown>> = {

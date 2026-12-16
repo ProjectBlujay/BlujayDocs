@@ -73,8 +73,8 @@ export const sampleDemo = {
     region: 'minimal-window',
 } as const;
 
-/** The learn tour page whose first diagram the home page shows. */
-export const tourPage = 'learn/01-a-frame-end-to-end.md';
+/** The tour page whose first diagram the home page shows. */
+export const tourPage = 'architecture/a-frame-end-to-end.md';
 
 /**
  * What a demo's main file says it shows: the first paragraph of its first comment at the left edge, region markers
@@ -281,7 +281,10 @@ export function planLanding(
         commit: commit ? { hash: commit.hash, date: commit.date.toISOString().slice(0, 10) } : undefined,
         roadmap: roadmap.steps,
     };
-    return { landing, warnings: roadmap.warnings };
+    const diagramWarnings = landing.diagram
+        ? []
+        : [`The home page has no diagram: docs/${tourPage} is missing, or has no Mermaid diagram that was drawn.`];
+    return { landing, warnings: [...roadmap.warnings, ...diagramWarnings] };
 }
 
 /** Writes the landing's facts where the pages read them. */

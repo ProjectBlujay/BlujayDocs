@@ -1263,6 +1263,12 @@ site-search button[data-open-modal]:hover {
     filter: drop-shadow(0 2px 4px var(--blujay-soft-edge)) !important;
 }
 
+/* The page's font, over the wider one the boxes were measured in, so every label fits its box on any platform. */
+.diagram svg,
+.diagram svg * {
+    font-family: inherit !important;
+}
+
 .diagram :is(.nodeLabel, .label, .edgeLabel, text) {
     color: var(--blujay-diagram-text) !important;
     fill: var(--blujay-diagram-text) !important;
