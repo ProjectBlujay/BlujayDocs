@@ -214,7 +214,8 @@ export function landingDemos(engineRoot: string, quotes: ReadonlyMap<string, str
                         /[\\/]main\.(cpp|mm)$/i.test(file),
                     );
                     const quotedBy = quotes.get(folder);
-                    const moduleId = placementOfGroup(group.name)?.entry.id ?? group.name.toLowerCase();
+                    // A group that isn't a module (Games) has no module page; the docs' home lists every demo.
+                    const moduleId = placementOfGroup(group.name)?.entry.id;
                     const source = main ? readFileSync(main, 'utf8') : '';
                     const description = demoDescription(source);
                     return {
@@ -225,7 +226,7 @@ export function landingDemos(engineRoot: string, quotes: ReadonlyMap<string, str
                         excerpt: demoExcerpt(source, excerptLines),
                         file: main ? relativePosix(engineRoot, main) : '',
                         folder,
-                        route: quotedBy ? docsRoute(quotedBy) : `${docsBase}/modules/${moduleId}`,
+                        route: quotedBy ? docsRoute(quotedBy) : moduleId ? `${docsBase}/modules/${moduleId}` : docsBase,
                     };
                 }),
         )

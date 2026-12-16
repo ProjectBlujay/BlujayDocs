@@ -116,6 +116,7 @@ test('demos are read from the engine’s Demos/ folder, each linked to its docs 
         'Demos/RHI/Triangle/source/Main.cpp':
             '#include "x.h"\n// A triangle. Drawn directly. In a window.\nint main();\n',
         'Demos/Framework/Hello/source/Main.cpp': '// The smallest program.\n',
+        'Demos/Games/Blocks/source/Main.cpp': '// A small game.\n',
         'Demos/CMakeLists.txt': '',
     });
     const demos = landingDemos(engine, new Map([['Demos/Framework/Hello', 'modules/framework/index.md']]));
@@ -124,6 +125,7 @@ test('demos are read from the engine’s Demos/ folder, each linked to its docs 
         [
             ['Framework', 'Hello', 'The smallest program.', 'docs/modules/framework', 'Demos/Framework/Hello'],
             ['RHI', 'Triangle', 'A triangle. Drawn directly.', 'docs/modules/rhi', 'Demos/RHI/Triangle'],
+            ['Games', 'Blocks', 'A small game.', 'docs', 'Demos/Games/Blocks'],
         ],
     );
     assert.deepEqual(landingDemos(path.join(engine, 'missing'), new Map()), []);
