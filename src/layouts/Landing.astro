@@ -1,9 +1,12 @@
 ---
 // The landing pages' frame: the docs' theme and backdrop (src/styles/theme.css) with the landing's own styles, a glass
-// header with the logo and the tabs, and a footer with the engine commit the facts come from. Static: no script runs
-// but the one line that applies the color scheme the docs' theme picker stored.
+// header with the logo and the tabs, and a footer with the engine commit the facts come from. The one script
+// here applies the color scheme the docs' theme picker stored.
+import '@fontsource-variable/open-sans/wght.css';
+import '@fontsource-variable/source-code-pro/wght.css';
 import '../styles/theme.css';
 import '../styles/landing.css';
+import '../styles/editor.css';
 import { docsBase } from '../../scripts/lib/settings.ts';
 import { landing } from '../landing/data.ts';
 import { repositoryUrl, siteUrl } from '../landing/facts.ts';

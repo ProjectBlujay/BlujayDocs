@@ -13,8 +13,6 @@
     --landing-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --landing-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     --landing-header-height: 3.25rem;
-    /* A bold, slightly narrow face for the roadmap's step numbers, as Windows 7's captions set theirs. */
-    --landing-condensed: Bahnschrift, "Roboto Condensed", "Arial Narrow", var(--landing-font);
 }
 
 :root[data-theme="light"] {
@@ -318,6 +316,11 @@ body.landing {
     font-size: 0.9375rem;
 }
 
+/* The states are longer than a fact's name. */
+.facts.is-states div {
+    grid-template-columns: 11rem 1fr;
+}
+
 .facts dt {
     color: var(--blujay-text-quiet);
 }
@@ -411,8 +414,8 @@ body.landing {
     list-style: none;
 }
 
-.grid.is-five {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+.grid.is-areas {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
 }
 
 .grid.is-tiles {
@@ -483,12 +486,6 @@ body.landing {
     font-size: 0.875rem;
 }
 
-.landing .panel-path {
-    color: var(--blujay-text-quiet);
-    font-size: 0.8125rem;
-    overflow-wrap: anywhere;
-}
-
 /* A pillar: its panel lit along the top edge in the accent. */
 .panel.is-pillar {
     border-top: 2px solid var(--blujay-accent);
@@ -544,134 +541,65 @@ body.landing {
     align-items: start;
 }
 
+/* The Editor's panes beside their words. */
+.split.has-dock {
+    align-items: center;
+}
+
 @media (max-width: 60rem) {
     .split {
         grid-template-columns: minmax(0, 1fr);
     }
 }
 
-.landing-diagram {
-    margin: 0;
+/* The roadmap on the home page: what's built, the step in progress, wider and lit, and what's after it. ------------ */
+
+.road {
+    display: grid;
+    gap: 0.75rem;
 }
 
-/* A roadmap step's number: a small glass tile like a Windows 7 caption button, glossy and beveled, in its state's
-   color: done green, in progress the accent's blue with its glow, planned smoked glass. Opaque, so it reads over the
-   line it sits on, and the same when less transparency is asked for. ------------------------------------------- */
-
-.step-tile {
-    --step-fill: var(--blujay-tile-strip);
-    --step-edge: var(--blujay-tile-edge);
-    --step-text: var(--blujay-text-strong);
-    --step-text-shadow: var(--blujay-bevel-dark);
-    position: absolute;
-    top: 0;
-    z-index: 1;
-    box-sizing: border-box;
-    min-width: 1.9rem;
-    height: 1.25rem;
-    padding: 0 0.3rem;
-    border: 1px solid var(--step-edge);
-    border-radius: 3px;
-    background: var(--blujay-tile-gloss), var(--step-fill);
-    box-shadow:
-        inset 0 0 0 1px var(--blujay-gloss-highlight),
-        0 1px 3px var(--blujay-soft-edge);
-    color: var(--step-text);
-    font-family: var(--landing-condensed);
-    font-size: 0.78rem;
-    font-stretch: 87.5%;
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-    line-height: calc(1.25rem - 2px);
-    text-align: center;
-    text-shadow: 0 1px 1px var(--step-text-shadow);
-}
-
-.is-done > .step-tile {
-    --step-fill: var(--blujay-gloss-done);
-    --step-edge: var(--blujay-gloss-border);
-    --step-text: var(--blujay-gloss-text);
-    --step-text-shadow: var(--blujay-gloss-ring);
-}
-
-.is-in-progress > .step-tile {
-    --step-fill: var(--blujay-gloss-button);
-    --step-edge: var(--blujay-gloss-border);
-    --step-text: var(--blujay-gloss-text);
-    --step-text-shadow: var(--blujay-gloss-ring);
-    box-shadow:
-        inset 0 0 0 1px var(--blujay-gloss-highlight),
-        0 0 12px var(--blujay-glow-strong);
-    animation: landing-pulse 2.4s ease-in-out infinite;
-}
-
-@keyframes landing-pulse {
-    50% {
-        box-shadow:
-            inset 0 0 0 1px var(--blujay-gloss-highlight),
-            0 0 2px var(--blujay-glow-soft);
+@media (min-width: 60rem) {
+    .road {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
     }
 }
 
-/* The roadmap at a glance: a track of numbered tiles, the step in progress lit. ---------------------------------- */
-
-.track {
-    display: grid;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
+.road-steps {
     margin: 0;
     padding: 0;
+    font-size: 0.9375rem;
     list-style: none;
 }
 
-.track li {
-    position: relative;
-    padding-top: 1.75rem;
-    font-size: 0.75rem;
-    line-height: 1.3;
-    text-align: center;
+.panel.is-current {
+    border-color: var(--blujay-accent-strong);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 0 0 1px var(--blujay-glow-soft),
+        0 0 22px var(--blujay-glow-soft);
 }
 
-/* The line runs through the tiles' middles. */
-.track li::before {
-    content: "";
-    position: absolute;
-    top: calc(0.625rem - 1px);
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: var(--blujay-step-line);
+/* What a step has and what it still needs, side by side where there's room. */
+.step-parts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 0.5rem 2rem;
+    margin: 0;
+    font-size: 0.9375rem;
 }
 
-.track li.is-done::before {
-    background: var(--blujay-stable);
-}
-
-.track .step-tile {
-    left: 50%;
-    transform: translateX(-50%);
-}
-
-.track-label {
-    display: block;
-    padding: 0 0.2rem;
+.step-parts dt {
     color: var(--blujay-text-quiet);
-}
-
-.track li.is-in-progress .track-label {
-    color: var(--blujay-text-strong);
+    font-size: 0.8125rem;
     font-weight: 600;
 }
 
-@media (max-width: 56rem) {
-    .track {
-        grid-auto-flow: row;
-        grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
-        row-gap: 0.75rem;
-    }
+.step-parts dd {
+    margin: 0;
 }
 
-/* The roadmap: a timeline of panels, each step's tile on the line above it, by state. ----------------------------- */
+/* The roadmap's page: how far along it is, then a panel a step. --------------------------------------------------- */
 
 .progress {
     display: flex;
@@ -690,7 +618,7 @@ body.landing {
     clip-path: polygon(0 0, calc(100% - 0.4rem) 0, 100% 50%, calc(100% - 0.4rem) 100%, 0 100%);
 }
 
-.progress-part.is-done {
+.progress-part:is(.is-done, .is-built) {
     z-index: 2;
     background: linear-gradient(
         180deg,
@@ -701,63 +629,27 @@ body.landing {
     );
 }
 
-.progress-part.is-in-progress {
+.progress-part.is-current {
     z-index: 1;
     background: var(--blujay-gloss-button);
 }
 
-.legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0.75rem 0 0;
-    padding: 0;
-    list-style: none;
+.progress-part.is-started {
+    background: var(--blujay-gloss-button);
+    opacity: 0.45;
 }
 
-.timeline {
+.steps {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-    gap: 1.75rem 0.75rem;
+    gap: 0.75rem;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.timeline-step {
-    position: relative;
-    padding-top: 1.75rem;
-}
-
-/* The line runs through every step's tile, so a row of steps reads as one track. */
-.timeline-step::before {
-    content: "";
-    position: absolute;
-    top: calc(0.625rem - 1px);
-    left: -0.75rem;
-    right: 0;
-    height: 2px;
-    background: var(--blujay-step-line);
-}
-
-.timeline-step.is-done::before {
-    background: var(--blujay-stable);
-}
-
-.timeline-step .step-tile {
-    left: 0.85rem;
-}
-
-.timeline-step .panel {
-    height: 100%;
-}
-
-.timeline-step.is-in-progress .panel {
-    border-color: var(--blujay-accent-strong);
-    box-shadow:
-        inset 0 1px 0 var(--blujay-bevel-light),
-        0 0 0 1px var(--blujay-glow-soft),
-        0 0 22px var(--blujay-glow-soft);
+.step-number {
+    color: var(--blujay-text-quiet);
+    font-variant-numeric: tabular-nums;
 }
 
 .state {
@@ -772,16 +664,19 @@ body.landing {
     white-space: nowrap;
 }
 
+.panel-title .state {
+    margin-left: auto;
+}
+
 .panel-body .state {
     align-self: flex-start;
 }
 
-.state.is-done,
-.state.is-runs {
+.state:is(.is-done, .is-built, .is-runs) {
     color: var(--blujay-stable);
 }
 
-.state.is-in-progress {
+.state:is(.is-current, .is-started) {
     color: var(--blujay-link);
 }
 
@@ -836,37 +731,121 @@ body.landing {
     overflow-x: auto;
 }
 
-/* Domains: the domain's name and count beside its modules' tiles. ------------------------------------------------ */
-
-.domain {
-    display: grid;
-    grid-template-columns: 12rem minmax(0, 1fr);
-    gap: 1.25rem;
-    padding: 1.25rem 0;
-    border-top: 1px solid var(--blujay-line);
-}
-
-.domain:first-of-type {
-    border-top: 0;
-}
-
-.landing .domain h3 {
-    color: var(--blujay-text-quiet);
-    font-size: 0.8125rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-}
-
-.domain-count {
-    margin: 0.3rem 0 0;
-    color: var(--blujay-text-quiet);
-    font-size: 0.8125rem;
-}
-
-@media (max-width: 48rem) {
-    .domain {
-        grid-template-columns: 1fr;
+/* On a phone a table keeps columns wide enough to read, and scrolls sideways in its own box. */
+@media (max-width: 40rem) {
+    .matrix {
+        min-width: 38rem;
     }
+}
+
+/* The areas: a panel each, with the Editor's own icon. On the Features page two of them are wide, with a picture. ---- */
+
+.area .panel-body {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 3.4rem minmax(0, 1fr);
+    gap: 1.25rem;
+}
+
+/* The picture is bigger than its column: the icon fills a little over half of it, up and to the left, and its shadow
+   has the rest, so it falls past the column whole. */
+.landing .area-icon {
+    width: 5.5rem;
+    max-width: none;
+    height: 5.5rem;
+    margin: -0.55rem 0 -1.5rem -0.4rem;
+    pointer-events: none;
+}
+
+/* The icons are drawn for the Editor's dark panes: on a light page their pale parts need an edge. */
+:root[data-theme="light"] .area-icon {
+    filter: drop-shadow(0 0 0.6px var(--blujay-text-quiet));
+}
+
+.landing .area .area-next {
+    margin-top: 0.5rem;
+    color: var(--blujay-text-quiet);
+}
+
+.area-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.1rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    font-size: 0.875rem;
+    list-style: none;
+}
+
+.area-shot {
+    display: none;
+}
+
+@media (min-width: 72rem) {
+    .grid.is-areas {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .area.has-shot {
+        grid-column: span 2;
+    }
+
+    .area.has-shot .panel-body {
+        grid-template-columns: 3.4rem minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+
+    .area-shot {
+        display: block;
+        overflow: hidden;
+        margin: -0.65rem -0.85rem -0.8rem 0;
+    }
+
+    .area-shot img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 13rem;
+        object-fit: cover;
+        mask-image: linear-gradient(90deg, transparent, black 35%);
+    }
+}
+
+/* A component's code beside the diagram of a frame, as tall as each other: the diagram is cut to the code's height, and
+   its button shows all of it. ------------------------------------------------------------------------------------- */
+
+.sample {
+    display: grid;
+    gap: 0.75rem;
+}
+
+@media (min-width: 64rem) {
+    .sample {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* The docs' diagram buttons, with the text size and font Starlight gives them there. */
+.landing .diagram-button {
+    font-family: inherit;
+    font-size: 0.8125rem;
+}
+
+.landing .sample-diagram {
+    position: relative;
+    display: flex;
+    flex: 1 1 24rem;
+    flex-direction: column;
+    min-height: 0;
+    height: 24rem;
+    margin: 0;
+}
+
+.sample-diagram .diagram-canvas {
+    --diagram-width: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    mask-image: linear-gradient(180deg, black 75%, transparent);
 }
 
 /* The footer. ---------------------------------------------------------------------------------------------------- */
@@ -975,7 +954,21 @@ body.landing {
     display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: left top;
     border: 1px solid var(--blujay-tile-edge);
     border-radius: 3px;
     box-shadow: 0 4px 18px var(--blujay-soft-edge);
+}
+
+/* From one of these pages to another: a short fade, with the header and the backdrop the same in both. ------------- */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+::view-transition-group(root) {
+    animation-duration: 160ms;
 }

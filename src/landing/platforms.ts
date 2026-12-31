@@ -39,9 +39,12 @@ export const platformRows: readonly PlatformRow[] = [
     {
         piece: 'The Editor',
         cells: {
-            windows: { support: 'runs', text: 'Runs, on D3D12 or Vulkan' },
-            macos: { support: 'pending', text: 'Its tests pass; a run checked by hand is still to come' },
-            linux: { support: 'runs', text: 'Runs on X11' },
+            windows: {
+                support: 'pending',
+                text: 'On D3D12 or Vulkan; its tests pass, and a run checked by hand is still to come',
+            },
+            macos: { support: 'pending', text: 'On Metal; its tests pass, and a run checked by hand is still to come' },
+            linux: { support: 'pending', text: 'Has run on X11 under WSLg; a real Linux desktop is still to come' },
         },
     },
 ];

@@ -1,45 +1,51 @@
 ---
-// Features: the platforms and graphics APIs (hand-written from the engine's status file), then every module the engine
-// has today, by domain, as tiles linking its docs. The modules come from the engine when the site is synced: each
-// one's title, status and the first sentence of its page, or for a module with no page of its own, its line in
-// src/landing/summaries.ts.
-import { domains, otherDomain } from '../../scripts/lib/domains.ts';
+// Features: what the engine does by area, the platforms and graphics APIs, and a component's code beside the learn tour's
+// diagram of a frame. The areas and the platforms are hand-written (src/landing/); the code and the diagram come from
+// the engine when the site is synced. Every module is in the docs, not here.
+import { Code } from 'astro:components';
+import { domains } from '../../scripts/lib/domains.ts';
+import { docsBase } from '../../scripts/lib/settings.ts';
+import Areas from '../components/Areas.astro';
+import { areas } from '../landing/areas.ts';
 import { landing } from '../landing/data.ts';
 import { siteUrl } from '../landing/facts.ts';
 import { platformRows, platforms, supportLabel } from '../landing/platforms.ts';
-import { moduleSummaries } from '../landing/summaries.ts';
 import Landing from '../layouts/Landing.astro';
 
 const base = import.meta.env.BASE_URL;
-const groups = [...domains.map((domain) => domain.name), otherDomain]
-    .map((name) => ({ name, modules: landing.modules.filter((module) => module.domain === name) }))
-    .filter((group) => group.modules.length > 0);
+const docs = (route: string): string => siteUrl(base, `${docsBase}/${route}`);
+const built = new Set(landing.modules.map((module) => module.id));
+const groups = domains
+    .map(({ name, modules }) => ({ name, modules: modules.filter((module) => built.has(module.id)) }))
+    .filter(({ modules }) => modules.length > 0);
 ---
 
 <Landing
     title="Features"
     current="features"
-    description="What Blujay runs on, and every module it has today, by domain, with what it does and a link to its docs."
+    description="What Blujay does today, by area, what's still to come in each, and the platforms it runs on."
 >
     <section class="hero">
         <div class="hero-inner">
             <div>
                 <span class="eyebrow">Features</span>
-                <h1>What Blujay has today</h1>
+                <h1>What Blujay does today</h1>
                 <p class="landing-lead">
-                    The platforms and graphics APIs it runs on, and every module it builds now, grouped as the docs group
-                    them. Each tile says what its module does in its own docs' words, and leads to its page and its API
-                    reference.
+                    What's built in each area, what's still to come, and where to start reading. Every module behind
+                    them has its page in the docs, with its API reference.
                 </p>
+                <div class="landing-actions">
+                    <a class="button" href={docs('modules')}>All {landing.modules.length} modules</a>
+                </div>
             </div>
-            <aside class="hero-panel" aria-labelledby="counts">
-                <h2 id="counts">By domain</h2>
+            <aside class="hero-panel" aria-labelledby="modules">
+                <h2 id="modules">Its modules</h2>
                 <dl class="facts">
                     {
-                        groups.map((group) => (
+                        groups.map(({ name, modules }) => (
                             <div>
-                                <dt>{group.name}</dt>
-                                <dd>{group.modules.map((module) => module.title).join(', ')}</dd>
+                                <dt>{name}</dt>
+                                <dd>{modules.map((module) => module.title).join(', ')}</dd>
                             </div>
                         ))
                     }
@@ -48,7 +54,14 @@ const groups = [...domains.map((domain) => domain.name), otherDomain]
         </div>
     </section>
 
-    <section class="band" aria-labelledby="platforms">
+    <section class="band" aria-labelledby="areas">
+        <div class="band-inner">
+            <h2 class="sr-only" id="areas">Areas</h2>
+            <Areas areas={areas} />
+        </div>
+    </section>
+
+    <section class="band is-strip" aria-labelledby="platforms">
         <div class="band-inner">
             <div class="band-head">
                 <div>
@@ -59,7 +72,7 @@ const groups = [...domains.map((domain) => domain.name), otherDomain]
                         says so.
                     </p>
                 </div>
-                <a class="action" href={siteUrl(base, 'docs/building')}>Building Blujay</a>
+                <a class="action" href={docs('building')}>Building Blujay</a>
             </div>
             <div class="matrix-scroll">
                 <table class="matrix">
@@ -94,47 +107,70 @@ const groups = [...domains.map((domain) => domain.name), otherDomain]
         </div>
     </section>
 
-    <section class="band is-strip" aria-labelledby="modules">
-        <div class="band-inner">
-            <div class="band-head">
-                <div>
-                    <span class="eyebrow">Modules</span>
-                    <h2 id="modules">Every module, by domain</h2>
-                </div>
-                <a class="action" href={siteUrl(base, 'docs/reference/coverage')}>How much of each is documented</a>
-            </div>
-            {
-                groups.map((group) => (
-                    <div class="domain">
+    {
+        landing.sample && landing.diagram && (
+            <section class="band" aria-labelledby="code">
+                <div class="band-inner">
+                    <div class="band-head">
                         <div>
-                            <h3>{group.name}</h3>
-                            <p class="domain-count">
-                                {group.modules.length} {group.modules.length === 1 ? 'module' : 'modules'}
-                            </p>
+                            <span class="eyebrow">Inside</span>
+                            <h2 id="code">What you write, and what runs it</h2>
                         </div>
-                        <ul class="grid is-tiles">
-                            {group.modules.map((module) => (
-                                <li class="panel">
-                                    <h4 class="panel-title">
-                                        {module.title}
-                                        {module.status && (
-                                            <span class={`status-badge status-${module.status.toLowerCase()}`}>
-                                                {module.status}
-                                            </span>
-                                        )}
-                                    </h4>
-                                    <div class="panel-body">
-                                        <p>{moduleSummaries[module.id] ?? module.summary}</p>
-                                        <a class="panel-link action" href={siteUrl(base, module.route)}>
-                                            {module.title} in the docs
-                                        </a>
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
                     </div>
-                ))
-            }
-        </div>
-    </section>
+                    <div class="sample">
+                        <div class="panel">
+                            <h3 class="panel-title">A component with code</h3>
+                            <div class="panel-body">
+                                <p>
+                                    From a demo the engine's tests build. The markup makes the component and its interval
+                                    known at run time.
+                                </p>
+                                <figure class="code">
+                                    <figcaption>{landing.sample.file}</figcaption>
+                                    <Code
+                                        code={landing.sample.code}
+                                        lang="cpp"
+                                        themes={{ light: 'github-light', dark: 'github-dark' }}
+                                        defaultColor={false}
+                                    />
+                                </figure>
+                                <a class="panel-link action" href={docs('modules/world/guides/write-an-actor')}>
+                                    Write an actor, step by step
+                                </a>
+                            </div>
+                        </div>
+                        <div class="panel">
+                            <h3 class="panel-title">One frame, end to end</h3>
+                            <div class="panel-body">
+                                <p>The modules a frame of the Editor passes through, from the OS's entry point to pixels.</p>
+                                <figure
+                                    class="diagram sample-diagram"
+                                    data-diagram
+                                    role="group"
+                                    aria-label={landing.diagram.label}
+                                    style={`--diagram-width: ${landing.diagram.width}px; --diagram-height: ${landing.diagram.height}px`}
+                                >
+                                    <div class="diagram-canvas" set:html={landing.diagram.svg} />
+                                    <figcaption class="diagram-toolbar">
+                                        <button type="button" class="diagram-button" data-diagram-expand hidden>
+                                            See all of it
+                                        </button>
+                                    </figcaption>
+                                </figure>
+                                <a class="panel-link action" href={siteUrl(base, landing.diagram.route)}>
+                                    Take the tour
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        )
+    }
 </Landing>
+
+<script>
+    import { setupDiagramViewers } from '../diagram-viewer.ts';
+
+    setupDiagramViewers(document);
+</script>

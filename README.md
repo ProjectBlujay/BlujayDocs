@@ -175,7 +175,7 @@ life: pan with a drag, zoom with the wheel, a pinch or the buttons, Reset to fit
 ## The look
 
 `src/styles/theme.css`: dark first, dense like a DCC editor's chrome, with glass (translucent, blurred, a light top
-edge) on the header, the page banner, the home page's tiles and cards, the search box, code-block headers and
+edge) on the header, the page banner, the docs home's tiles and cards, the search box, code-block headers and
 callouts; body text, tables and code stay solid. The custom properties at its top drive all of it, in both schemes.
 Glass falls back to solid panels without `backdrop-filter` and under `prefers-reduced-transparency`, and nothing
 moves under `prefers-reduced-motion`. The "On this page" column is `--blujay-toc-width` wide, and text, code, tables
@@ -188,35 +188,58 @@ pages whole at 1600 and 1920 px and a phone's width.
 ## The landing pages
 
 Astro pages of their own (`src/pages/`, on `src/layouts/Landing.astro`, styled by `src/styles/landing.css`), with no
-sidebar: a glass header with the tabs (Home, Features, Roadmap, Demos, Docs) and the GitHub link, full-width bands, and
-the docs' theme tokens, glass, backdrop and motion rules, reduced motion and transparency included. They are static;
-the theme follows the docs' choice (`starlight-theme` in local storage).
+sidebar: a glass header with the tabs (Home, Features, Roadmap, Demos, Docs) and the GitHub link, and full-width bands.
+They're the docs' family: the same fonts, tokens, backdrop, glass, bevels, gloss and motion rules, reduced motion and
+transparency included. The theme follows the docs' choice (`starlight-theme` in local storage).
 
-- **Home**: the name and logo, what Blujay is, the facts at a glance, five pillars, a demo's code beside the learn
-  tour's frame diagram, the roadmap as a track, and three demos.
-- **Features**: the platforms and graphics APIs as a matrix, then every module by domain as tiles linking its docs.
-- **Roadmap**: the first playable milestone's steps as a timeline, each done, in progress or planned as the engine's
-  roadmap page says.
-- **Demos**: every demo by module, with what it shows, its picture when it draws something, its first lines and the
-  docs page that quotes it.
+**Keep them close to the docs.** What a page says sits in panels: dark, with a title strip like a Houdini pane's, which
+lights with its edge under the pointer. A program's picture sits in a panel too, in a thin border. Before adding an
+effect, a font or a decoration, ask what it tells the reader: a panel earns its place by what it says.
 
-The demos' pictures (`src/assets/demos/`, committed) are real captures of their own windows, never the desktop:
-`npm run capture-demos` (`scripts/capture-demos.ts` and `capture-window.ps1`) runs each demo from the engine's
-`build/windows-debug/bin`, copies its window with `PrintWindow` and `PW_RENDERFULLCONTENT`, and saves it as WebP.
-SystemMonitor runs in a Windows Terminal window of its own, and only its header and CPU panel are kept, since its
-process list shows the machine's processes. The Application demos open empty windows, so they have none. The demos'
-windows open on screen while it runs, and Triangle and DebugOverlay use the GPU: run it when no GPU tests are.
+The home page's dock (`src/components/EditorDock.astro`, `src/styles/editor.css`) is the engine's own interface, in its
+exact colors and shapes, and it works: the DebugOverlay demo redrawn on a canvas with its Scene pane
+(`src/landing/triangle-ring.ts`), and a real start of the Editor in its Log pane (`src/landing/editor-log.ts`). It has no
+control that doesn't work, and the page says it's a redraw, since the engine doesn't build for the web yet: once it does,
+the real demo takes its place. When the demo or the look changes in the engine, change it here. Open Sans and Source Code
+Pro are for it alone.
+
+The areas' icons (`src/assets/icons/`, 192 px) are the engine's own scenes from its icon tool, rendered for the site
+with the camera further back: the tool fits an icon tightly for the Editor's toolbars, which cuts its shadow off. In a
+copy of the tool's `RenderIcons.py`, set `SIZE` to 512 and in `fit` the zoom to .56 and the shifts to .36 and .60, and
+pass each render through `MakeIcons.finish`, which fades the shadow out before the edge, with its `1 + .8 * shadow`
+(darker, for a toolbar) made `1 - .15 * shadow`.
+
+- **Home**: what Blujay is beside its facts at a glance, the dock, six areas of what it does, where the road to a first
+  playable game stands, and three demos.
+- **Features**: what it does by area, with what's still to come and where its docs start; then the platforms and
+  graphics APIs, and a component's code beside the learn tour's frame diagram, which opens in the docs' viewer. An area
+  is something a person making a game would look for, never one module, so the page keeps its size as modules are added:
+  the docs list every module.
+- **Roadmap**: how far along the first playable milestone is, then a panel for each of its steps with its state, what's
+  built and what's left, as the engine's roadmap page says.
+- **Demos**: the demos with something to look at, a panel each with its picture, then the small examples in a table by
+  module, each with what it shows and the docs page that quotes it. A demo whose main file has no opening comment isn't
+  shown.
+
+The pictures (`src/assets/demos/`, committed) are real captures of the programs' own windows, never the desktop:
+`npm run capture-demos` (`scripts/capture-demos.ts` and `capture-window.ps1`) runs each program from the engine's
+`build/windows-debug/bin` (`BLUJAY_ENGINE` names another checkout), copies what it draws, without the title bar, with
+`PrintWindow` and `PW_RENDERFULLCONTENT`, and saves it as WebP; names after it (`-- Editor Walkabout`) take those
+alone. SystemMonitor runs in a Windows Terminal window of its own, and only its header and CPU panel are kept, since its
+process list shows the machine's processes. The Application demos open empty windows, so they have none. BlockMiner has
+none on purpose: don't add one. The windows open on screen while it runs, and all but
+SystemMonitor use the GPU: run it under the engine's GPU lock (`Tests/scripts/GpuLock.sh`).
 
 Every claim comes from the engine's files. **Generated** at sync (`scripts/sync/landing.ts`, into
 `.cache/landing.json`, read through `src/landing/data.ts`): the modules (title, domain, status, summary, docs link),
-the demos (from `Demos/*/*/source/Main.cpp`: the first comment for what each shows, the first marked region or else
-`main` for its code, the docs page with the most `<!-- example:` markers for its link), the home page's code sample
-(`Demos/Application/MinimalWindow`'s `minimal-window` region), the frame diagram from the first learn tour, the engine
+the demos (from `Demos/*/*/source/Main.cpp`: the first comment for what each shows, the docs page with the most
+`<!-- example:` markers for its link), the Features page's code sample
+(`Demos/World/WriteAnActor`'s `component` region), the frame diagram from the first learn tour, the engine
 commit, and each roadmap step's state, from the State column of the milestone table in the engine's `docs/roadmap.md`
-(`scripts/sync/roadmap.ts`: "Done" or "Built" is done, "In progress" in progress, "Planned" planned; the sync warns on
-any other state, or when the table's steps and the site's don't match in number). **Hand-written** from the engine's
+(`scripts/sync/roadmap.ts`: "Done" is done, "Built" built with checks to come, "In progress" the current step when it's
+the first, else started, "Planned" planned; the sync warns on any other state, or when the table's steps and the site's don't match in number). **Hand-written** from the engine's
 `ai/reference/status.md`, `ai/CAPABILITY-MAP.md` and `ai/drafts/first-playable.md`, so check them when those change:
-the home page's pillars and facts at a glance (`src/pages/index.astro`), the roadmap steps' words
+what each area does and what's to come (`src/landing/areas.ts`), the home page's words, the roadmap steps' words
 (`scripts/sync/roadmap.ts`, one per row of the milestone table, in its order) and the platform matrix
 (`src/landing/platforms.ts`). No download button, no license and no numbers the engine's files don't state: nothing is
 released, and the repository has no license.

@@ -4,7 +4,7 @@
 // open their windows on screen while it runs, and those on the GPU share it with the engine's GPU tests: run it when
 // none are running.
 //
-//     node scripts/capture-demos.ts
+//     node scripts/capture-demos.ts [name ...]     all of them, or the ones named
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -22,23 +22,51 @@ interface Capture {
     readonly waitMs: number;
     /** For a console program, the title of the Windows Terminal window it runs in. */
     readonly terminal?: string;
+    /** The program's arguments. */
+    readonly args?: string;
+    /** The size to give its window before the picture, in pixels: "width,height". A terminal always gets one. */
+    readonly frame?: string;
+    /** The part of the picture to keep, in pixels, or all of it. */
+    readonly keep?: { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
 }
 
-// The demos whose windows show something; the Application demos open empty windows.
+// A large window's frame in pixels: a 16:9 view and its title bar.
+const largeFrame = '1920,1127';
+// The programs whose windows show something, the Editor among them; the Application demos open empty windows.
 const captures: readonly Capture[] = [
+    // Kept to above the log's line that names the settings folder, which is in the user's own. Look before committing it.
+    {
+        name: 'Editor',
+        program: 'Editor.exe',
+        waitMs: 9000,
+        frame: largeFrame,
+        keep: { left: 0, top: 0, width: 1918, height: 984 },
+    },
+    // Twelve seconds into its route it looks across the arena.
+    { name: 'Walkabout', program: 'Walkabout.exe', waitMs: 12000, args: '--route', frame: largeFrame },
     { name: 'Triangle', program: 'Triangle.exe', waitMs: 2500 },
     { name: 'DebugOverlay', program: 'BluImGuiDebugOverlay.exe', waitMs: 3000 },
     // Six minutes: it samples once a second, two samples a graph column, and the CPU graph is about 150 columns wide
-    // in the frame below. Its process list shows what the machine it ran on was running.
-    { name: 'SystemMonitor', program: 'SystemMonitor.exe', waitMs: 360000, terminal: 'BlujaySystemMonitor' },
+    // in the frame below. Only its header and CPU panel are kept: its process list shows what the machine is running.
+    {
+        name: 'SystemMonitor',
+        program: 'SystemMonitor.exe',
+        waitMs: 360000,
+        terminal: 'BlujaySystemMonitor',
+        keep: { left: 0, top: 33, width: 1905, height: 442 },
+    },
 ];
-const widest = 1280;
-// A terminal's frame in pixels: the windowed demos' 1280 by 751 (a 16:9 view and its title bar) at one and a half
-// times, so its picture scales down to theirs exactly.
-const terminalFrame = '1920,1127';
+const widest = 1920;
 
-async function captureDemos(engineRoot: string, siteRoot: string): Promise<Result<RunReport>> {
+async function captureDemos(
+    engineRoot: string,
+    siteRoot: string,
+    names: readonly string[],
+): Promise<Result<RunReport>> {
     if (process.platform !== 'win32') return fail('The demos are captured on Windows, where the engine builds them.');
+
+    const unknown = names.filter((name) => !captures.some((capture) => capture.name === name));
+    if (unknown.length > 0) return fail(`No capture is named ${unknown.join(', ')}.`);
 
     const bin = path.join(engineRoot, 'build', process.env.BLUJAY_PRESET ?? 'windows-debug', 'bin');
     const output = path.join(siteRoot, 'src', 'assets', 'demos');
@@ -47,7 +75,7 @@ async function captureDemos(engineRoot: string, siteRoot: string): Promise<Resul
     const summary: string[] = [];
     const warnings: string[] = [];
     try {
-        for (const capture of captures) {
+        for (const capture of captures.filter((each) => names.length === 0 || names.includes(each.name))) {
             const program = path.join(bin, capture.program);
             if (!existsSync(program)) {
                 warnings.push(`${capture.name}: no ${program}; build the engine's demos first.`);
@@ -69,7 +97,9 @@ async function captureDemos(engineRoot: string, siteRoot: string): Promise<Resul
                     png,
                     '-WaitMs',
                     String(capture.waitMs),
-                    ...(capture.terminal ? ['-Terminal', capture.terminal, '-Frame', terminalFrame] : []),
+                    ...(capture.terminal ? ['-Terminal', capture.terminal] : []),
+                    ...(capture.terminal || capture.frame ? ['-Frame', capture.frame ?? largeFrame] : []),
+                    ...(capture.args ? [`-Arguments:${capture.args}`] : []),
                 ],
                 { encoding: 'utf8' },
             );
@@ -79,7 +109,8 @@ async function captureDemos(engineRoot: string, siteRoot: string): Promise<Resul
             }
 
             const file = path.join(output, `${capture.name}.webp`);
-            await sharp(png).resize({ width: widest, withoutEnlargement: true }).webp({ quality: 86 }).toFile(file);
+            const picture = capture.keep ? sharp(png).extract(capture.keep) : sharp(png);
+            await picture.resize({ width: widest, withoutEnlargement: true }).webp({ quality: 86 }).toFile(file);
             summary.push(path.relative(siteRoot, file));
         }
     } finally {
@@ -90,4 +121,4 @@ async function captureDemos(engineRoot: string, siteRoot: string): Promise<Resul
 }
 
 const settings = readSettings();
-finishRun(await captureDemos(settings.engineRoot, settings.siteRoot));
+finishRun(await captureDemos(settings.engineRoot, settings.siteRoot, process.argv.slice(2)));

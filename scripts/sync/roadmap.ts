@@ -3,8 +3,11 @@
 // site is synced. So a step's state follows the engine's docs, and only a new or changed step needs an edit here.
 import { fenceRoles } from '../lib/fences.ts';
 
-/** Where a step stands. */
-export type StepState = 'done' | 'in-progress' | 'planned';
+/**
+ * Where a step stands: done; built, with checks still to come; the current one, which the work is on; started, with
+ * parts of it built ahead of its turn; or planned.
+ */
+export type StepState = 'done' | 'built' | 'current' | 'started' | 'planned';
 
 /** A step's words, which this file writes for the landing pages. */
 export interface RoadmapWords {
@@ -12,9 +15,11 @@ export interface RoadmapWords {
     readonly detail: string;
 }
 
-/** A step on the way to the first playable game, with its state. */
+/** A step on the way to the first playable game, with its state, and what the page says is built and left, if it does. */
 export interface RoadmapStep extends RoadmapWords {
     readonly state: StepState;
+    readonly built?: string;
+    readonly left?: string;
 }
 
 /** The engine's roadmap page, from its docs folder. */
@@ -27,7 +32,7 @@ export const roadmapWords: readonly RoadmapWords[] = [
         detail: "The renderer's scene, render graph and raster renderer, drawn in the Editor.",
     },
     {
-        title: 'A lit scene',
+        title: 'Lit scene',
         detail:
             'One sun with its cascaded and contact shadows, the sky’s ambient light, a physically based material, ' +
             'automatic exposure and the tone curve.',
@@ -41,7 +46,7 @@ export const roadmapWords: readonly RoadmapWords[] = [
         detail: 'The project file, typed assets as text, glTF import and a minimal content browser.',
     },
     {
-        title: 'The world and Play in the Editor',
+        title: 'World and Play',
         detail: 'Entities and components, transforms and levels saved as text; the game played in a process of its own.',
     },
     {
@@ -53,9 +58,9 @@ export const roadmapWords: readonly RoadmapWords[] = [
         detail: 'Rigid bodies, shapes, queries and a character controller on Jolt, behind the engine’s interface.',
     },
     {
-        title: 'A C++ game module',
+        title: 'Gameplay',
         detail:
-            'Attributes, abilities and effects, an inventory with pickups, target dummies, and a round with a score ' +
+            'A C++ game module with attributes, abilities and effects, an inventory, pickups, target dummies and a round with a score ' +
             'and a timer.',
     },
     {
@@ -72,20 +77,30 @@ export const roadmapWords: readonly RoadmapWords[] = [
     },
 ];
 
-// The marks the engine's docs give a state, which win over the words after them ("🚧 Built, but not checked yet").
-const markStates: Readonly<Record<string, StepState>> = { '✅': 'done', '🚧': 'in-progress', '📋': 'planned' };
+// The marks the engine's docs give a state, which win over the words after them.
+const markStates: Readonly<Record<string, StepState>> = { '✅': 'done', '🚧': 'started', '📋': 'planned' };
 
-/** A State cell's state by its mark ("✅ Built: ...", "🚧 The mixer is built"), or by its first word without one. */
+/**
+ * A State cell's state by its mark ("✅ Built: ...", "🚧 The mixer is built"), or by its first word without one. A
+ * step in progress whose first word is "Built" has only its checks left ("🚧 Built, its GPU runs still to come").
+ */
 export function stateOfCell(cell: string): StepState | undefined {
-    const marked = markStates[[...cell.trim()][0] ?? ''];
-    if (marked) return marked;
-
     const words = cell.replace(/^[^A-Za-z]+/, '').toLowerCase();
+    const marked = markStates[[...cell.trim()][0] ?? ''];
+    if (marked) return marked === 'started' && /^built\b/.test(words) ? 'built' : marked;
+
     if (/^(done|built)\b/.test(words)) return 'done';
-    if (/^(in progress|building|started)\b/.test(words)) return 'in-progress';
+    if (/^(in progress|building|started)\b/.test(words)) return 'started';
     if (/^planned\b/.test(words)) return 'planned';
 
     return undefined;
+}
+
+/** What a State cell says is built and what's planned ("🚧 The mixer is built; sound files are planned"), or nothing. */
+export function partsOfCell(cell: string): { readonly built?: string; readonly left?: string } {
+    const parts = /^[^A-Za-z]*(.+) (?:is|are) built(, [^;]+)?; (.+) (?:is|are) planned\.?$/.exec(cell.trim());
+    const [, built, limit = '', left] = parts ?? [];
+    return built && left ? { built: `${built}${limit}`, left } : {};
 }
 
 function cellsOf(line: string): string[] {
@@ -144,15 +159,22 @@ export function roadmapSteps(markdown: string | undefined): {
         );
     }
 
-    const steps = roadmapWords.map((words, index) => {
+    const steps = roadmapWords.map((words, index): RoadmapStep => {
         const cell = cells.get(index + 1);
         const state = cell === undefined ? undefined : stateOfCell(cell);
         if (cell !== undefined && state === undefined) {
             warnings.push(`The roadmap's step ${index + 1} has a state the site doesn't know: "${cell.slice(0, 40)}".`);
         }
 
-        return { ...words, state: state ?? 'planned' };
+        return { ...words, state: state ?? 'planned', ...partsOfCell(cell ?? '') };
     });
 
-    return { steps, warnings };
+    // The engine takes the steps in order, so the work is on the first one that isn't built, if it has begun.
+    const next = steps.findIndex((step) => step.state !== 'done' && step.state !== 'built');
+    return {
+        steps: steps.map((step, index) =>
+            index === next && step.state === 'started' ? { ...step, state: 'current' } : step,
+        ),
+        warnings,
+    };
 }

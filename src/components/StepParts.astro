@@ -1,0 +1,30 @@
+---
+// What a roadmap step has and what it still needs, from the engine's roadmap page; what it is, when that says neither.
+import type { RoadmapStep } from '../../scripts/sync/roadmap.ts';
+
+interface Props {
+    readonly step: RoadmapStep;
+}
+
+const { step } = Astro.props;
+// A part as a sentence; a name such as glTF keeps its own capitals.
+const sentence = (words: string): string =>
+    /^\w*[A-Z]/.test(words) ? `${words}.` : `${words.charAt(0).toUpperCase()}${words.slice(1)}.`;
+---
+
+{
+    step.built && step.left ? (
+        <dl class="step-parts">
+            <div>
+                <dt>Built</dt>
+                <dd>{sentence(step.built)}</dd>
+            </div>
+            <div>
+                <dt>Still to come</dt>
+                <dd>{sentence(step.left)}</dd>
+            </div>
+        </dl>
+    ) : (
+        <p>{step.detail}</p>
+    )
+}

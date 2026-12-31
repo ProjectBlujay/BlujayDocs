@@ -1,10 +1,11 @@
 ---
-// The roadmap: the order of work to the first playable milestone as a timeline, each step marked done, in progress or
-// planned (its state from the engine's roadmap page, through the sync), with how far along it is.
+// The roadmap: the order of work to the first playable milestone, a panel a step with its state, what's built and
+// what's left, all from the engine's roadmap page through the sync, and how far along it is.
 import { docsBase } from '../../scripts/lib/settings.ts';
+import StepParts from '../components/StepParts.astro';
 import { landing } from '../landing/data.ts';
 import { siteUrl } from '../landing/facts.ts';
-import { milestone, stateCounts, stateLabel, stepNumber } from '../landing/roadmap.ts';
+import { milestone, stateCounts, stateLabel } from '../landing/roadmap.ts';
 import Landing from '../layouts/Landing.astro';
 
 const base = import.meta.env.BASE_URL;
@@ -26,7 +27,7 @@ const counts = stateCounts(roadmap);
             </div>
             <aside class="hero-panel" aria-labelledby="where">
                 <h2 id="where">Where it stands</h2>
-                <dl class="facts">
+                <dl class="facts is-states">
                     {
                         counts.map(([state, count]) => (
                             <div>
@@ -53,19 +54,17 @@ const counts = stateCounts(roadmap);
 
     <section class="band" aria-label="The steps, in order">
         <div class="band-inner">
-            <ol class="timeline">
+            <ol class="steps">
                 {
                     roadmap.map((step, index) => (
-                        <li class={`timeline-step is-${step.state}`}>
-                            <span class="step-tile" aria-hidden="true">
-                                {stepNumber(index)}
-                            </span>
-                            <div class="panel">
-                                <h2 class="panel-title">{step.title}</h2>
-                                <div class="panel-body">
-                                    <span class={`state is-${step.state}`}>{stateLabel(step.state)}</span>
-                                    <p>{step.detail}</p>
-                                </div>
+                        <li class:list={['panel', { 'is-current': step.state === 'current' }]}>
+                            <h2 class="panel-title">
+                                <span class="step-number">{index + 1}</span>
+                                {step.title}
+                                <span class={`state is-${step.state}`}>{stateLabel(step.state)}</span>
+                            </h2>
+                            <div class="panel-body">
+                                <StepParts step={step} />
                             </div>
                         </li>
                     ))

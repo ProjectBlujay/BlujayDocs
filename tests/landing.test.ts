@@ -1,13 +1,13 @@
-// The landing pages' facts: what a demo says it shows, the code region the home page quotes, which docs page quotes a
+// The landing pages' facts: what a demo says it shows, the code region the Features page quotes, which docs page quotes a
 // demo, the modules by domain, the facts read back safely, URLs under the site's base, and the roadmap's states.
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { placementOfId } from '../scripts/lib/domains.ts';
 import type { IndexedModule } from '../scripts/lib/site-index.ts';
 import {
     demoDescription,
-    demoExcerpt,
     docsRoute,
     firstSentences,
     landingDemos,
@@ -15,11 +15,11 @@ import {
     quotingPages,
     regionOf,
 } from '../scripts/sync/landing.ts';
-import { roadmapSteps, roadmapWords, stateCells, stateOfCell } from '../scripts/sync/roadmap.ts';
+import { partsOfCell, roadmapSteps, roadmapWords, stateCells, stateOfCell } from '../scripts/sync/roadmap.ts';
+import { areas } from '../src/landing/areas.ts';
 import { landingDataOf, noFacts, siteUrl } from '../src/landing/facts.ts';
 import { platformRows, platforms, supportLabel } from '../src/landing/platforms.ts';
-import { stateCounts, stateLabel, stepNumber } from '../src/landing/roadmap.ts';
-import { moduleSummaries } from '../src/landing/summaries.ts';
+import { currentStep, stateCounts, stateLabel } from '../src/landing/roadmap.ts';
 import { temporaryFolder, writeFiles } from './helpers.ts';
 
 test('a demo says what it shows in its first comment at the left edge, region markers and doc comments aside', () => {
@@ -67,6 +67,7 @@ test('a demo is linked from the docs page that quotes it most, ties to the first
             ],
             ['modules/b/index.md', '<!-- example: Demos/B/Two/source/Main.cpp#z -->'],
             ['learn/tour.md', '<!-- example: Demos/B/Two/source/Main.cpp#w -->'],
+            ['contributing/README.md', '<!-- example: Demos/B/Two/source/Main.cpp#z -->'],
         ]),
     );
     assert.equal(quotes.get('Demos/A/One'), 'modules/a/guides/two.md');
@@ -121,11 +122,11 @@ test('demos are read from the engine’s Demos/ folder, each linked to its docs 
     });
     const demos = landingDemos(engine, new Map([['Demos/Framework/Hello', 'modules/framework/index.md']]));
     assert.deepEqual(
-        demos.map((demo) => [demo.module, demo.name, demo.summary, demo.route, demo.folder]),
+        demos.map((demo) => [demo.module, demo.name, demo.summary, demo.route]),
         [
-            ['Framework', 'Hello', 'The smallest program.', 'docs/modules/framework', 'Demos/Framework/Hello'],
-            ['RHI', 'Triangle', 'A triangle. Drawn directly.', 'docs/modules/rhi', 'Demos/RHI/Triangle'],
-            ['Games', 'Blocks', 'A small game.', 'docs', 'Demos/Games/Blocks'],
+            ['Framework', 'Hello', 'The smallest program.', 'docs/modules/framework'],
+            ['RHI', 'Triangle', 'A triangle. Drawn directly.', 'docs/modules/rhi'],
+            ['Games', 'Blocks', 'A small game.', 'docs'],
         ],
     );
     assert.deepEqual(landingDemos(path.join(engine, 'missing'), new Map()), []);
@@ -155,9 +156,9 @@ function roadmapPage(states: readonly string[]): string {
 test("a State cell's state is its first word after any emoji", () => {
     assert.equal(stateOfCell('✅ Done'), 'done');
     assert.equal(stateOfCell('✅ Built: the Editor shows it, with the MSVC build'), 'done');
-    assert.equal(stateOfCell('🚧 In progress'), 'in-progress');
-    assert.equal(stateOfCell('🚧 Built, its GPU runs still to come'), 'in-progress');
-    assert.equal(stateOfCell('🚧 The mixer is built; sound files are planned'), 'in-progress');
+    assert.equal(stateOfCell('🚧 In progress'), 'started');
+    assert.equal(stateOfCell('🚧 Built, its GPU runs still to come'), 'built');
+    assert.equal(stateOfCell('🚧 The mixer is built; sound files are planned'), 'started');
     assert.equal(stateOfCell('Built'), 'done');
     assert.equal(stateOfCell('📋 Planned'), 'planned');
     assert.equal(stateOfCell('❓ Maybe'), undefined);
@@ -185,7 +186,7 @@ test("the roadmap's steps take their states from the page, and warn on a missing
     assert.deepEqual(matched.warnings, []);
     assert.deepEqual(
         matched.steps.map((step) => step.state),
-        roadmapWords.map((_, index) => (index === 0 ? 'done' : index === 1 ? 'in-progress' : 'planned')),
+        roadmapWords.map((_, index) => (index === 0 ? 'done' : index === 1 ? 'current' : 'planned')),
     );
     assert.equal(matched.steps[0]?.title, roadmapWords[0]?.title);
 
@@ -203,29 +204,29 @@ test("the roadmap's steps take their states from the page, and warn on a missing
     );
 });
 
-test('the roadmap counts its steps by state, and names each state', () => {
-    const roadmap = roadmapSteps(roadmapPage(roadmapWords.map(() => '📋 Planned'))).steps;
-    const counts = stateCounts(roadmap);
-    assert.deepEqual(
-        counts.map(([state]) => state),
-        ['done', 'in-progress', 'planned'],
-    );
-    assert.equal(
-        counts.reduce((sum, [, count]) => sum + count, 0),
-        roadmap.length,
-    );
-    assert.equal(stateLabel('in-progress'), 'In progress');
-    assert.equal(stepNumber(0), '01');
-    assert.equal(stepNumber(11), '12');
+test("a State cell's built and planned parts are told apart, and any other sentence gives neither", () => {
+    assert.deepEqual(partsOfCell('🚧 Actions and remaps are built, for the keyboard and mouse; gamepads are planned'), {
+        built: 'Actions and remaps, for the keyboard and mouse',
+        left: 'gamepads',
+    });
+    assert.deepEqual(partsOfCell('🚧 A game can draw its UI; its own screens come with it'), {});
+    assert.deepEqual(partsOfCell('📋 Planned'), {});
 });
 
-test('a demo quotes its first region, or else its main, without includes, cut after a few lines', () => {
-    const region = '#include "A.h"\n// [setup]\n    auto a = 1;\n    auto b = 2;\n// [/setup]\nint main() {}\n';
-    assert.equal(demoExcerpt(region, 12), 'auto a = 1;\nauto b = 2;');
-    const main = '#include "A.h"\n\n// What it shows.\nauto Blu::Main(int count) -> int\n{\n    return 0;\n}\n';
-    assert.equal(demoExcerpt(main, 12), 'auto Blu::Main(int count) -> int\n{\n    return 0;\n}');
-    assert.equal(demoExcerpt(main, 2), 'auto Blu::Main(int count) -> int\n{\n// ...');
-    assert.equal(demoExcerpt('#include "A.h"\nstatic int x;\n', 12), '');
+test('the current step is the first one that is not built, and only it is in progress', () => {
+    const cells = ['✅ Done', '🚧 Built, its checks to come', '🚧 Begun', '🚧 Begun too'];
+    const { steps } = roadmapSteps(roadmapPage(roadmapWords.map((_, index) => cells[index] ?? '📋 Planned')));
+    assert.deepEqual(
+        steps.slice(0, 5).map((step) => step.state),
+        ['done', 'built', 'current', 'started', 'planned'],
+    );
+    assert.deepEqual(currentStep(steps), { number: 3, step: steps[2] });
+    assert.deepEqual(stateCounts(steps.slice(0, 2)), [
+        ['done', 1],
+        ['built', 1],
+    ]);
+    assert.equal(currentStep(roadmapSteps(roadmapPage(roadmapWords.map(() => '✅ Done'))).steps), undefined);
+    assert.equal(stateLabel('current'), 'In progress');
 });
 
 test('every platform has a cell in every row of the matrix, and every support level a label', () => {
@@ -235,9 +236,13 @@ test('every platform has a cell in every row of the matrix, and every support le
     for (const support of ['runs', 'pending', 'planned', 'none'] as const) assert.ok(supportLabel(support));
 });
 
-test('every hand-written module summary names a module of the domain table, in one sentence', () => {
-    for (const [id, summary] of Object.entries(moduleSummaries)) {
-        assert.ok(placementOfId(id), id);
-        assert.match(summary, /^[^.]+\.$/, id);
+test('every area has its icon, and leads to modules of the domain table', () => {
+    for (const area of areas) {
+        assert.ok(
+            existsSync(path.join(import.meta.dirname, '..', 'src', 'assets', 'icons', `${area.icon}.png`)),
+            area.icon,
+        );
+        assert.ok(area.links.length > 0, area.title);
+        for (const link of area.links) assert.ok(placementOfId(link.module), link.module);
     }
 });

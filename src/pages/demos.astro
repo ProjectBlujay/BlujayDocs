@@ -1,22 +1,32 @@
 ---
-// Demos: every program under the engine's Demos/ folder, by module, each with what its own opening comment says it
-// shows, a few lines of its code, and the docs page that quotes it. All of it comes from the engine when the site is
-// synced.
-import { Image } from 'astro:assets';
-import { Code } from 'astro:components';
-import { captureAlt, captureOf } from '../landing/captures.ts';
+// Demos: the programs with something to look at, a panel each with its picture, then the small examples in a table, by
+// module, each with what its own opening comment says it shows and the docs page that quotes it. All but the
+// pictures' order comes from the engine when the site is synced.
+import { docsBase } from '../../scripts/lib/settings.ts';
+import { firstSentences } from '../../scripts/sync/landing.ts';
+import Capture from '../components/Capture.astro';
+import { captureOf } from '../landing/captures.ts';
 import { landing } from '../landing/data.ts';
 import { siteUrl } from '../landing/facts.ts';
 import Landing from '../layouts/Landing.astro';
 
 const base = import.meta.env.BASE_URL;
-const modules = [...new Set(landing.demos.map((demo) => demo.module))];
+// The best to look at first; a demo with a picture that isn't named here comes after them.
+const order = ['Walkabout', 'SystemMonitor', 'DebugOverlay', 'Triangle'];
+const rank = (name: string): number => (order.includes(name) ? order.indexOf(name) : order.length);
+// A demo whose main file says nothing about itself has nothing to show here yet.
+const described = landing.demos.filter((demo) => demo.summary);
+const pictured = described.filter((demo) => captureOf(demo.name)).sort((a, b) => rank(a.name) - rank(b.name));
+const examples = described.filter((demo) => !captureOf(demo.name));
+// A name may wrap between its words, so a phone's narrow column doesn't cut one in half.
+const breakable = (name: string): string => name.replace(/(?<=[a-z])(?=[A-Z])/g, '<wbr>');
+const modules = [...new Set(examples.map((demo) => demo.module))];
 ---
 
 <Landing
     title="Demos"
     current="demos"
-    description="The demo programs in Blujay's repository, what each shows, its code, and the docs that walk through it."
+    description="The demo programs in Blujay's repository: what each shows, a picture of those that draw, and the docs that walk through it."
 >
     <section class="hero">
         <div class="hero-inner">
@@ -24,24 +34,23 @@ const modules = [...new Set(landing.demos.map((demo) => demo.module))];
                 <span class="eyebrow">Demos</span>
                 <h1>Programs that show it working</h1>
                 <p class="landing-lead">
-                    Small programs that each show one thing, on the engine's public headers alone. The docs quote them,
-                    and the engine's tests build every one, so an example that stops compiling breaks the build. Each
-                    says what it shows in its own first comment, quoted here with a few of its lines.
+                    Programs in the engine's repository, on its public headers alone. The docs quote them, and the
+                    engine's tests build every one, so an example that stops compiling breaks the build.
                 </p>
                 <div class="landing-actions">
-                    <a class="action" href={siteUrl(base, 'docs/building')}>Build them</a>
-                    <a class="action" href={siteUrl(base, 'docs/contributing/testing')}>How the tests run them</a>
+                    <a class="button is-primary" href={siteUrl(base, `${docsBase}/building`)}>Build them</a>
+                    <a class="button" href={siteUrl(base, `${docsBase}/contributing/testing`)}>How the tests run them</a>
                 </div>
             </div>
             <aside class="hero-panel" aria-labelledby="by-module">
-                <h2 id="by-module">By module</h2>
+                <h2 id="by-module">Small examples by module</h2>
                 <dl class="facts">
                     {
                         modules.map((module) => (
                             <div>
                                 <dt>{module}</dt>
                                 <dd>
-                                    {landing.demos
+                                    {examples
                                         .filter((demo) => demo.module === module)
                                         .map((demo) => demo.name)
                                         .join(', ')}
@@ -54,53 +63,77 @@ const modules = [...new Set(landing.demos.map((demo) => demo.module))];
         </div>
     </section>
 
-    {
-        modules.map((module, index) => (
-            <section class={index % 2 === 0 ? 'band' : 'band is-strip'} aria-labelledby={`demos-${module}`}>
-                <div class="band-inner">
-                    <div class="band-head">
-                        <div>
-                            <span class="eyebrow">Demos/{module}</span>
-                            <h2 id={`demos-${module}`}>{module}</h2>
-                        </div>
-                    </div>
-                    <ul class="grid is-wide">
-                        {landing.demos
-                            .filter((demo) => demo.module === module)
-                            .map((demo) => (
-                                <li class="panel">
-                                    <h3 class="panel-title">{demo.name}</h3>
-                                    <div class="panel-body">
-                                        <p>{demo.summary}</p>
-                                        {captureOf(demo.name) && (
-                                            <Image
-                                                class="capture"
-                                                src={captureOf(demo.name) as ImageMetadata}
-                                                alt={captureAlt[demo.name] ?? `The ${demo.name} demo's window.`}
-                                                widths={[640, 960, 1280]}
-                                                sizes="(min-width: 60rem) 40rem, 100vw"
-                                            />
-                                        )}
-                                        {demo.excerpt && (
-                                            <figure class="code">
-                                                <figcaption>{demo.file}</figcaption>
-                                                <Code
-                                                    code={demo.excerpt}
-                                                    lang="cpp"
-                                                    themes={{ light: 'github-light', dark: 'github-dark' }}
-                                                    defaultColor={false}
-                                                />
-                                            </figure>
-                                        )}
-                                        <a class="panel-link action" href={siteUrl(base, demo.route)}>
-                                            Read about it in the docs
-                                        </a>
-                                    </div>
-                                </li>
-                            ))}
-                    </ul>
+    <section class="band" aria-labelledby="pictured">
+        <div class="band-inner">
+            <div class="band-head">
+                <div>
+                    <span class="eyebrow">To look at</span>
+                    <h2 id="pictured">Games and tools</h2>
                 </div>
-            </section>
-        ))
-    }
+            </div>
+            <ul class="grid is-wide">
+                {
+                    pictured.map((demo) => (
+                        <li class="panel">
+                            <h3 class="panel-title">{demo.name}</h3>
+                            <div class="panel-body">
+                                <Capture name={demo.name} sizes="(min-width: 64rem) 40rem, 100vw" />
+                                <p>{demo.summary}</p>
+                                <a class="panel-link action" href={siteUrl(base, demo.route)}>
+                                    {demo.route === docsBase ? 'The demos in the docs' : 'Read about it in the docs'}
+                                </a>
+                            </div>
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+    </section>
+
+    <section class="band is-strip" aria-labelledby="examples">
+        <div class="band-inner">
+            <div class="band-head">
+                <div>
+                    <span class="eyebrow">To learn from</span>
+                    <h2 id="examples">Small examples</h2>
+                    <p>Each shows one thing, and a page of the docs walks through it.</p>
+                </div>
+            </div>
+            <div class="matrix-scroll">
+                <table class="matrix">
+                    <thead>
+                        <tr>
+                            <th scope="col">Module</th>
+                            <th scope="col">Example</th>
+                            <th scope="col">What it shows</th>
+                        </tr>
+                    </thead>
+                    {
+                        modules.map((module) => {
+                            const demos = examples.filter((demo) => demo.module === module);
+                            return (
+                                <tbody>
+                                    {demos.map((demo, index) => (
+                                        <tr>
+                                            {index === 0 && (
+                                                <th scope="rowgroup" rowspan={demos.length}>
+                                                    {module}
+                                                </th>
+                                            )}
+                                            <td>
+                                                <a href={siteUrl(base, demo.route)}>
+                                                    <Fragment set:html={breakable(demo.name)} />
+                                                </a>
+                                            </td>
+                                            <td>{firstSentences(demo.description, 1)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            );
+                        })
+                    }
+                </table>
+            </div>
+        </div>
+    </section>
 </Landing>

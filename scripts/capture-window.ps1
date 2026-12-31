@@ -1,17 +1,18 @@
 # Captures one program's own window to a PNG, never the desktop: starts the program, finds its visible top-level window
 # by the process it started, waits for it to draw, and copies the window with PrintWindow's PW_RENDERFULLCONTENT, which
-# includes Direct3D's content, cropped to the frame the user sees. Then it ends the program. A console program runs in a
+# includes Direct3D's content, cropped to its client area. Then it ends the program. A console program runs in a
 # new Windows Terminal window of its own, found by its title, since the old console window draws box and graph
 # characters wrongly, sized in pixels to the frame given so its picture matches the windowed demos'. Windows only;
 # scripts/capture-demos.ts runs it.
 #
-#     powershell -File capture-window.ps1 -Program <exe> -Output <png> [-WaitMs 2500]
+#     powershell -File capture-window.ps1 -Program <exe> -Output <png> [-Arguments <text>] [-Frame 1920,1127] [-WaitMs 2500]
 #     powershell -File capture-window.ps1 -Program <exe> -Output <png> -Terminal <title> [-Frame 1920,1127]
 param(
     [Parameter(Mandatory)] [string] $Program,
     [Parameter(Mandatory)] [string] $Output,
     [string] $Terminal = '',
     [string] $Frame = '1920,1127',
+    [string] $Arguments = '',
     [int] $WaitMs = 2500
 )
 
@@ -32,6 +33,9 @@ public static class WindowCapture
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out Rect rect);
+    [StructLayout(LayoutKind.Sequential)] public struct Corner { public int X, Y; }
+    [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr window, out Rect rect);
+    [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr window, ref Corner corner);
     [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr window, IntPtr dc, uint flags);
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
     [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr window, uint command);
@@ -91,13 +95,16 @@ public static class WindowCapture
         return best;
     }
 
-    /// The window as drawn, cropped to the frame the user sees (DWM's extended frame bounds), saved as a PNG. False
+    /// The window as drawn, cropped to what the program itself draws (its client area, without the title bar, since the
+    /// site frames each picture as a window of its own), saved as a PNG. False
     /// when every pixel came out the same, as a window that drew nothing, or that PrintWindow couldn't read, does.
     public static bool Save(IntPtr window, string path)
     {
-        Rect outer, frame;
+        Rect outer, client;
+        var corner = new Corner();
         GetWindowRect(window, out outer);
-        if (DwmGetWindowAttribute(window, 9, out frame, Marshal.SizeOf(typeof(Rect))) != 0) frame = outer;
+        GetClientRect(window, out client);
+        ClientToScreen(window, ref corner);
         int width = outer.Right - outer.Left, height = outer.Bottom - outer.Top;
         using (var full = new Bitmap(width, height, PixelFormat.Format32bppArgb))
         {
@@ -107,7 +114,7 @@ public static class WindowCapture
                 PrintWindow(window, dc, 2);
                 graphics.ReleaseHdc(dc);
             }
-            var crop = new Rectangle(frame.Left - outer.Left, frame.Top - outer.Top, frame.Right - frame.Left, frame.Bottom - frame.Top);
+            var crop = new Rectangle(corner.X - outer.Left, corner.Y - outer.Top, client.Right, client.Bottom);
             using (var cropped = full.Clone(crop, PixelFormat.Format24bppRgb))
             {
                 cropped.Save(path, ImageFormat.Png);
@@ -152,7 +159,9 @@ if ($Terminal) {
     exit 0
 }
 
-$started = Start-Process -FilePath $Program -WorkingDirectory (Split-Path $Program) -PassThru
+$start = @{ FilePath = $Program; WorkingDirectory = (Split-Path $Program); PassThru = $true }
+if ($Arguments) { $start.ArgumentList = $Arguments }
+$started = Start-Process @start
 
 # The program and everything it started.
 function Get-Family([int] $Root) {
@@ -174,6 +183,10 @@ try {
         $window = [WindowCapture]::FindWindow([uint32[]](Get-Family $started.Id))
     }
     if ($window -eq [IntPtr]::Zero) { throw "$Program showed no window in 30 seconds." }
+    if ($PSBoundParameters.ContainsKey('Frame')) {
+        $width, $height = $Frame.Split(',') | ForEach-Object { [int]$_ }
+        [WindowCapture]::Resize($window, $width, $height)
+    }
 
     Start-Sleep -Milliseconds $WaitMs
 

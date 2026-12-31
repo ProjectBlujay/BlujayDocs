@@ -1,0 +1,121 @@
+---
+// The Editor's own interface, working in the page: a dock with two tabs in the colors and sizes of the engine's look
+// (src/styles/editor.css). The first is the DebugOverlay demo, redrawn on a canvas with its Scene pane; the second a real
+// start of the Editor in its Log pane, with the pane's filters. A control that wouldn't work here isn't drawn.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { captureAlt, captureOf } from '../landing/captures.ts';
+import { editorLog, logLevels } from '../landing/editor-log.ts';
+
+const icons = import.meta.glob<ImageMetadata>('../assets/editor/*.png', { eager: true, import: 'default' });
+const icon = (name: string): ImageMetadata => icons[`../assets/editor/${name}.png`] as ImageMetadata;
+const loggers = [...new Set(editorLog.map((entry) => entry.logger))].sort();
+const still = captureOf('DebugOverlay');
+const sliders = [
+    { name: 'speed', label: 'Speed', min: -1, max: 1, step: 0.01, value: 0.1, digits: 2, unit: ' turns a second' },
+    { name: 'count', label: 'Triangles', min: 1, max: 24, step: 1, value: 8, digits: 0, unit: '' },
+    { name: 'hue', label: 'Hue', min: 0, max: 1, step: 0.01, value: 0.55, digits: 2, unit: '' },
+];
+---
+
+<div class="dock" data-ring data-dock>
+        <div class="dock-tabs" role="tablist" aria-label="The Editor's panes">
+            <button type="button" role="tab" id="tab-overlay" aria-controls="pane-overlay" aria-selected="true">DebugOverlay</button>
+            <button type="button" role="tab" id="tab-log" aria-controls="pane-log" aria-selected="false" tabindex="-1">Log</button>
+        </div>
+        <div class="dock-pane is-scene" role="tabpanel" id="pane-overlay" aria-labelledby="tab-overlay">
+            {still && <noscript><Image src={still} alt={captureAlt.DebugOverlay ?? ''} widths={[800, 1280]} sizes="60vw" /></noscript>}
+            <canvas data-ring-view role="img" aria-label="A ring of colored triangles, turning."></canvas>
+            <form class="floating" data-floating aria-label="Scene">
+                <div class="floating-title" data-floating-title>Scene</div>
+                <div class="floating-body">
+                    {
+                        sliders.map((slider) => (
+                            <div class="slider">
+                                <input
+                                    type="range"
+                                    id={`ring-${slider.name}`}
+                                    name={slider.name}
+                                    min={slider.min}
+                                    max={slider.max}
+                                    step={slider.step}
+                                    value={slider.value}
+                                    data-digits={slider.digits}
+                                    data-unit={slider.unit}
+                                    autocomplete="off"
+                                />
+                                <output for={`ring-${slider.name}`}>
+                                    {slider.value.toFixed(slider.digits)}
+                                    {slider.unit}
+                                </output>
+                                <label for={`ring-${slider.name}`}>{slider.label}</label>
+                            </div>
+                        ))
+                    }
+                    <label class="check"><input type="checkbox" name="paused" autocomplete="off" /> Paused</label>
+                </div>
+            </form>
+        </div>
+        <div class="dock-pane is-log" role="tabpanel" id="pane-log" aria-labelledby="tab-log" hidden>
+            <form class="log-bar" data-log-filter aria-label="Filter the log">
+                {
+                    logLevels.map((level) => {
+                        const count = level.id === 'info' ? editorLog.length : 0;
+                        return (
+                            <label class="log-level" title={level.label}>
+                                <input type="checkbox" name="level" value={level.id} checked autocomplete="off" />
+                                <Image src={icon(level.id)} alt={level.label} width={16} height={16} densities={[1, 2]} />
+                                {count}
+                            </label>
+                        );
+                    })
+                }
+                <select name="logger" aria-label="Logger" autocomplete="off">
+                    <option value="">All loggers</option>
+                    {loggers.map((logger) => <option>{logger}</option>)}
+                </select>
+                <input
+                    type="search"
+                    name="search"
+                    aria-label="Search the log"
+                    placeholder="Search: words, -word to leave out"
+                    autocomplete="off"
+                    spellcheck="false"
+                />
+            </form>
+            <ol class="log" tabindex="0" aria-label="The log">
+                {
+                    editorLog.map((entry) => (
+                        <li data-log-line data-level="info" data-logger={entry.logger}>
+                            <time>{entry.time}</time>
+                            <Image src={icon('info')} alt="Info" width={16} height={16} densities={[1, 2]} />
+                            <span class={`log-logger is-${loggers.indexOf(entry.logger) % 6}`}>{entry.logger}</span>
+                            <div>
+                                {entry.text}
+                                {entry.details && (
+                                    <dl>
+                                        {entry.details.map(([name, value]) => (
+                                            <div>
+                                                <dt>{name}</dt>
+                                                <dd>{value}</dd>
+                                            </div>
+                                        ))}
+                                    </dl>
+                                )}
+                            </div>
+                        </li>
+                    ))
+                }
+            </ol>
+            <p class="log-none" data-log-none hidden>No line passes the filter.</p>
+        </div>
+        <div class="dock-status"><span>0 warn</span><span>0 err</span><span data-ring-rate></span></div>
+</div>
+
+<script>
+    import { setupDocks } from '../landing/editor-dock.ts';
+    import { setupRings } from '../landing/triangle-ring.ts';
+
+    setupDocks(document);
+    setupRings(document, window);
+</script>

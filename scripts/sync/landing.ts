@@ -36,12 +36,6 @@ export interface LandingDemo {
     readonly description: string;
     /** Its description's first two sentences, for a card. */
     readonly summary: string;
-    /** A few lines of its code: its first marked region, or its main function's opening. */
-    readonly excerpt: string;
-    /** The main file's path from the engine's root, or empty when it has none. */
-    readonly file: string;
-    /** Its source folder from the engine's root. */
-    readonly folder: string;
     /** The route of the docs page that quotes it most, or its module's page. */
     readonly route: string;
 }
@@ -69,11 +63,11 @@ export function landingFile(cacheRoot: string): string {
 
 /** The demo the landing quotes, and the region of it (as the docs' `// [name]` markers mark it). */
 export const sampleDemo = {
-    file: 'Demos/Application/MinimalWindow/source/Main.cpp',
-    region: 'minimal-window',
+    file: 'Demos/World/WriteAnActor/source/Actors.h',
+    region: 'component',
 } as const;
 
-/** The tour page whose first diagram the home page shows. */
+/** The tour page whose first diagram the Features page shows. */
 export const tourPage = 'architecture/a-frame-end-to-end.md';
 
 /**
@@ -101,29 +95,6 @@ export function firstSentences(text: string, count: number): string {
     return end === undefined ? text : text.slice(0, end);
 }
 
-/** How many lines of a demo's code its card shows. */
-export const excerptLines = 12;
-
-/**
- * A few lines of a demo's code: its first marked region (as the docs quote it), or else its main function from its
- * signature on; the includes left out, and at most `count` lines, a `// ...` line ending a cut.
- */
-export function demoExcerpt(source: string, count: number): string {
-    const text = source.replace(/\r\n/g, '\n');
-    const firstRegion = /^\s*\/\/ \[([\w-]+)\]\s*$/m.exec(text)?.[1];
-    const region = firstRegion === undefined ? '' : regionOf(text, firstRegion);
-    const lines = region ? region.split('\n') : text.split('\n');
-    const start = region ? 0 : lines.findIndex((line) => /^(auto|int)\s+(Blu::)?[Mm]ain\s*\(/.test(line));
-    if (start < 0) return '';
-
-    const code = lines.slice(start).filter((line) => !/^\s*#include\b/.test(line));
-    const firstCode = code.findIndex((line) => line.trim() !== '');
-    const body = code.slice(Math.max(firstCode, 0));
-    if (body.length <= count) return body.join('\n').trimEnd();
-
-    return [...body.slice(0, count), '// ...'].join('\n');
-}
-
 /**
  * The lines of a marked region of a source file (between `// [name]` and `// [/name]`), without the markers of the
  * regions inside it and less the indentation they share, as the docs quote it. Empty when the file has no such region.
@@ -142,10 +113,15 @@ export function regionOf(source: string, name: string): string {
         .trim();
 }
 
-/** Each demo folder (Demos/<Module>/<Demo>/) the docs quote, and the docs page that quotes it most. */
+/**
+ * Each demo folder (Demos/<Module>/<Demo>/) the docs quote, and the docs page that quotes it most. The pages for
+ * contributors quote a demo to show how quoting works, not to explain it, so they don't count.
+ */
 export function quotingPages(pages: ReadonlyMap<string, string>): Map<string, string> {
     const counts = new Map<string, Map<string, number>>();
     for (const [docsPath, text] of pages) {
+        if (docsPath.startsWith('contributing/')) continue;
+
         for (const match of text.matchAll(/<!-- example: (Demos\/[\w-]+\/[\w-]+)\//g)) {
             const folder = match[1] ?? '';
             const byPage = counts.get(folder) ?? new Map<string, number>();
@@ -223,9 +199,6 @@ export function landingDemos(engineRoot: string, quotes: ReadonlyMap<string, str
                         name: demo.name,
                         description,
                         summary: firstSentences(description, 2),
-                        excerpt: demoExcerpt(source, excerptLines),
-                        file: main ? relativePosix(engineRoot, main) : '',
-                        folder,
                         route: quotedBy ? docsRoute(quotedBy) : moduleId ? `${docsBase}/modules/${moduleId}` : docsBase,
                     };
                 }),
@@ -283,7 +256,7 @@ export function planLanding(
     };
     const diagramWarnings = landing.diagram
         ? []
-        : [`The home page has no diagram: docs/${tourPage} is missing, or has no Mermaid diagram that was drawn.`];
+        : [`The Features page has no diagram: docs/${tourPage} is missing, or has no Mermaid diagram that was drawn.`];
     return { landing, warnings: [...roadmap.warnings, ...diagramWarnings] };
 }
 

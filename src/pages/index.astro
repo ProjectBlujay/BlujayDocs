@@ -1,57 +1,31 @@
 ---
-// The home page: the name big, what Blujay is, its facts at a glance, its pillars, a real piece of its code beside the
-// learn tour's diagram of a frame, the roadmap at a glance and a few demos. The pillars and the glance are
-// hand-written from the engine's status file; the code, the diagram, the counts, the roadmap and the demos come from the engine.
-import { Image } from 'astro:assets';
-import { Code } from 'astro:components';
+// The home page: the name big, what Blujay is, its facts at a glance, a demo to change, what the engine does by area,
+// where the road to a first playable game stands, and a few demos. The words are hand-written from the engine's README
+// and status; the counts, the roadmap and the demos come from the engine when the site is synced.
 import { docsBase } from '../../scripts/lib/settings.ts';
-import { captureAlt, captureOf } from '../landing/captures.ts';
+import type { StepState } from '../../scripts/sync/roadmap.ts';
+import Areas from '../components/Areas.astro';
+import Capture from '../components/Capture.astro';
+import EditorDock from '../components/EditorDock.astro';
+import StepParts from '../components/StepParts.astro';
+import { areas } from '../landing/areas.ts';
 import { landing } from '../landing/data.ts';
 import { repositoryUrl, siteUrl } from '../landing/facts.ts';
-import { stateLabel, stepNumber } from '../landing/roadmap.ts';
+import { currentStep } from '../landing/roadmap.ts';
 import Landing from '../layouts/Landing.astro';
 
 const base = import.meta.env.BASE_URL;
 const logo = import.meta.env.BLUJAY_HOME_LOGO;
 const docs = (route: string): string => siteUrl(base, `${docsBase}/${route}`);
-const featured = landing.demos.filter((demo) => ['Triangle', 'DebugOverlay', 'SystemMonitor'].includes(demo.name));
-const pillars = [
-    {
-        title: 'Cross-platform C++23',
-        text:
-            'Built with CMake, Windows first. Its windows and its Vulkan backend run on Linux too, on X11, and its ' +
-            'whole test suite passes on a Mac, on Metal.',
-        route: 'modules/application',
-    },
-    {
-        title: 'D3D12, Vulkan and Metal',
-        text:
-            'One GPU interface over three graphics APIs: bindless resources reached through typed root structs, ' +
-            'compute passes and wave operations, GPU timestamps, and swapchains for its windows.',
-        route: 'modules/rhi',
-    },
-    {
-        title: 'Reflection',
-        text:
-            "Runtime type information a header tool generates from markup in the headers, as Unreal's UHT does: " +
-            'classes, fields, enums, functions, accessors and change hooks.',
-        route: 'modules/reflection',
-    },
-    {
-        title: 'An Editor with its own UI',
-        text:
-            "The Editor's shell runs on BluImGui, Dear ImGui with the engine's look: panes, commands with key " +
-            'chords, menus, toolbars and a command palette.',
-        route: 'modules/blu-imgui',
-    },
-    {
-        title: 'A raster renderer',
-        text:
-            'A render graph and a deferred raster renderer that draw a sunlit scene: the sun on a physically based ' +
-            "BRDF with four shadow cascades, the sky's ambient light, exposure and a tone curve.",
-        route: 'modules/renderer',
-    },
-] as const;
+const featured = ['Walkabout', 'SystemMonitor', 'Triangle'].flatMap(
+    (name) => landing.demos.find((demo) => demo.name === name) ?? [],
+);
+const now = currentStep(landing.roadmap);
+const titles = (state: StepState): string =>
+    landing.roadmap
+        .filter((step) => step.state === state)
+        .map((step) => step.title)
+        .join(', ');
 ---
 
 <Landing
@@ -69,8 +43,8 @@ const pillars = [
                 <p class="landing-lead">
                     An early-stage, cross-platform C++23 game engine. Its foundations, its GPU interface over D3D12,
                     Vulkan and Metal, a raster renderer, an Editor and the Runtime it runs on are real. The world,
-                    assets, input, physics and audio have their first parts; gameplay comes next, on the way to a first
-                    playable game.
+                    assets, input, physics, audio and gameplay have their first parts, on the way to a first playable
+                    game.
                 </p>
                 <div class="landing-actions">
                     <a class="button is-primary" href={siteUrl(base, docsBase)}>Read the docs</a>
@@ -94,114 +68,95 @@ const pillars = [
         </div>
     </section>
 
-    <section class="band" aria-labelledby="pillars">
+    <section class="band" aria-labelledby="try">
+        <div class="band-inner split has-dock">
+            <div class="band-head">
+                <div>
+                    <span class="eyebrow">Try it</span>
+                    <h2 id="try">The Editor's look, in a demo you can change</h2>
+                    <p>
+                        DebugOverlay is a ring of triangles with the engine's own panes over it. Drag the sliders, or
+                        open the Log, which has the lines of a real start of the Editor.
+                    </p>
+                    <p>
+                        The engine doesn't build for the web yet, so this one is redrawn for the browser, with the
+                        demo's own settings and colors.
+                    </p>
+                </div>
+                <a class="action" href={docs('modules/blu-imgui')}>How a program gets these panes</a>
+            </div>
+            <EditorDock />
+        </div>
+    </section>
+
+    <section class="band is-strip" aria-labelledby="today">
         <div class="band-inner">
             <div class="band-head">
                 <div>
                     <span class="eyebrow">Today</span>
-                    <h2 id="pillars">What it's built on</h2>
+                    <h2 id="today">What it does</h2>
                 </div>
-                <a class="action" href={siteUrl(base, 'features')}>Every module</a>
+                <a class="action" href={siteUrl(base, 'features')}>Every area, and what's still to come</a>
             </div>
-            <ul class="grid is-five">
-                {
-                    pillars.map((pillar) => (
-                        <li class="panel is-pillar">
-                            <h3 class="panel-title">{pillar.title}</h3>
-                            <div class="panel-body">
-                                <p>{pillar.text}</p>
-                                <a class="panel-link action" href={docs(pillar.route)}>
-                                    In the docs
-                                </a>
-                            </div>
-                        </li>
-                    ))
-                }
-            </ul>
+            <Areas areas={areas.filter((area) => area.home)} brief />
         </div>
     </section>
 
     {
-        (landing.sample || landing.diagram) && (
-            <section class="band is-strip" aria-labelledby="code">
-                <div class="band-inner split">
-                    {landing.sample && (
+        now && (
+            <section class="band" aria-labelledby="road">
+                <div class="band-inner">
+                    <div class="band-head">
                         <div>
-                            <span class="eyebrow">Code</span>
-                            <h2 id="code">A window, and the loop that keeps it alive</h2>
-                            <p class="landing-note">
-                                A program on Blujay defines <code>Blu::Main</code>; Launch gives it the OS's entry point.
-                                Each factory returns a <code>Blu::Result</code> and logs why it failed. This is a demo
-                                the engine's tests build, quoted as its guide quotes it.
+                            <span class="eyebrow">Next</span>
+                            <h2 id="road">The road to a first playable game</h2>
+                            <p>
+                                A small first-person arena shooter, made in the Editor, played inside it and packaged:
+                                every system it needs, in the order it needs them.
                             </p>
-                            <figure class="code">
-                                <figcaption>{landing.sample.file}</figcaption>
-                                <Code
-                                    code={landing.sample.code}
-                                    lang="cpp"
-                                    themes={{ light: 'github-light', dark: 'github-dark' }}
-                                    defaultColor={false}
-                                />
-                            </figure>
-                            <a class="action is-below" href={docs('modules/application/guides/make-a-window')}>
-                                Make a window, step by step
-                            </a>
                         </div>
-                    )}
-                    {landing.diagram && (
-                        <div>
-                            <span class="eyebrow">Architecture</span>
-                            <h2>One frame, end to end</h2>
-                            <p class="landing-note">
-                                From the OS's entry point to pixels on screen: the modules a frame of the Editor passes
-                                through, from the learn tour that traces it in the code.
-                            </p>
-                            <figure
-                                class="diagram landing-diagram"
-                                role="group"
-                                aria-label={landing.diagram.label}
-                                style={`--diagram-width: ${landing.diagram.width}px; --diagram-height: ${landing.diagram.height}px`}
-                            >
-                                <div class="diagram-canvas" set:html={landing.diagram.svg} />
-                            </figure>
-                            <a class="action is-below" href={siteUrl(base, landing.diagram.route)}>
-                                Take the tour
-                            </a>
+                        <a class="action" href={siteUrl(base, 'roadmap')}>The whole roadmap</a>
+                    </div>
+                    <div class="road">
+                        <div class="panel">
+                            <h3 class="panel-title">Built</h3>
+                            <div class="panel-body">
+                                <ul class="road-steps">
+                                    {landing.roadmap.slice(0, now.number - 1).map((step) => <li>{step.title}</li>)}
+                                </ul>
+                            </div>
                         </div>
-                    )}
+                        <div class="panel is-current">
+                            <h3 class="panel-title">
+                                {now.step.title}
+                                <span class="state is-current">
+                                    Step {now.number} of {landing.roadmap.length}
+                                </span>
+                            </h3>
+                            <div class="panel-body">
+                                <StepParts step={now.step} />
+                            </div>
+                        </div>
+                        <div class="panel">
+                            <h3 class="panel-title">After it</h3>
+                            <div class="panel-body">
+                                <dl class="step-parts">
+                                    <div>
+                                        <dt>Started</dt>
+                                        <dd>{titles('started')}.</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Planned</dt>
+                                        <dd>{titles('planned')}.</dd>
+                                    </div>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
         )
     }
-
-    <section class="band" aria-labelledby="road">
-        <div class="band-inner">
-            <div class="band-head">
-                <div>
-                    <span class="eyebrow">Next</span>
-                    <h2 id="road">The road to a first playable game</h2>
-                    <p>
-                        A small first-person arena shooter, made in the Editor, played inside it and packaged: every
-                        system it needs, in the order it needs them.
-                    </p>
-                </div>
-                <a class="action" href={siteUrl(base, 'roadmap')}>The whole roadmap</a>
-            </div>
-            <ol class="track">
-                {
-                    landing.roadmap.map((step, index) => (
-                        <li class={`is-${step.state}`}>
-                            <span class="step-tile" aria-hidden="true">
-                                {stepNumber(index)}
-                            </span>
-                            <span class="track-label">{step.title}</span>
-                            <span class="sr-only">({stateLabel(step.state)})</span>
-                        </li>
-                    ))
-                }
-            </ol>
-        </div>
-    </section>
 
     {
         featured.length > 0 && (
@@ -214,22 +169,13 @@ const pillars = [
                         </div>
                         <a class="action" href={siteUrl(base, 'demos')}>All {landing.demos.length} demos</a>
                     </div>
-                    <ul class="grid is-tiles">
+                    <ul class="grid is-areas">
                         {featured.map((demo) => (
                             <li class="panel">
                                 <h3 class="panel-title">{demo.name}</h3>
                                 <div class="panel-body">
-                                    {captureOf(demo.name) && (
-                                        <Image
-                                            class="capture"
-                                            src={captureOf(demo.name) as ImageMetadata}
-                                            alt={captureAlt[demo.name] ?? `The ${demo.name} demo's window.`}
-                                            widths={[480, 800]}
-                                            sizes="(min-width: 60rem) 26rem, 100vw"
-                                        />
-                                    )}
+                                    <Capture name={demo.name} sizes="(min-width: 60rem) 26rem, 100vw" />
                                     <p>{demo.summary}</p>
-                                    <code class="panel-path">{demo.folder}</code>
                                     <a class="panel-link action" href={siteUrl(base, demo.route)}>
                                         In the docs
                                     </a>

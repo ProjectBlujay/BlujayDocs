@@ -1,0 +1,60 @@
+---
+// The engine's areas, a panel each with its icon from the Editor, what it does, and on the Features page what's still to
+// come, where its docs start and, for some, a picture.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { docsBase } from '../../scripts/lib/settings.ts';
+import type { Area } from '../landing/areas.ts';
+import { captureOf } from '../landing/captures.ts';
+import { siteUrl } from '../landing/facts.ts';
+
+interface Props {
+    readonly areas: readonly Area[];
+    /** Leaves out what's to come and the pictures: the home page's shorter list. */
+    readonly brief?: boolean;
+}
+
+const { areas, brief = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const icons = import.meta.glob<ImageMetadata>('../assets/icons/*.png', { eager: true, import: 'default' });
+const docs = (module: string): string => siteUrl(base, `${docsBase}/modules/${module}`);
+---
+
+<ul class="grid is-areas">
+    {
+        areas.map((area) => {
+            const picture = brief || !area.picture ? undefined : captureOf(area.picture);
+            return (
+                <li class:list={['panel is-pillar area', { 'has-shot': picture }]}>
+                    <h3 class="panel-title">{area.title}</h3>
+                    <div class="panel-body">
+                        <Image
+                            class="area-icon"
+                            src={icons[`../assets/icons/${area.icon}.png`] as ImageMetadata}
+                            alt=""
+                            width={88}
+                            height={88}
+                            densities={[1, 2]}
+                        />
+                        <div>
+                            <p>{area.text}</p>
+                            {!brief && area.next && <p class="area-next">Still to come: {area.next}.</p>}
+                            <ul class="area-links">
+                                {area.links.map((link) => (
+                                    <li>
+                                        <a href={docs(link.module)}>{link.label}</a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                        {picture && (
+                            <div class="area-shot">
+                                <Image src={picture} alt="" widths={[480, 900]} sizes="26rem" />
+                            </div>
+                        )}
+                    </div>
+                </li>
+            );
+        })
+    }
+</ul>

@@ -6,18 +6,29 @@ export const milestone: string =
     'The first playable milestone: a small single-player, first-person arena shooter, made in the Editor from an ' +
     'empty project, played inside it, then packaged and run on another Windows machine.';
 
-/** A state's label as the page shows it. */
+/** A state's label as the pages show it. */
 export function stateLabel(state: StepState): string {
-    return { done: 'Done', 'in-progress': 'In progress', planned: 'Planned' }[state];
+    return {
+        done: 'Done',
+        built: 'Built, checks to come',
+        current: 'In progress',
+        started: 'Started',
+        planned: 'Planned',
+    }[state];
 }
 
-/** A step's number as the pages show it, two digits from 01, from its index in the roadmap. */
-export function stepNumber(index: number): string {
-    return String(index + 1).padStart(2, '0');
+/** The step the work is on, with its number from 1: the first that isn't built. */
+export function currentStep(
+    steps: readonly RoadmapStep[],
+): { readonly number: number; readonly step: RoadmapStep } | undefined {
+    const index = steps.findIndex((step) => step.state !== 'done' && step.state !== 'built');
+    const step = steps[index];
+    return step && { number: index + 1, step };
 }
 
-/** How many steps are in each state, in the order the page lists them. */
-export function stateCounts(steps: readonly RoadmapStep[]): readonly (readonly [StepState, number])[] {
-    const states: readonly StepState[] = ['done', 'in-progress', 'planned'];
-    return states.map((state) => [state, steps.filter((step) => step.state === state).length] as const);
+/** How many steps are in each state, in the order a step goes through them, less the states no step is in. */
+export function stateCounts(steps: readonly RoadmapStep[]): (readonly [StepState, number])[] {
+    return (['done', 'built', 'current', 'started', 'planned'] as const)
+        .map((state) => [state, steps.filter((step) => step.state === state).length] as const)
+        .filter(([, count]) => count > 0);
 }

@@ -1,0 +1,26 @@
+---
+// A program's own window, taken by scripts/capture-demos.ts. Nothing when it has no picture.
+import { Image } from 'astro:assets';
+import { captureAlt, captureOf } from '../landing/captures.ts';
+
+interface Props {
+    readonly name: string;
+    /** How wide it's shown, as an image's sizes attribute. */
+    readonly sizes: string;
+}
+
+const { name, sizes } = Astro.props;
+const picture = captureOf(name);
+---
+
+{
+    picture && (
+        <Image
+            class="capture"
+            src={picture}
+            alt={captureAlt[name] ?? `The ${name} program's window.`}
+            widths={[480, 800, 1280]}
+            sizes={sizes}
+        />
+    )
+}

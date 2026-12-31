@@ -22,7 +22,7 @@ the API reference from its headers' doc comments through Doxygen. `README.md` sa
   repository: no files, no commits, no build output. Everything under `src/content/docs/` is generated.
 - **The landing pages say only what's true.** Every claim on `/`, `/features/`, `/roadmap/` and `/demos/` comes from
   the engine's files; the hand-written facts (the roadmap steps' words in `scripts/sync/roadmap.ts`, `platforms.ts`,
-  the home page's pillars) are checked against its `ai/reference/status.md`, and each step's state comes from the
+  `areas.ts`) are checked against its `ai/reference/status.md`, and each step's state comes from the
   engine's `docs/roadmap.md`. No download button, license, invented numbers or testimonials.
 - **No page names the engine's documents for agents:** its `ai/` folder, `AGENTS.md`, the specs, the capability map,
   the reference files, the boxes, the status file or the drafts, in text, links or credits. The landing pages may

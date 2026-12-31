@@ -87,6 +87,9 @@ export const domains: readonly Domain[] = [
         name: 'Game',
         modules: [
             module('World', 'world', 'World', [module('World_Attributes', 'world-attributes', 'Attributes')]),
+            module('Gameplay', 'gameplay', 'Gameplay', [
+                module('Gameplay_Attributes', 'gameplay-attributes', 'Attributes'),
+            ]),
             module('Camera', 'camera', 'Camera', [
                 module('Camera_World', 'camera-world', 'World'),
                 module('Camera_Physics', 'camera-physics', 'Physics'),
