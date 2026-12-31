@@ -29,7 +29,7 @@ export function readDocsIds(engineRoot: string): Map<string, string> {
 
 /** A module's status (Experimental, Beta or Stable) from its page's front matter, or empty. */
 export function moduleStatus(engineDocs: string, id: string): string {
-    return readPageField(path.join(engineDocs, 'modules', id, 'index.md'), 'status') ?? '';
+    return readPageField(path.join(engineDocs, 'modules', id, 'README.md'), 'status') ?? '';
 }
 
 /**

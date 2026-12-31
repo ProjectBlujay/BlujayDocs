@@ -85,12 +85,17 @@ export function rewriteLinks(body: string, docsPath: string, route: string, sett
         .map(({ text: block, isProse }) => {
             if (!isProse) return block;
 
-            return block.replace(
+            // A reference link's definition ("[modes]: ../concepts/windows.md") holds the page's address.
+            const defined = block.replace(/^( {0,3}\[[^\]]+\]:\s+)(\S+)/gm, (match, head: string, target: string) => {
+                const url = pageUrl(target, docsPath, route);
+                return url === undefined ? match : `${head}${url}`;
+            });
+            return defined.replace(
                 linkOrCode,
                 (match, ticks?: string, code?: string, bang?: string, label?: string, target?: string, ...rest) => {
                     if (ticks) {
                         const offset = rest.find((value): value is number => typeof value === 'number') ?? 0;
-                        const isHeading = /^\s*#/.test(block.slice(block.lastIndexOf('\n', offset - 1) + 1));
+                        const isHeading = /^\s*#/.test(defined.slice(defined.lastIndexOf('\n', offset - 1) + 1));
                         if (isHeading) return match;
 
                         const mention = mentionLink(code ?? '', route, settings.symbols);
@@ -144,6 +149,17 @@ export function apiLink(url: string, code: string, card: ApiCard): string {
     );
 }
 
+/** The URL from a page's route of the docs page a link's target names, or undefined for any other target. */
+function pageUrl(target: string, docsPath: string, route: string): string | undefined {
+    if (/^([a-z][a-z0-9+.-]*:|#)/i.test(target)) return undefined;
+
+    const [, file = '', hash = ''] = /^([^#]*)(.*)$/.exec(target) ?? [];
+    const page = path.posix.normalize(path.posix.join(path.posix.dirname(docsPath), file));
+    if (page.startsWith('../') || !page.endsWith('.md')) return undefined;
+
+    return relativeUrl(route, routeOf(contentPathOf(page)), hash);
+}
+
 function rewriteLink(
     match: string,
     bang: string,
@@ -155,15 +171,14 @@ function rewriteLink(
 ): string {
     if (bang || /^([a-z][a-z0-9+.-]*:|#)/i.test(target)) return match;
 
+    const url = pageUrl(target, docsPath, route);
+    if (url !== undefined) return `[${label}](${url})`;
+
     const hashAt = target.indexOf('#');
     const file = hashAt < 0 ? target : target.slice(0, hashAt);
     const hash = hashAt < 0 ? '' : target.slice(hashAt);
     const repoPath = path.posix.normalize(path.posix.join('docs', path.posix.dirname(docsPath), file));
     if (repoPath.startsWith('../')) return match;
-    if (repoPath.startsWith('docs/') && repoPath.endsWith('.md')) {
-        return `[${label}](${relativeUrl(route, routeOf(contentPathOf(repoPath.slice('docs/'.length))), hash)})`;
-    }
-
     if (repoPath.startsWith('docs/') && imageFile.test(repoPath)) return match;
 
     return codeLink(label, repoPath, hash, sourceUrl);

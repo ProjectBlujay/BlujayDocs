@@ -32,7 +32,7 @@ export const platformRows: readonly PlatformRow[] = [
         piece: 'Graphics API',
         cells: {
             windows: { support: 'runs', text: 'D3D12 by default, Vulkan beside it' },
-            macos: { support: 'pending', text: 'Metal: built and run, confirming run pending' },
+            macos: { support: 'runs', text: 'Metal; Vulkan planned beside it' },
             linux: { support: 'runs', text: 'Vulkan' },
         },
     },
@@ -40,7 +40,7 @@ export const platformRows: readonly PlatformRow[] = [
         piece: 'The Editor',
         cells: {
             windows: { support: 'runs', text: 'Runs, on D3D12 or Vulkan' },
-            macos: { support: 'pending', text: 'Its first run’s fix waits for a confirming run' },
+            macos: { support: 'pending', text: 'Its tests pass; a run checked by hand is still to come' },
             linux: { support: 'runs', text: 'Runs on X11' },
         },
     },

@@ -156,6 +156,9 @@ test("a State cell's state is its first word after any emoji", () => {
     assert.equal(stateOfCell('✅ Done'), 'done');
     assert.equal(stateOfCell('✅ Built: the Editor shows it, with the MSVC build'), 'done');
     assert.equal(stateOfCell('🚧 In progress'), 'in-progress');
+    assert.equal(stateOfCell('🚧 Built, its GPU runs still to come'), 'in-progress');
+    assert.equal(stateOfCell('🚧 The mixer is built; sound files are planned'), 'in-progress');
+    assert.equal(stateOfCell('Built'), 'done');
     assert.equal(stateOfCell('📋 Planned'), 'planned');
     assert.equal(stateOfCell('❓ Maybe'), undefined);
     assert.equal(stateOfCell('Undone'), undefined);

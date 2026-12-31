@@ -20,7 +20,7 @@ const pillars = [
         title: 'Cross-platform C++23',
         text:
             'Built with CMake, Windows first. Its windows and its Vulkan backend run on Linux too, on X11, and its ' +
-            'Metal backend has been built and run on a Mac.',
+            'whole test suite passes on a Mac, on Metal.',
         route: 'modules/application',
     },
     {
@@ -68,8 +68,9 @@ const pillars = [
                 </div>
                 <p class="landing-lead">
                     An early-stage, cross-platform C++23 game engine. Its foundations, its GPU interface over D3D12,
-                    Vulkan and Metal, an Editor and a raster renderer are real; the runtime, assets, the world and
-                    gameplay come next, on the way to a first playable game.
+                    Vulkan and Metal, a raster renderer, an Editor and the Runtime it runs on are real. The world,
+                    assets, input, physics and audio have their first parts; gameplay comes next, on the way to a first
+                    playable game.
                 </p>
                 <div class="landing-actions">
                     <a class="button is-primary" href={siteUrl(base, docsBase)}>Read the docs</a>
@@ -82,7 +83,7 @@ const pillars = [
                 <h2 id="glance">At a glance</h2>
                 <dl class="facts">
                     <div><dt>Language</dt><dd>C++23, built with CMake</dd></div>
-                    <div><dt>Platforms</dt><dd>Windows first; Linux on X11; macOS being brought up</dd></div>
+                    <div><dt>Platforms</dt><dd>Windows first; macOS; Linux on X11</dd></div>
                     <div><dt>Graphics</dt><dd>D3D12, Vulkan and Metal behind one interface</dd></div>
                     <div><dt>Shaders</dt><dd>Slang, compiled when the engine is built</dd></div>
                     <div><dt>Modules</dt><dd>{landing.modules.length} with docs and an API reference</dd></div>

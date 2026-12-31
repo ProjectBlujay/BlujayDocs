@@ -7,7 +7,7 @@ import path from 'node:path';
 import { placeModule, placementOfGroup, tableOrder } from '../lib/domains.ts';
 import type { Commit } from '../lib/git.ts';
 import { parsePage } from '../lib/markdown.ts';
-import { relativePosix, walk } from '../lib/paths.ts';
+import { contentPathOf, moduleIdOfPage, relativePosix, walk } from '../lib/paths.ts';
 import { docsBase } from '../lib/settings.ts';
 import type { IndexedModule } from '../lib/site-index.ts';
 import { diagramLabel, mermaidSources } from './diagrams.ts';
@@ -256,7 +256,7 @@ export function planLanding(
     );
     const manualPages = new Map(
         [...pages].flatMap(([docsPath, text]) => {
-            const id = /^modules\/([^/]+)\/index\.md$/.exec(docsPath)?.[1];
+            const id = moduleIdOfPage(contentPathOf(docsPath));
             return id ? [[id, text] as const] : [];
         }),
     );

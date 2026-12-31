@@ -30,11 +30,43 @@ const builtFrom = commit.ok
 const hasHeaderLogo = existsSync(path.join(settings.siteRoot, headerLogo));
 const homeLogo = existsSync(path.join(settings.siteRoot, publicLogo)) ? 'favicon.png' : '';
 
+// Published addresses that moved, each reference entry to the module that has it now.
+const movedEntries = [
+    {
+        from: 'application',
+        to: 'application-windowing',
+        entries: [
+            'classes/inputevent',
+            'classes/textinputarea',
+            'classes/window',
+            'classes/windowdesc',
+            'enums/cursorshape',
+            'enums/inputeventkind',
+            'enums/key',
+            'enums/keymodifier',
+            'enums/mousebutton',
+            'enums/windowerror',
+            'functions/getprimarymodifier',
+        ],
+    },
+    { from: 'tags', to: 'tags-attributes', entries: ['classes/tagname', 'functions/tags-istagname'] },
+];
+const redirects = Object.fromEntries(
+    // Astro puts the base path before the old address, but not before the new one.
+    movedEntries.flatMap(({ from, to, entries }) =>
+        entries.map((entry) => [
+            `/docs/modules/${from}/reference/${entry}`,
+            `${settings.basePath}docs/modules/${to}/reference/${entry}/`,
+        ]),
+    ),
+);
+
 const config: AstroUserConfig = defineConfig({
     // Where the site is published, from the environment the deploy sets: GitHub Pages serves it under /BlujayDocs/.
     // Locally both are unset, and the site is served from the root.
     ...(settings.siteAddress ? { site: settings.siteAddress } : {}),
     base: settings.basePath,
+    redirects,
     integrations: [
         starlight({
             title: 'Blujay',

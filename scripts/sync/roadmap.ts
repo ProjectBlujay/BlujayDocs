@@ -72,8 +72,14 @@ export const roadmapWords: readonly RoadmapWords[] = [
     },
 ];
 
-/** A State cell's state by its first word, after any emoji: "✅ Done", "✅ Built: ...", "🚧 In progress", "📋 Planned". */
+// The marks the engine's docs give a state, which win over the words after them ("🚧 Built, but not checked yet").
+const markStates: Readonly<Record<string, StepState>> = { '✅': 'done', '🚧': 'in-progress', '📋': 'planned' };
+
+/** A State cell's state by its mark ("✅ Built: ...", "🚧 The mixer is built"), or by its first word without one. */
 export function stateOfCell(cell: string): StepState | undefined {
+    const marked = markStates[[...cell.trim()][0] ?? ''];
+    if (marked) return marked;
+
     const words = cell.replace(/^[^A-Za-z]+/, '').toLowerCase();
     if (/^(done|built)\b/.test(words)) return 'done';
     if (/^(in progress|building|started)\b/.test(words)) return 'in-progress';

@@ -38,7 +38,12 @@ export const domains: readonly Domain[] = [
         modules: [
             module('Framework', 'framework', 'Framework'),
             module('Launch', 'launch', 'Launch'),
-            module('Application', 'application', 'Application'),
+            module('Application', 'application', 'Application', [
+                module('Application_Windowing', 'application-windowing', 'Windowing'),
+            ]),
+            module('NativeWindow', 'native-window', 'NativeWindow'),
+            module('Runtime', 'runtime', 'Runtime'),
+            module('Crash', 'crash', 'Crash'),
             module('SystemInfo', 'system-info', 'SystemInfo'),
             module('Terminal', 'terminal', 'Terminal'),
         ],
@@ -49,12 +54,23 @@ export const domains: readonly Domain[] = [
             module('FileSystem', 'file-system', 'FileSystem', [
                 module('FileSystem_Native', 'file-system-native', 'Native'),
             ]),
+            module('Process', 'process', 'Process'),
             module('Json', 'json', 'Json'),
+            module('Hash', 'hash', 'Hash'),
             module('Math', 'math', 'Math'),
+            module('Random', 'random', 'Random'),
             module('Image', 'image', 'Image'),
-            module('Tags', 'tags', 'Tags'),
+            module('Tasks', 'tasks', 'Tasks'),
             module('Tick', 'tick', 'Tick'),
+            module('Tags', 'tags', 'Tags', [module('Tags_Attributes', 'tags-attributes', 'Attributes')]),
             module('Reflection', 'reflection', 'Reflection'),
+            module('Serialization', 'serialization', 'Serialization', [
+                module('Serialization_Attributes', 'serialization-attributes', 'Attributes'),
+            ]),
+            module('Project', 'project', 'Project'),
+            module('AssetHeader', 'asset-header', 'AssetHeader'),
+            module('Assets', 'assets', 'Assets', [module('Assets_Attributes', 'assets-attributes', 'Attributes')]),
+            module('Audio', 'audio', 'Audio', [module('Audio_Device', 'audio-device', 'Device')]),
         ],
     },
     {
@@ -68,8 +84,27 @@ export const domains: readonly Domain[] = [
         ],
     },
     {
+        name: 'Game',
+        modules: [
+            module('World', 'world', 'World', [module('World_Attributes', 'world-attributes', 'Attributes')]),
+            module('Camera', 'camera', 'Camera', [
+                module('Camera_World', 'camera-world', 'World'),
+                module('Camera_Physics', 'camera-physics', 'Physics'),
+            ]),
+            module('Input', 'input', 'Input', [module('Input_Runtime', 'input-runtime', 'Runtime')]),
+            module('Physics', 'physics', 'Physics', [module('Physics_World', 'physics-world', 'World')]),
+        ],
+    },
+    {
         name: 'Tools UI',
-        modules: [module('BluImGui', 'blu-imgui', 'BluImGui'), module('Editor_Ui', 'editor-ui', 'Editor UI')],
+        modules: [
+            module('BluImGui', 'blu-imgui', 'BluImGui', [
+                module('BluImGui_Attributes', 'blu-imgui-attributes', 'Attributes'),
+                module('BluImGui_Reflection', 'blu-imgui-reflection', 'Reflection'),
+                module('BluImGui_Runtime', 'blu-imgui-runtime', 'Runtime'),
+            ]),
+            module('Editor_UI', 'editor-ui', 'Editor UI'),
+        ],
     },
     {
         name: 'Build tools',

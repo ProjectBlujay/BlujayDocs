@@ -65,6 +65,15 @@ test('links to pages become relative routes, anchors kept, READMEs their folder'
     assert.match(page.text, /\[tick\]\(\.\.\/\.\.\/\.\.\/\.\.\/learn\/\)/);
 });
 
+test('a reference link’s definition becomes a relative route, and one to another site stays', () => {
+    const source =
+        '# Handle input\n\nSwitch to [Relative mode][modes].\n\n' +
+        '[modes]: ../concepts/windows.md#mouse-modes\n[site]: https://example.com/a.md\n';
+    const page = convertPage('modules/application/guides/handle-input.md', source, plain);
+    assert.match(page.text, /^\[modes\]: \.\.\/\.\.\/concepts\/windows\/#mouse-modes$/m);
+    assert.match(page.text, /^\[site\]: https:\/\/example\.com\/a\.md$/m);
+});
+
 test('a link whose text wraps onto the next line is still rewritten, and a table row stays its own block', () => {
     const source =
         '# Testing\n\nSee [Downloads, and building\noffline](building.md#offline) first.\n\n' +
