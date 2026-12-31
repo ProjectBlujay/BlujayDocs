@@ -1,6 +1,6 @@
 // Retakes the pictures of the demos that draw something, from the engine's own build: each demo runs, its own window is
-// copied (scripts/capture-window.ps1, never the desktop) and saved small as WebP into src/assets/demos/, where the
-// Demos and home pages pick it up. Windows only, with the engine built (build/windows-debug by default). The demos
+// copied (scripts/capture-window.ps1, never the desktop) and saved without loss as WebP into src/assets/demos/, where
+// the Demos and home pages pick it up and the build makes the smaller copies the pages load. Windows only, with the engine built (build/windows-debug by default). The demos
 // open their windows on screen while it runs, and those on the GPU share it with the engine's GPU tests: run it when
 // none are running.
 //
@@ -46,14 +46,16 @@ const captures: readonly Capture[] = [
     { name: 'Walkabout', program: 'Walkabout.exe', waitMs: 12000, args: '--route', frame: largeFrame },
     { name: 'Triangle', program: 'Triangle.exe', waitMs: 2500 },
     { name: 'DebugOverlay', program: 'BluImGuiDebugOverlay.exe', waitMs: 3000 },
-    // Six minutes: it samples once a second, two samples a graph column, and the CPU graph is about 150 columns wide
-    // in the frame below. Only its header and CPU panel are kept: its process list shows what the machine is running.
+    // Tall and narrow, so its CPU panel, two fifths of the height, comes out about 16:9 and its text stays readable at
+    // a panel's size. Four minutes fill the CPU graph: a sample a second, two to a column. Only its header and CPU
+    // panel are kept: its process list shows what the machine is running.
     {
         name: 'SystemMonitor',
         program: 'SystemMonitor.exe',
-        waitMs: 360000,
+        waitMs: 240000,
         terminal: 'BlujaySystemMonitor',
-        keep: { left: 0, top: 33, width: 1905, height: 442 },
+        frame: '1013,1400',
+        keep: { left: 0, top: 0, width: 987, height: 555 },
     },
 ];
 const widest = 1920;
@@ -110,7 +112,7 @@ async function captureDemos(
 
             const file = path.join(output, `${capture.name}.webp`);
             const picture = capture.keep ? sharp(png).extract(capture.keep) : sharp(png);
-            await picture.resize({ width: widest, withoutEnlargement: true }).webp({ quality: 86 }).toFile(file);
+            await picture.resize({ width: widest, withoutEnlargement: true }).webp({ lossless: true }).toFile(file);
             summary.push(path.relative(siteRoot, file));
         }
     } finally {

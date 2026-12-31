@@ -2,7 +2,8 @@
 // Features: what the engine does by area, the platforms and graphics APIs, and a component's code beside the learn tour's
 // diagram of a frame. The areas and the platforms are hand-written (src/landing/); the code and the diagram come from
 // the engine when the site is synced. Every module is in the docs, not here.
-import { Code } from 'astro:components';
+// The docs' own code block, from the package Starlight has it from: Starlight's export brings its page styles along.
+import { Code } from 'astro-expressive-code/components';
 import { domains } from '../../scripts/lib/domains.ts';
 import { docsBase } from '../../scripts/lib/settings.ts';
 import Areas from '../components/Areas.astro';
@@ -125,15 +126,7 @@ const groups = domains
                                     From a demo the engine's tests build. The markup makes the component and its interval
                                     known at run time.
                                 </p>
-                                <figure class="code">
-                                    <figcaption>{landing.sample.file}</figcaption>
-                                    <Code
-                                        code={landing.sample.code}
-                                        lang="cpp"
-                                        themes={{ light: 'github-light', dark: 'github-dark' }}
-                                        defaultColor={false}
-                                    />
-                                </figure>
+                                <Code code={landing.sample.code} lang="cpp" title={landing.sample.file} />
                                 <a class="panel-link action" href={docs('modules/world/guides/write-an-actor')}>
                                     Write an actor, step by step
                                 </a>

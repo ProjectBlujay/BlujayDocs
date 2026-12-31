@@ -98,7 +98,8 @@ why for people; blank lines space code into steps; and you search for what exist
   come from the engine's `docs/` folder.
 - CSS takes every color from the custom properties at the top of `src/styles/theme.css` (and Starlight's, which they
   set), so both color schemes follow; a new color is a property on `:root` and `:root[data-theme='light']`, never a
-  literal in a rule. `!important` only where Mermaid's id-scoped styles or Starlight's own must lose.
+  literal in a rule. What the docs and the landing pages both show gets its look in `src/styles/shared.css`, never in
+  the sheet of one of them. `!important` only where Mermaid's id-scoped styles or Starlight's own must lose.
 
 ## What the engine's rules leave out here, and why
 

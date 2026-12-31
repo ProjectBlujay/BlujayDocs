@@ -174,23 +174,29 @@ life: pan with a drag, zoom with the wheel, a pinch or the buttons, Reset to fit
 
 ## The look
 
-`src/styles/theme.css`: dark first, dense like a DCC editor's chrome, with glass (translucent, blurred, a light top
-edge) on the header, the page banner, the docs home's tiles and cards, the search box, code-block headers and
-callouts; body text, tables and code stay solid. The custom properties at its top drive all of it, in both schemes.
-Glass falls back to solid panels without `backdrop-filter` and under `prefers-reduced-transparency`, and nothing
-moves under `prefers-reduced-motion`. The "On this page" column is `--blujay-toc-width` wide, and text, code, tables
-and diagrams all fill the content column (`--sl-content-width`).
+Two sheets make it, for every page. `src/styles/shared.css` has what the docs and the landing pages both show, each
+defined once: glass, glossy buttons, selected rows, panels with a title strip, tables, tags, code blocks and pictures'
+frames. `src/styles/theme.css` has the colors they're made of, and the docs' own parts. To change how a shared piece
+looks, change it in `shared.css`, and both halves change. `tests/styles.test.ts` fails when another sheet restyles one
+or makes its own from the same materials.
+
+It's dark first, dense like a DCC editor's chrome, with glass (translucent, blurred, a light top edge) on the header,
+the page banner, the docs home's tiles and cards, the search box, code-block headers and callouts; body text, tables and
+code stay solid. The custom properties at the top of `theme.css` drive all of it, in both schemes. Glass falls back to
+solid panels without `backdrop-filter` and under `prefers-reduced-transparency`, and nothing moves under
+`prefers-reduced-motion`. The "On this page" column is `--blujay-toc-width` wide, and text, code, tables and diagrams
+all fill the content column (`--sl-content-width`).
 
 `node scripts/take-screenshots.ts`, after a build, takes screenshots of a few docs pages at 1280, 1600, 2000 and
 2560 px and a phone's width, in dark and light, into `screenshots/` (git-ignored); `--set=landing` takes the landing
-pages whole at 1600 and 1920 px and a phone's width.
+pages whole at 1600 and 1920 px and a phone's width. A change to the look is reviewed with both.
 
 ## The landing pages
 
-Astro pages of their own (`src/pages/`, on `src/layouts/Landing.astro`, styled by `src/styles/landing.css`), with no
+Astro pages of their own (`src/pages/`, on `src/layouts/Landing.astro`, laid out by `src/styles/landing.css`), with no
 sidebar: a glass header with the tabs (Home, Features, Roadmap, Demos, Docs) and the GitHub link, and full-width bands.
-They're the docs' family: the same fonts, tokens, backdrop, glass, bevels, gloss and motion rules, reduced motion and
-transparency included. The theme follows the docs' choice (`starlight-theme` in local storage).
+Their look is the docs' ("The look" above): the same sheet styles both, reduced motion and transparency included. The
+theme follows the docs' choice (`starlight-theme` in local storage).
 
 **Keep them close to the docs.** What a page says sits in panels: dark, with a title strip like a Houdini pane's, which
 lights with its edge under the pointer. A program's picture sits in a panel too, in a thin border. Before adding an
@@ -198,10 +204,10 @@ effect, a font or a decoration, ask what it tells the reader: a panel earns its 
 
 The home page's dock (`src/components/EditorDock.astro`, `src/styles/editor.css`) is the engine's own interface, in its
 exact colors and shapes, and it works: the DebugOverlay demo redrawn on a canvas with its Scene pane
-(`src/landing/triangle-ring.ts`), and a real start of the Editor in its Log pane (`src/landing/editor-log.ts`). It has no
-control that doesn't work, and the page says it's a redraw, since the engine doesn't build for the web yet: once it does,
-the real demo takes its place. When the demo or the look changes in the engine, change it here. Open Sans and Source Code
-Pro are for it alone.
+(`src/landing/triangle-ring.ts`), and a real start of the Editor in its Log pane (`src/landing/editor-log.ts`). It has
+no control that doesn't work, and the page says it's a redraw, since the engine doesn't build for the web yet: once it
+does, the real demo takes its place. When the demo or the look changes in the engine, change it here. Open Sans and
+Source Code Pro are for it alone.
 
 The areas' icons (`src/assets/icons/`, 192 px) are the engine's own scenes from its icon tool, rendered for the site
 with the camera further back: the tool fits an icon tightly for the Editor's toolbars, which cuts its shadow off. In a
@@ -230,14 +236,14 @@ process list shows the machine's processes. The Application demos open empty win
 none on purpose: don't add one. The windows open on screen while it runs, and all but
 SystemMonitor use the GPU: run it under the engine's GPU lock (`Tests/scripts/GpuLock.sh`).
 
-Every claim comes from the engine's files. **Generated** at sync (`scripts/sync/landing.ts`, into
-`.cache/landing.json`, read through `src/landing/data.ts`): the modules (title, domain, status, summary, docs link),
-the demos (from `Demos/*/*/source/Main.cpp`: the first comment for what each shows, the docs page with the most
-`<!-- example:` markers for its link), the Features page's code sample
-(`Demos/World/WriteAnActor`'s `component` region), the frame diagram from the first learn tour, the engine
-commit, and each roadmap step's state, from the State column of the milestone table in the engine's `docs/roadmap.md`
-(`scripts/sync/roadmap.ts`: "Done" is done, "Built" built with checks to come, "In progress" the current step when it's
-the first, else started, "Planned" planned; the sync warns on any other state, or when the table's steps and the site's don't match in number). **Hand-written** from the engine's
+Every claim comes from the engine's files. **Generated** at sync (`scripts/sync/landing.ts`, into `.cache/landing.json`,
+read through `src/landing/data.ts`): the modules (title, domain, status, summary, docs link), the demos (from
+`Demos/*/*/source/Main.cpp`: the first comment for what each shows, the docs page with the most `<!-- example:` markers
+for its link), the Features page's code sample (`Demos/World/WriteAnActor`'s `component` region), the frame diagram from
+the first learn tour, the engine commit, and each roadmap step's state, from the State column of the milestone table in
+the engine's `docs/roadmap.md` (`scripts/sync/roadmap.ts`: "Done" is done, "Built" built with checks to come, "In
+progress" the current step when it's the first, else started, "Planned" planned; the sync warns on any other state, or
+when the table's steps and the site's don't match in number). **Hand-written** from the engine's
 `ai/reference/status.md`, `ai/CAPABILITY-MAP.md` and `ai/drafts/first-playable.md`, so check them when those change:
 what each area does and what's to come (`src/landing/areas.ts`), the home page's words, the roadmap steps' words
 (`scripts/sync/roadmap.ts`, one per row of the milestone table, in its order) and the platform matrix

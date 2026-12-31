@@ -4,7 +4,8 @@
  * banner, the search box, code-block headers and callouts). Where people read (body text, tables, code) it stays plain
  * and solid, for contrast. Tune it with the custom properties right below: every color, the glass and the bevels come
  * from them, in both color schemes. The home page's tiles and cards are solid and darker, with a title strip, so they
- * stand apart from the banner.
+ * stand apart from the banner. What the landing pages have too (glass, buttons, panels, tables, tags, code) is in
+ * shared.css; here are the colors it's made of and the docs' own parts.
  */
 
 /* The knobs ------------------------------------------------------------------------------------------------------- */
@@ -323,87 +324,8 @@ body {
     transition: var(--blujay-fade);
 }
 
-/* Glass: chrome only ---------------------------------------------------------------------------------------------- */
-
-header.header,
-.sidebar-pane,
-.page-banner,
-site-search button[data-open-modal],
-.expressive-code .frame .header,
-.starlight-aside,
-.diagram-dialog-toolbar {
-    background: var(--blujay-sheen), var(--blujay-glass);
-    -webkit-backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
-    backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
-    border: 1px solid var(--blujay-glass-edge);
-    box-shadow:
-        inset 0 1px 0 var(--blujay-bevel-light),
-        0 1px 2px var(--blujay-bevel-dark);
-}
-
-header.header {
-    border-width: 0 0 1px;
-    box-shadow:
-        inset 0 1px 0 var(--blujay-bevel-light),
-        0 0 24px 2px var(--blujay-soft-edge);
-}
-
-.sidebar-pane {
-    border-width: 0 1px 0 0;
-    box-shadow: 0 0 24px 2px var(--blujay-soft-edge);
-}
-
-/* Later than the glass and its stand-ins, so the sidebar keeps its darker tint in every case. */
-:root :is(.sidebar-pane, .right-sidebar) {
-    background: var(--blujay-sidebar-glass);
-}
-
-/* "On this page" matches the sidebar: the same glass and blur. */
-:root .right-sidebar {
-    -webkit-backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
-    backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
-    border-inline-start: 1px solid var(--blujay-glass-edge);
-    box-shadow: 0 0 24px 2px var(--blujay-soft-edge);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    :root :is(.sidebar-pane, .right-sidebar) {
-        background: var(--blujay-sidebar-solid);
-    }
-}
-
+/* When the reader asks for less transparency, the page behind the solid panels is plain too. */
 @media (prefers-reduced-transparency: reduce) {
-    :root :is(.sidebar-pane, .right-sidebar) {
-        background: var(--blujay-sidebar-solid);
-    }
-}
-
-/* Without backdrop-filter, or when the reader asks for less transparency, glass is a solid panel. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    header.header,
-    .sidebar-pane,
-    .page-banner,
-    site-search button[data-open-modal],
-    .expressive-code .frame .header,
-    .starlight-aside,
-    .diagram-dialog-toolbar {
-        background: var(--blujay-sheen), var(--blujay-glass-solid);
-    }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-    header.header,
-    .sidebar-pane,
-    .page-banner,
-    site-search button[data-open-modal],
-    .expressive-code .frame .header,
-    .starlight-aside,
-    .diagram-dialog-toolbar {
-        background: var(--blujay-glass-solid);
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-    }
-
     body {
         background: var(--blujay-surface-page);
     }
@@ -430,20 +352,6 @@ header.header {
     }
 }
 
-site-search button[data-open-modal] {
-    border-radius: 3px;
-    color: var(--blujay-text);
-    transition: var(--blujay-fade);
-}
-
-site-search button[data-open-modal]:hover {
-    border-color: var(--blujay-accent);
-    box-shadow:
-        inset 0 1px 0 var(--blujay-bevel-light),
-        0 0 0 1px var(--blujay-glow-soft),
-        0 0 14px var(--blujay-glow-soft);
-}
-
 /* The sidebar: compact rows, domain headers in small capitals, the current page lit like a selected outliner row -- */
 
 .sidebar-content {
@@ -460,22 +368,7 @@ site-search button[data-open-modal]:hover {
 .sidebar-content summary {
     padding-block: 0.12em;
     line-height: 1.35;
-    border-radius: 2px;
     transition: var(--blujay-fade);
-}
-
-.sidebar-content a:hover,
-.sidebar-content summary:hover {
-    background: var(--blujay-tint-hover);
-    box-shadow:
-        inset 0 0 0 1px var(--blujay-glow-soft),
-        0 0 8px var(--blujay-glow-soft);
-}
-
-/* What can be pointed at lights up softly and fades back, rather than switching (the reduced-motion rule turns
-   the fading off): the sidebar's rows above, and here the links of the page and of "On this page". */
-:is(.sl-markdown-content, .right-sidebar-panel) a:hover {
-    text-shadow: 0 0 8px var(--blujay-glow-strong);
 }
 
 .sidebar-content .top-level > li + li {
@@ -496,18 +389,6 @@ site-search button[data-open-modal]:hover {
 .sidebar-content .caret {
     width: 1rem;
     height: 1rem;
-}
-
-.sidebar-content [aria-current="page"],
-.sidebar-content [aria-current="page"]:hover,
-.sidebar-content [aria-current="page"]:focus {
-    color: var(--blujay-gloss-text);
-    background: var(--blujay-selected);
-    box-shadow:
-        inset 0 1px 0 var(--blujay-gloss-highlight),
-        0 0 0 1px var(--blujay-gloss-ring),
-        0 0 12px var(--blujay-glow-soft);
-    text-shadow: 0 1px 0 var(--blujay-gloss-ring);
 }
 
 /* The content's sheet: the page's text, code and tables sit on a faint shade of their own, inside the same margins,
@@ -640,8 +521,6 @@ site-search button[data-open-modal]:hover {
     :root .right-sidebar {
         inset-block: calc(var(--sl-nav-height) + var(--blujay-float-gap)) var(--blujay-float-gap);
         height: auto;
-        border: 1px solid var(--blujay-glass-edge);
-        border-radius: 8px;
     }
 
     :root .sidebar-pane {
@@ -661,10 +540,6 @@ site-search button[data-open-modal]:hover {
     animation: blujay-rise var(--blujay-rise) var(--blujay-settle) backwards;
     margin: 1rem 0 0;
     padding: 0.75rem 1rem 0.85rem;
-    border-radius: 4px;
-    box-shadow:
-        inset 0 1px 0 var(--blujay-bevel-light),
-        0 2px 22px var(--blujay-soft-edge);
 }
 
 .breadcrumbs ol {
@@ -801,22 +676,18 @@ site-search button[data-open-modal]:hover {
 .sl-markdown-content ol.steps > li.step::before {
     content: counter(step);
     position: absolute;
-    top: 0.05rem;
+    /* 29 px: a whole number, so it's round, and an odd one, so the line of 1 px below meets its middle. */
+    top: 0.125rem;
     left: 0;
-    width: 1.8rem;
-    height: 1.8rem;
-    border: 1px solid var(--blujay-gloss-border);
-    border-radius: 50%;
-    background: var(--blujay-gloss-button);
-    box-shadow:
-        inset 0 1px 0 var(--blujay-gloss-highlight),
-        0 0 10px var(--blujay-glow-soft);
-    color: var(--blujay-gloss-text);
+    align-content: center;
+    width: 1.8125rem;
+    height: 1.8125rem;
     font-size: 0.875rem;
     font-weight: 700;
-    line-height: 1.75rem;
+    line-height: 1;
     text-align: center;
-    text-shadow: 0 1px 0 var(--blujay-gloss-ring);
+    /* Centers the digit itself rather than its line, which has room below for descenders. */
+    text-box: trim-both cap alphabetic;
 }
 
 /* The heading says its number to a screen reader, so the circle's is only drawn: its alternative text is empty. */
@@ -829,9 +700,10 @@ site-search button[data-open-modal]:hover {
 .sl-markdown-content ol.steps > li.step::after {
     content: "";
     position: absolute;
-    top: 2.1rem;
-    bottom: -1.2rem;
-    left: 0.9rem;
+    /* A quarter rem from the circle above and from the next one, 1.375rem below this step. */
+    top: 2.1875rem;
+    bottom: -1.125rem;
+    left: 0.875rem;
     width: 1px;
     background: var(--blujay-step-line);
 }
@@ -856,35 +728,6 @@ site-search button[data-open-modal]:hover {
 
 /* Labels ---------------------------------------------------------------------------------------------------------- */
 
-.status-badge,
-.badge-deprecated {
-    display: inline-block;
-    padding: 0 0.45rem;
-    border: 1px solid currentColor;
-    border-radius: 2px;
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    vertical-align: middle;
-}
-
-.status-experimental {
-    color: var(--blujay-experimental);
-}
-
-.status-beta {
-    color: var(--blujay-beta);
-}
-
-.status-stable {
-    color: var(--blujay-stable);
-}
-
-.badge-deprecated {
-    color: var(--blujay-deprecated);
-}
-
 /* A declaration without a doc comment: a gap to see, not an error. */
 .undocumented {
     color: var(--blujay-text-quiet);
@@ -906,10 +749,8 @@ site-search button[data-open-modal]:hover {
    a wider screen a table fills the column, as text and code do. */
 .sl-markdown-content table {
     font-size: var(--sl-text-sm);
-    border-collapse: collapse;
     width: fit-content;
     max-width: 100%;
-    box-shadow: 0 2px 14px var(--blujay-soft-edge);
 }
 
 @media (min-width: 50rem) {
@@ -921,116 +762,6 @@ site-search button[data-open-modal]:hover {
 
 .sl-markdown-content :is(th, td) {
     padding: 0.3rem 0.6rem;
-    border: 1px solid var(--blujay-line);
-}
-
-.sl-markdown-content th {
-    background: linear-gradient(180deg, var(--blujay-surface-raised), var(--blujay-surface-panel));
-    box-shadow: inset 0 1px 0 var(--blujay-bevel-light);
-    color: var(--blujay-text-strong);
-    font-weight: 600;
-    text-align: start;
-}
-
-.sl-markdown-content tr:nth-child(even) td {
-    background: var(--blujay-tint-stripe);
-}
-
-.expressive-code {
-    --ec-frm-edBg: var(--blujay-surface-code);
-    --ec-brdRad: 3px;
-}
-
-/* A code block's file: a raised slate tab on the block's header strip, its name in the code font, and the language
-   at the strip's other end. */
-.sl-markdown-content .expressive-code .frame.has-title .header {
-    display: flex;
-    align-items: flex-end;
-    padding: 0.3rem 0.5rem 0;
-}
-
-.sl-markdown-content .expressive-code .frame.has-title .header .title {
-    margin: 0;
-    padding: 0.2rem 0.75rem 0.25rem;
-    border: 1px solid var(--blujay-code-tab-edge);
-    border-bottom: 0;
-    border-radius: 3px 3px 0 0;
-    background: var(--blujay-code-tab);
-    box-shadow: inset 0 1px 0 var(--blujay-bevel-light);
-    color: var(--blujay-code-tab-text);
-    font-family: var(--__sl-font-mono);
-    font-size: 0.75rem;
-}
-
-/* Expressive Code marks the active tab with a line; the bevel does that here. */
-.sl-markdown-content .expressive-code .frame.has-title .header .title::after {
-    display: none;
-}
-
-.sl-markdown-content .expressive-code .frame.has-title .header::after {
-    margin-inline-start: auto;
-    padding-bottom: 0.25rem;
-    color: var(--blujay-code-language);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-.expressive-code .frame.has-title:has(pre[data-language="cpp"]) .header::after {
-    content: "C++";
-}
-
-.expressive-code .frame.has-title:has(pre[data-language="cmake"]) .header::after {
-    content: "CMake";
-}
-
-.expressive-code .frame.has-title:has(pre[data-language="objective-cpp"]) .header::after {
-    content: "Objective-C++";
-}
-
-.expressive-code .frame.has-title:has(pre[data-language="hlsl"]) .header::after {
-    content: "Slang";
-}
-
-.expressive-code .frame.has-title:has(pre[data-language="json"]) .header::after {
-    content: "JSON";
-}
-
-.expressive-code .frame.has-title:has(pre[data-language="sh"]) .header::after {
-    content: "Shell";
-}
-
-/* The copy button: glossy, shown when the block is pointed at or a key reaches it. */
-.sl-markdown-content .expressive-code .copy button {
-    border: 1px solid var(--blujay-gloss-border);
-    border-radius: 3px;
-    background: var(--blujay-gloss-button);
-    box-shadow: inset 0 1px 0 var(--blujay-gloss-highlight);
-    color: var(--blujay-gloss-text);
-    opacity: 0;
-    transition:
-        var(--blujay-fade),
-        opacity var(--blujay-ease);
-}
-
-.sl-markdown-content .expressive-code .copy button::after {
-    background-color: var(--blujay-gloss-text);
-}
-
-.sl-markdown-content .expressive-code .copy button:focus-visible {
-    outline: 2px solid var(--blujay-aqua);
-    outline-offset: 2px;
-}
-
-.sl-markdown-content .expressive-code .copy button:hover {
-    box-shadow:
-        inset 0 1px 0 var(--blujay-gloss-highlight),
-        0 0 10px var(--blujay-glow-strong);
-}
-
-.sl-markdown-content .expressive-code .frame:is(:hover, :focus-within) .copy button {
-    opacity: 1;
 }
 
 /* An API name the page links to its reference: a dotted underline says it has a card; the card is glass, its signature
@@ -1119,17 +850,6 @@ site-search button[data-open-modal]:hover {
     color: var(--blujay-link);
 }
 
-/* Code blocks and callouts fade into the page like the panels do. */
-.sl-markdown-content .expressive-code .frame {
-    box-shadow: 0 2px 16px var(--blujay-soft-edge);
-}
-
-.sl-markdown-content .starlight-aside {
-    box-shadow:
-        inset 0 1px 0 var(--blujay-bevel-light),
-        0 2px 14px var(--blujay-soft-edge);
-}
-
 /* The home page: tiles for each reader, and the modules' cards --------------------------------------------------- */
 
 .reader-tiles,
@@ -1142,14 +862,6 @@ site-search button[data-open-modal]:hover {
 .reader-tile,
 .module-card {
     animation: blujay-rise var(--blujay-rise) var(--blujay-settle) 120ms backwards;
-    overflow: hidden;
-    transition: var(--blujay-fade);
-    border: 1px solid var(--blujay-tile-edge);
-    border-radius: 3px;
-    background: var(--blujay-tile);
-    box-shadow:
-        inset 0 1px 0 var(--blujay-bevel-light),
-        0 2px 14px var(--blujay-soft-edge);
 }
 
 /* The title strip: a tile's heading, a card's name. */
@@ -1157,10 +869,6 @@ site-search button[data-open-modal]:hover {
 .module-card strong {
     display: block;
     padding: 0.4rem 0.85rem;
-    border-bottom: 1px solid var(--blujay-tile-edge);
-    background: var(--blujay-tile-strip);
-    box-shadow: inset 0 1px 0 var(--blujay-bevel-light);
-    color: var(--blujay-text-strong);
 }
 
 .reader-tile h3 {
@@ -1184,35 +892,12 @@ site-search button[data-open-modal]:hover {
 .sl-markdown-content .module-card {
     display: flex;
     flex-direction: column;
-    color: var(--blujay-text);
     font-size: var(--sl-text-sm);
     text-decoration: none;
 }
 
 .module-card span {
     padding: 0.5rem 0.85rem 0.7rem;
-}
-
-.module-card:hover {
-    border-color: var(--blujay-accent-strong);
-    box-shadow:
-        inset 0 1px 0 var(--blujay-bevel-light),
-        0 0 0 1px var(--blujay-accent-strong),
-        0 2px 10px var(--blujay-card-glow),
-        0 2px 14px var(--blujay-soft-edge);
-}
-
-.module-card:hover strong {
-    background: var(--blujay-tile-strip-hover);
-}
-
-.reader-tile:hover {
-    border-color: var(--blujay-accent-strong);
-    box-shadow:
-        inset 0 1px 0 var(--blujay-bevel-light),
-        0 0 0 1px var(--blujay-glow-soft),
-        0 4px 16px var(--blujay-glow-soft),
-        0 2px 14px var(--blujay-soft-edge);
 }
 
 .reader-tile:nth-child(2),
@@ -1228,11 +913,6 @@ site-search button[data-open-modal]:hover {
 .reader-tile:nth-child(n + 4),
 .module-card:nth-child(n + 4) {
     animation-delay: 225ms;
-}
-
-.reader-tile:hover,
-.module-card:hover {
-    transform: translateY(-2px);
 }
 
 /* Diagrams: drawn at build time, colored here for either scheme. Mermaid scopes its own styles by the SVG's id,
@@ -1314,22 +994,10 @@ site-search button[data-open-modal]:hover {
     position: relative;
     overflow: hidden;
     padding: 0.15rem 0.7rem;
-    border: 1px solid var(--blujay-gloss-border);
-    border-radius: 3px;
-    background: var(--blujay-gloss-button);
-    box-shadow: inset 0 1px 0 var(--blujay-gloss-highlight);
-    color: var(--blujay-gloss-text);
     font-size: var(--sl-text-xs);
     font-weight: 600;
-    text-shadow: 0 1px 0 var(--blujay-gloss-ring);
     cursor: pointer;
     transition: var(--blujay-fade);
-}
-
-.diagram-button:hover {
-    box-shadow:
-        inset 0 1px 0 var(--blujay-gloss-highlight),
-        0 0 10px var(--blujay-glow-strong);
 }
 
 .diagram .diagram-source summary {
@@ -1379,7 +1047,6 @@ site-search button[data-open-modal]:hover {
     display: flex;
     gap: 0.4rem;
     padding: 0.35rem;
-    border-radius: 4px;
 }
 
 .diagram-viewport {

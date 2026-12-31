@@ -74,7 +74,7 @@ const config: AstroUserConfig = defineConfig({
             ...(hasHeaderLogo ? { logo: { src: `./${headerLogo}`, alt: '' } } : {}),
             // Its PNG and apple-touch icons go in each page's head in src/routeData.ts, under the site's base path.
             favicon: '/favicon.ico',
-            customCss: ['./src/styles/theme.css'],
+            customCss: ['./src/styles/shared.css', './src/styles/theme.css'],
             // The engine's shaders are Slang, which Shiki doesn't know; HLSL's highlighting is close.
             expressiveCode: { shiki: { langAlias: { slang: 'hlsl' } } },
             sidebar: [...sidebar.sidebar],

@@ -28,6 +28,9 @@ the API reference from its headers' doc comments through Doxygen. `README.md` sa
   the reference files, the boxes, the status file or the drafts, in text, links or credits. The landing pages may
   read them as data at build time; a page that points somewhere points to `/docs/`, the README or the engine's `docs/`.
   The link check fails a built page that names them.
+- **The docs and the landing pages look alike.** What both show is styled once, in `src/styles/shared.css`; `theme.css`
+  and `landing.css` only size and place it (a test checks). A new look starts there, and is shown to the owner on a
+  landing page and a docs page side by side, in dark and light, before it's approved.
 - **Addresses never move.** A docs page's address mirrors the tree (`/docs/modules/<id>/guides/<page>/`), and a
   module's id is fixed in `scripts/lib/domains.ts`. A move needs a redirect in `astro.config.ts` (`redirects`).
 - **Errors are results.** A function that can fail returns a `Result`; only a script's top level ends a run.

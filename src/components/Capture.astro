@@ -19,7 +19,8 @@ const picture = captureOf(name);
             class="capture"
             src={picture}
             alt={captureAlt[name] ?? `The ${name} program's window.`}
-            widths={[480, 800, 1280]}
+            widths={[640, 960, 1280, 1920]}
+            quality={92}
             sizes={sizes}
         />
     )

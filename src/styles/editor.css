@@ -54,10 +54,7 @@
     height: 27rem;
     min-width: 0;
     overflow: hidden;
-    border: 1px solid var(--blujay-tile-edge);
-    border-radius: 3px;
     background: var(--editor-pane);
-    box-shadow: 0 4px 18px var(--blujay-soft-edge);
     color: var(--editor-text);
     font: 0.8125rem / 1.45 var(--editor-font);
 }

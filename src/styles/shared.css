@@ -1,0 +1,480 @@
+/*
+ * The look both halves of the site share, the docs and the landing pages: glass, glossy buttons, selected rows, panels
+ * with a title strip, tables, tags, code blocks and pictures' frames, each defined here once for every page that has
+ * it. Loaded before theme.css, which has the colors these are made of and the docs' own parts, and landing.css, which
+ * has the landing pages' layout. Those two size and place a shared piece and never restyle it (tests/styles.test.ts
+ * checks): change how one looks here, and the docs and the landing pages change together.
+ */
+
+/* Glass: chrome only ---------------------------------------------------------------------------------------------- */
+
+header.header,
+.landing-header,
+.sidebar-pane,
+.page-banner,
+.hero-panel,
+site-search button[data-open-modal],
+.landing .button,
+.expressive-code .frame .header,
+.starlight-aside,
+.diagram-dialog-toolbar {
+    background: var(--blujay-sheen), var(--blujay-glass);
+    -webkit-backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+    backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+    border: 1px solid var(--blujay-glass-edge);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 1px 2px var(--blujay-bevel-dark);
+}
+
+/* The bar across the top. */
+header.header,
+.landing-header {
+    border-width: 0 0 1px;
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 0 24px 2px var(--blujay-soft-edge);
+}
+
+.sidebar-pane {
+    border-width: 0 1px 0 0;
+    box-shadow: 0 0 24px 2px var(--blujay-soft-edge);
+}
+
+/* The panel that opens a page. */
+.page-banner,
+.hero-panel {
+    border-radius: 4px;
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 2px 22px var(--blujay-soft-edge);
+}
+
+.sl-markdown-content .starlight-aside {
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 2px 14px var(--blujay-soft-edge);
+}
+
+.diagram-dialog-toolbar {
+    border-radius: 4px;
+}
+
+/* A glass button: the search box, and the landing pages' plain buttons. */
+site-search button[data-open-modal],
+.landing .button {
+    border-radius: 3px;
+    color: var(--blujay-text);
+    transition: var(--blujay-fade);
+}
+
+site-search button[data-open-modal]:hover,
+.landing .button:hover {
+    border-color: var(--blujay-accent);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 0 0 1px var(--blujay-glow-soft),
+        0 0 14px var(--blujay-glow-soft);
+}
+
+/* Later than the glass and its stand-ins, so the sidebar keeps its darker tint in every case. */
+:root :is(.sidebar-pane, .right-sidebar) {
+    background: var(--blujay-sidebar-glass);
+}
+
+/* "On this page" matches the sidebar: the same glass and blur. */
+:root .right-sidebar {
+    -webkit-backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+    backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+    border-inline-start: 1px solid var(--blujay-glass-edge);
+    box-shadow: 0 0 24px 2px var(--blujay-soft-edge);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root :is(.sidebar-pane, .right-sidebar) {
+        background: var(--blujay-sidebar-solid);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    :root :is(.sidebar-pane, .right-sidebar) {
+        background: var(--blujay-sidebar-solid);
+    }
+}
+
+/* On an ultrawide screen the side columns float, framed all around (theme.css places them). */
+@media (min-width: 175rem) {
+    :root .sidebar-pane,
+    :root .right-sidebar {
+        border: 1px solid var(--blujay-glass-edge);
+        border-radius: 8px;
+    }
+}
+
+/* Without backdrop-filter, or when the reader asks for less transparency, glass is a solid panel. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    header.header,
+    .landing-header,
+    .sidebar-pane,
+    .page-banner,
+    .hero-panel,
+    site-search button[data-open-modal],
+    .landing .button,
+    .expressive-code .frame .header,
+    .starlight-aside,
+    .diagram-dialog-toolbar {
+        background: var(--blujay-sheen), var(--blujay-glass-solid);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    header.header,
+    .landing-header,
+    .sidebar-pane,
+    .page-banner,
+    .hero-panel,
+    site-search button[data-open-modal],
+    .landing .button,
+    .expressive-code .frame .header,
+    .starlight-aside,
+    .diagram-dialog-toolbar {
+        background: var(--blujay-glass-solid);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* Gloss: buttons, and a step's number in its circle. The gradient fills the border too, so the rim is even. ------- */
+
+.diagram-button,
+.landing .button.is-primary,
+.landing .landing-skip,
+:is(.sl-markdown-content, .landing) .expressive-code .copy button,
+.sl-markdown-content ol.steps > li.step::before {
+    border: 1px solid var(--blujay-gloss-border);
+    border-radius: 3px;
+    background: var(--blujay-gloss-button) border-box;
+    box-shadow: inset 0 1px 0 var(--blujay-gloss-highlight);
+    color: var(--blujay-gloss-text);
+    text-shadow: 0 1px 0 var(--blujay-gloss-ring);
+}
+
+/* The copy button: shown when the block is pointed at or a key reaches it. */
+:is(.sl-markdown-content, .landing) .expressive-code .copy button {
+    opacity: 0;
+    transition:
+        var(--blujay-fade),
+        opacity var(--blujay-ease);
+}
+
+.diagram-button:hover,
+.landing .button.is-primary:hover,
+:is(.sl-markdown-content, .landing) .expressive-code .copy button:hover {
+    border-color: var(--blujay-gloss-border);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-gloss-highlight),
+        0 0 10px var(--blujay-glow-strong);
+}
+
+.sl-markdown-content ol.steps > li.step::before {
+    border-radius: 50%;
+    box-shadow:
+        inset 0 1px 0 var(--blujay-gloss-highlight),
+        0 0 10px var(--blujay-glow-soft);
+}
+
+/* The roadmap's bar: what's built in green, and where work is under way. */
+.progress-part:is(.is-done, .is-built) {
+    background: linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--blujay-stable), white 30%) 0%,
+        var(--blujay-stable) 50%,
+        color-mix(in oklab, var(--blujay-stable), black 14%) 51%,
+        var(--blujay-stable) 100%
+    );
+}
+
+.progress-part:is(.is-current, .is-started) {
+    background: var(--blujay-gloss-button);
+}
+
+/* What can be pointed at lights up softly and fades back, rather than switching (theme.css's reduced-motion rule turns
+   the fading off): links, the sidebar's rows and the landing pages' tabs, the current one lit as selected. ------ */
+
+.sidebar-content a,
+.sidebar-content summary,
+.landing-tabs a {
+    border-radius: 2px;
+}
+
+:is(.sl-markdown-content, .right-sidebar-panel, .landing) a:hover {
+    text-shadow: 0 0 8px var(--blujay-glow-strong);
+}
+
+.sidebar-content a:hover,
+.sidebar-content summary:hover,
+.landing-tabs a:hover {
+    background: var(--blujay-tint-hover);
+    box-shadow:
+        inset 0 0 0 1px var(--blujay-glow-soft),
+        0 0 8px var(--blujay-glow-soft);
+}
+
+.sidebar-content [aria-current="page"],
+.sidebar-content [aria-current="page"]:hover,
+.sidebar-content [aria-current="page"]:focus,
+.landing .landing-tabs [aria-current="page"],
+.landing .landing-tabs [aria-current="page"]:hover {
+    color: var(--blujay-gloss-text);
+    background: var(--blujay-selected);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-gloss-highlight),
+        0 0 0 1px var(--blujay-gloss-ring),
+        0 0 12px var(--blujay-glow-soft);
+    text-shadow: 0 1px 0 var(--blujay-gloss-ring);
+}
+
+/* Panels: solid and darker than the page, with a title strip like a Houdini pane's; the edge and the strip light up
+   when pointed at. ------------------------------------------------------------------------------------------------- */
+
+.reader-tile,
+.module-card,
+.panel {
+    overflow: hidden;
+    border: 1px solid var(--blujay-tile-edge);
+    border-radius: 3px;
+    background: var(--blujay-tile);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 2px 14px var(--blujay-soft-edge);
+    transition: var(--blujay-fade);
+}
+
+.reader-tile h3,
+.module-card strong,
+.panel-title {
+    border-bottom: 1px solid var(--blujay-tile-edge);
+    background: var(--blujay-tile-strip);
+    box-shadow: inset 0 1px 0 var(--blujay-bevel-light);
+    color: var(--blujay-text-strong);
+}
+
+.reader-tile:hover,
+.module-card:hover,
+.panel:hover {
+    border-color: var(--blujay-accent-strong);
+    transform: translateY(-2px);
+}
+
+.reader-tile:hover,
+.panel:hover {
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 0 0 1px var(--blujay-glow-soft),
+        0 4px 16px var(--blujay-glow-soft),
+        0 2px 14px var(--blujay-soft-edge);
+}
+
+/* A card is one whole link: its text keeps the page's color, and it lights up more. */
+.sl-markdown-content .module-card {
+    color: var(--blujay-text);
+}
+
+.module-card:hover {
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 0 0 1px var(--blujay-accent-strong),
+        0 2px 10px var(--blujay-card-glow),
+        0 2px 14px var(--blujay-soft-edge);
+}
+
+.module-card:hover strong,
+.panel:hover .panel-title {
+    background: var(--blujay-tile-strip-hover);
+}
+
+/* The link along a panel's bottom edge. */
+.panel-link {
+    border-top: 1px solid var(--blujay-tile-edge);
+    box-shadow: inset 0 1px 0 var(--blujay-bevel-light);
+}
+
+/* A pillar: its panel lit along the top edge in the accent. */
+.panel.is-pillar {
+    border-top: 2px solid var(--blujay-accent);
+}
+
+.panel.is-current {
+    border-color: var(--blujay-accent-strong);
+    box-shadow:
+        inset 0 1px 0 var(--blujay-bevel-light),
+        0 0 0 1px var(--blujay-glow-soft),
+        0 0 22px var(--blujay-glow-soft);
+}
+
+/* A program's picture, and the demo dock in place of one. */
+.capture,
+.dock {
+    border: 1px solid var(--blujay-tile-edge);
+    border-radius: 3px;
+    box-shadow: 0 4px 18px var(--blujay-soft-edge);
+}
+
+/* Tags: a word in a thin border of its own color. ----------------------------------------------------------------- */
+
+.status-badge,
+.badge-deprecated,
+.state {
+    display: inline-block;
+    padding: 0 0.45rem;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.status-stable,
+.state:is(.is-done, .is-built, .is-runs) {
+    color: var(--blujay-stable);
+}
+
+.status-beta {
+    color: var(--blujay-beta);
+}
+
+.status-experimental,
+.state.is-pending {
+    color: var(--blujay-experimental);
+}
+
+.badge-deprecated {
+    color: var(--blujay-deprecated);
+}
+
+.state:is(.is-current, .is-started) {
+    color: var(--blujay-link);
+}
+
+.state:is(.is-planned, .is-none) {
+    color: var(--blujay-text-quiet);
+}
+
+/* Reading surfaces: solid tables and code. The cells draw every line, never the table itself. --------------------- */
+
+.sl-markdown-content table,
+.matrix {
+    border-collapse: collapse;
+    box-shadow: 0 2px 14px var(--blujay-soft-edge);
+}
+
+.sl-markdown-content :is(th, td),
+.matrix :is(th, td) {
+    border: 1px solid var(--blujay-line);
+}
+
+.sl-markdown-content th,
+.matrix thead th {
+    background: linear-gradient(180deg, var(--blujay-surface-raised), var(--blujay-surface-panel));
+    box-shadow: inset 0 1px 0 var(--blujay-bevel-light);
+    color: var(--blujay-text-strong);
+    font-weight: 600;
+    text-align: start;
+}
+
+/* The landing pages' tables name their rows too. */
+.matrix tbody th {
+    color: var(--blujay-text-strong);
+    font-weight: 600;
+    text-align: start;
+}
+
+.sl-markdown-content tr:nth-child(even) td,
+.matrix tr:nth-child(even) td {
+    background: var(--blujay-tint-stripe);
+}
+
+.expressive-code {
+    --ec-frm-edBg: var(--blujay-surface-code);
+    --ec-brdRad: 3px;
+}
+
+/* A code block's file: a raised slate tab on the block's header strip, its name in the code font, and the language
+   at the strip's other end. */
+:is(.sl-markdown-content, .landing) .expressive-code .frame.has-title .header {
+    display: flex;
+    align-items: flex-end;
+    padding: 0.3rem 0.5rem 0;
+}
+
+:is(.sl-markdown-content, .landing) .expressive-code .frame.has-title .header .title {
+    margin: 0;
+    padding: 0.2rem 0.75rem 0.25rem;
+    border: 1px solid var(--blujay-code-tab-edge);
+    border-bottom: 0;
+    border-radius: 3px 3px 0 0;
+    background: var(--blujay-code-tab);
+    box-shadow: inset 0 1px 0 var(--blujay-bevel-light);
+    color: var(--blujay-code-tab-text);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.75rem;
+}
+
+/* Expressive Code marks the active tab with a line; the bevel does that here. */
+:is(.sl-markdown-content, .landing) .expressive-code .frame.has-title .header .title::after {
+    display: none;
+}
+
+:is(.sl-markdown-content, .landing) .expressive-code .frame.has-title .header::after {
+    margin-inline-start: auto;
+    padding-bottom: 0.25rem;
+    color: var(--blujay-code-language);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.expressive-code .frame.has-title:has(pre[data-language="cpp"]) .header::after {
+    content: "C++";
+}
+
+.expressive-code .frame.has-title:has(pre[data-language="cmake"]) .header::after {
+    content: "CMake";
+}
+
+.expressive-code .frame.has-title:has(pre[data-language="objective-cpp"]) .header::after {
+    content: "Objective-C++";
+}
+
+.expressive-code .frame.has-title:has(pre[data-language="hlsl"]) .header::after {
+    content: "Slang";
+}
+
+.expressive-code .frame.has-title:has(pre[data-language="json"]) .header::after {
+    content: "JSON";
+}
+
+.expressive-code .frame.has-title:has(pre[data-language="sh"]) .header::after {
+    content: "Shell";
+}
+
+:is(.sl-markdown-content, .landing) .expressive-code .copy button::after {
+    background-color: var(--blujay-gloss-text);
+}
+
+:is(.sl-markdown-content, .landing) .expressive-code .copy button:focus-visible {
+    outline: 2px solid var(--blujay-aqua);
+    outline-offset: 2px;
+}
+
+:is(.sl-markdown-content, .landing) .expressive-code .frame:is(:hover, :focus-within) .copy button {
+    opacity: 1;
+}
+
+:is(.sl-markdown-content, .landing) .expressive-code .frame {
+    box-shadow: 0 2px 16px var(--blujay-soft-edge);
+}
