@@ -693,48 +693,13 @@ body.landing {
     margin-top: 0.75rem;
 }
 
-/* The home page's intro, played once on load: the logo rises with a glow that settles, then the name, the lead, the
-   buttons and the facts follow in turn, all done within a second. Under reduced motion theme.css turns it off. */
+/* The first screen is there with the header: nothing in it fades in. Home's logo only glows once as the page opens. */
 .hero.is-intro .hero-logo {
-    animation: landing-logo-in 720ms var(--blujay-settle) backwards;
+    animation: landing-logo-glow 720ms var(--blujay-settle);
 }
 
-.hero.is-intro :is(h1, .landing-lead, .landing-actions, .hero-panel) {
-    animation: landing-intro 560ms var(--blujay-settle) backwards;
-}
-
-.landing .hero.is-intro h1 {
-    animation-delay: 90ms;
-}
-
-.hero.is-intro .landing-lead {
-    animation-delay: 180ms;
-}
-
-.hero.is-intro .landing-actions {
-    animation-delay: 260ms;
-}
-
-.hero.is-intro .hero-panel {
-    animation-delay: 340ms;
-}
-
-@keyframes landing-intro {
-    from {
-        opacity: 0;
-        filter: blur(3px);
-        transform: translateY(14px);
-    }
-}
-
-@keyframes landing-logo-in {
-    from {
-        opacity: 0;
-        filter: drop-shadow(0 0 0 transparent) brightness(1.7);
-        transform: translateY(10px) scale(0.88);
-    }
-
-    55% {
+@keyframes landing-logo-glow {
+    40% {
         filter: drop-shadow(0 0 40px var(--blujay-glow-strong)) brightness(1.3);
     }
 }
