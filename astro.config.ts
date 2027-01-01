@@ -84,6 +84,8 @@ const config: AstroUserConfig = defineConfig({
             components: {
                 PageTitle: './src/components/PageTitle.astro',
                 Footer: './src/components/Footer.astro',
+                Header: './src/components/SiteHeader.astro',
+                MobileMenuFooter: './src/components/MenuFooter.astro',
             },
         }),
         react(),

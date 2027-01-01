@@ -20,7 +20,6 @@
 /* Glass: chrome only ---------------------------------------------------------------------------------------------- */
 
 header.header,
-.landing-header,
 .sidebar-pane,
 .page-banner,
 .hero-panel,
@@ -39,7 +38,6 @@ site-search button[data-open-modal],
 /* What's behind it is blurred only where something passes behind. A button, a code header and a callout lie on the plain
    backdrop, inside parts that fade in: there Firefox leaves the last blurred one out until the fade has ended. */
 header.header,
-.landing-header,
 .sidebar-pane,
 .page-banner,
 .hero-panel,
@@ -50,8 +48,7 @@ site-search button[data-open-modal],
 }
 
 /* The bar across the top. */
-header.header,
-.landing-header {
+header.header {
     border-width: 0 0 1px;
     box-shadow:
         inset 0 1px 0 var(--blujay-bevel-light),
@@ -83,6 +80,10 @@ header.header,
 }
 
 /* A glass button: the search box, and the landing pages' plain buttons. */
+site-search button[data-open-modal] {
+    height: 2rem;
+}
+
 site-search button[data-open-modal],
 .landing .button {
     border-radius: 3px;
@@ -104,12 +105,19 @@ site-search button[data-open-modal]:hover,
     background: var(--blujay-sidebar-glass);
 }
 
-/* "On this page" matches the sidebar: the same glass and blur. */
-:root .right-sidebar {
-    -webkit-backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
-    backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
-    border-inline-start: 1px solid var(--blujay-glass-edge);
-    box-shadow: 0 0 24px 2px var(--blujay-soft-edge);
+/* "On this page" matches the sidebar: the same glass and blur. Only where it's a column: on a narrower screen it's a strip
+   under the top bar, which a blurred parent would hold in the page instead. */
+@media (min-width: 72rem) {
+    :root .right-sidebar {
+        -webkit-backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+        backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+        border-inline-start: 1px solid var(--blujay-glass-edge);
+        box-shadow: 0 0 24px 2px var(--blujay-soft-edge);
+    }
+}
+
+mobile-starlight-toc nav {
+    background: var(--blujay-sidebar-solid);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -136,7 +144,6 @@ site-search button[data-open-modal]:hover,
 /* Without backdrop-filter, or when the reader asks for less transparency, glass is a solid panel. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     header.header,
-    .landing-header,
     .sidebar-pane,
     .page-banner,
     .hero-panel,
@@ -151,7 +158,6 @@ site-search button[data-open-modal]:hover,
 
 @media (prefers-reduced-transparency: reduce) {
     header.header,
-    .landing-header,
     .sidebar-pane,
     .page-banner,
     .hero-panel,
@@ -221,11 +227,10 @@ site-search button[data-open-modal]:hover,
 }
 
 /* What can be pointed at lights up softly and fades back, rather than switching (theme.css's reduced-motion rule turns
-   the fading off): links, the sidebar's rows and the landing pages' tabs, the current one lit as selected. ------ */
+   the fading off): links and the sidebar's rows, the current one lit as selected. ------------------------------ */
 
 .sidebar-content a,
-.sidebar-content summary,
-.landing-tabs a {
+.sidebar-content summary {
     border-radius: 2px;
 }
 
@@ -234,8 +239,7 @@ site-search button[data-open-modal]:hover,
 }
 
 .sidebar-content a:hover,
-.sidebar-content summary:hover,
-.landing-tabs a:hover {
+.sidebar-content summary:hover {
     background: var(--blujay-tint-hover);
     box-shadow:
         inset 0 0 0 1px var(--blujay-glow-soft),
@@ -244,9 +248,7 @@ site-search button[data-open-modal]:hover,
 
 .sidebar-content [aria-current="page"],
 .sidebar-content [aria-current="page"]:hover,
-.sidebar-content [aria-current="page"]:focus,
-.landing .landing-tabs [aria-current="page"],
-.landing .landing-tabs [aria-current="page"]:hover {
+.sidebar-content [aria-current="page"]:focus {
     color: var(--blujay-gloss-text);
     background: var(--blujay-selected);
     box-shadow:
@@ -254,6 +256,128 @@ site-search button[data-open-modal]:hover,
         0 0 0 1px var(--blujay-gloss-ring),
         0 0 12px var(--blujay-glow-soft);
     text-shadow: 0 1px 0 var(--blujay-gloss-ring);
+}
+
+/* What's in the bar across the top (src/components/SiteHeader.astro), the same on every page: the logo and the tabs,
+   which stay quiet beside the page's own links, then the search, GitHub and the theme picker. ------------------- */
+header.header {
+    box-sizing: border-box;
+    height: var(--sl-nav-height);
+    padding: 0 var(--sl-nav-pad-x);
+}
+
+.site-header {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    height: 100%;
+    line-height: 1.6;
+}
+
+.site-header :is(button, select) {
+    font: inherit;
+    font-size: var(--sl-text-sm);
+}
+
+a.site-brand {
+    display: flex;
+    flex: none;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--blujay-text-strong);
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.site-tabs ul {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+:is(.site-header, .menu-footer) :is(.site-tabs a, a.site-github) {
+    display: block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    color: var(--blujay-text-quiet);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: var(--blujay-fade);
+}
+
+:is(.site-header, .menu-footer) :is(.site-tabs a:hover, .site-tabs [aria-current="page"], a.site-github:hover) {
+    color: var(--blujay-text-strong);
+}
+
+:is(.site-header, .menu-footer) .site-tabs [aria-current="page"] {
+    box-shadow: inset 0 -2px 0 var(--blujay-accent);
+}
+
+.site-search {
+    display: flex;
+    flex: 0 1 17rem;
+    min-width: 0;
+    margin-inline-start: auto;
+}
+
+/* A phone has room for the logo, the search and the picker's icon, and on the landing pages the tabs, without Home, which
+   the logo is. In the docs the menu has the tabs, and its button takes the bar's end. */
+@media (max-width: 50rem) {
+    [data-has-sidebar] header.header {
+        padding-inline-end: calc(var(--sl-nav-pad-x) + var(--sl-menu-button-size) + 0.75rem);
+    }
+
+    .site-header {
+        gap: 0.5rem;
+    }
+
+    .site-header .site-tabs {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .site-header .site-github,
+    [data-has-sidebar] .site-header .site-tabs {
+        display: none;
+    }
+
+    .site-search {
+        flex: none;
+    }
+
+    .site-header select {
+        width: 0;
+    }
+
+    .menu-footer {
+        padding-block: 0.75rem;
+        border-top: 1px solid var(--blujay-line);
+    }
+
+    .menu-footer .site-tabs ul {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 34rem) {
+    .site-brand span,
+    .site-header .site-tabs li:first-child {
+        display: none;
+    }
+
+    .site-header .site-tabs ul {
+        gap: 0;
+    }
+
+    .site-header .site-tabs a {
+        padding-inline: 0.3rem;
+        font-size: var(--sl-text-xs);
+    }
 }
 
 /* Panels: solid and darker than the page, with a title strip like a Houdini pane's; the edge and the strip light up

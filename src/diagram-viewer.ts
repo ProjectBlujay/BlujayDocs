@@ -191,13 +191,19 @@ function openFullScreen(document: Document, figure: HTMLElement, opener: HTMLEle
     close.focus();
 }
 
-/** Brings every diagram figure on a page to life: shows its full-screen button. */
+/** Brings every diagram figure on a page to life: its full-screen button shows, and a click on the diagram opens it too. */
 export function setupDiagramViewers(document: Document): void {
     for (const figure of document.querySelectorAll<HTMLElement>('figure[data-diagram]')) {
         const expand = figure.querySelector<HTMLButtonElement>('[data-diagram-expand]');
         if (!expand) continue;
 
         expand.hidden = false;
-        expand.addEventListener('click', () => openFullScreen(document, figure, expand));
+        const open = (): void => openFullScreen(document, figure, expand);
+        expand.addEventListener('click', open);
+
+        // For the mouse and touch; the button beside it is the keyboard's.
+        const canvas = figure.querySelector<HTMLElement>('.diagram-canvas');
+        canvas?.toggleAttribute('data-opens', true);
+        canvas?.addEventListener('click', open);
     }
 }

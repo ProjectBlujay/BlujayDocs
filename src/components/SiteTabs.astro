@@ -1,0 +1,36 @@
+---
+// The site's parts: the top bar's tabs, and the docs menu's first lines on a phone, where the bar has no room for them.
+import { docsBase } from '../../scripts/lib/settings.ts';
+import { siteUrl } from '../landing/facts.ts';
+
+interface Props {
+    /** The tab this page is, by its route from the site's root ("" for the home page). */
+    readonly current: string;
+}
+
+const { current } = Astro.props;
+const tabs = [
+    { label: 'Home', route: '' },
+    { label: 'Features', route: 'features' },
+    { label: 'Roadmap', route: 'roadmap' },
+    { label: 'Demos', route: 'demos' },
+    { label: 'Docs', route: docsBase },
+] as const;
+---
+
+<nav class="site-tabs" aria-label="Site">
+    <ul>
+        {
+            tabs.map((tab) => (
+                <li>
+                    <a
+                        href={siteUrl(import.meta.env.BASE_URL, tab.route)}
+                        aria-current={tab.route === current ? 'page' : undefined}
+                    >
+                        {tab.label}
+                    </a>
+                </li>
+            ))
+        }
+    </ul>
+</nav>

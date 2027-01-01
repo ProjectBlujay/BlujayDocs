@@ -1,0 +1,30 @@
+---
+// What's in the bar across the top of every page: the logo, the site's tabs, the search, GitHub and the theme picker.
+// The docs have it in place of Starlight's header (astro.config.ts) and the landing pages from their layout, so the two
+// are one bar. Its styles are in src/styles/shared.css.
+import Search from '@astrojs/starlight/components/Search.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import { docsBase } from '../../scripts/lib/settings.ts';
+import { repositoryUrl, siteUrl } from '../landing/facts.ts';
+import SiteTabs from './SiteTabs.astro';
+
+interface Props {
+    /** The tab this page is, by its route from the site's root ("" for the home page); the docs', if it isn't given. */
+    readonly current?: string;
+}
+
+const { current = docsBase } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const logo = import.meta.env.BLUJAY_HOME_LOGO;
+---
+
+<div class="site-header">
+    <a class="site-brand" href={siteUrl(base, '')} aria-label="Blujay, home">
+        {logo && <img src={`${base}${logo}`} alt="" width="36" height="36" />}
+        <span>Blujay</span>
+    </a>
+    <SiteTabs current={current} />
+    <div class="site-search"><Search /></div>
+    <a class="site-github" href={repositoryUrl}>GitHub</a>
+    <ThemeSelect />
+</div>

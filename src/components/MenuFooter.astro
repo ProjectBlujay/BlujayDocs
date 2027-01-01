@@ -1,0 +1,11 @@
+---
+// The end of the docs' menu on a phone: the site's tabs and GitHub, which the top bar has no room for there.
+import { docsBase } from '../../scripts/lib/settings.ts';
+import { repositoryUrl } from '../landing/facts.ts';
+import SiteTabs from './SiteTabs.astro';
+---
+
+<div class="menu-footer">
+    <SiteTabs current={docsBase} />
+    <a class="site-github" href={repositoryUrl}>GitHub</a>
+</div>

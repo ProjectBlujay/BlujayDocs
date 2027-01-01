@@ -168,9 +168,9 @@ schemes: the SVG takes its colors from the theme's custom properties (`--blujay-
 browser; one that can't be drawn stays a code block, and the sync warns.
 
 Each diagram is a figure (`scripts/sync/diagrams.ts`) named by its `title:` or the heading above it: the SVG at its
-natural size, shrunk to fit no further than 80 % (so its text stays at 13 px or more; past that it scrolls), a
-"View source" toggle that works without scripts, and a "Full screen" button that `src/diagram-viewer.ts` brings to
-life: pan with a drag, zoom with the wheel, a pinch or the buttons, Reset to fit, Escape or Close to leave.
+natural size, or shrunk so all of it fits the page (never a part to scroll to), a "View source" toggle that works
+without scripts, and a "Full screen" button that `src/diagram-viewer.ts` brings to life, as does a click on the
+diagram: pan with a drag, zoom with the wheel, a pinch or the buttons, Reset to fit, Escape or Close to leave.
 
 ## The look
 
@@ -194,9 +194,13 @@ pages whole at 1600 and 1920 px and a phone's width. A change to the look is rev
 ## The landing pages
 
 Astro pages of their own (`src/pages/`, on `src/layouts/Landing.astro`, laid out by `src/styles/landing.css`), with no
-sidebar: a glass header with the tabs (Home, Features, Roadmap, Demos, Docs) and the GitHub link, and full-width bands.
-Their look is the docs' ("The look" above): the same sheet styles both, reduced motion and transparency included. The
-header has the docs' own theme picker, and one choice covers both (`starlight-theme` in local storage).
+sidebar, in full-width bands. Their look is the docs' ("The look" above): the same sheet styles both, reduced motion and
+transparency included.
+
+Every page, docs or landing, has one top bar, `src/components/SiteHeader.astro`, styled in `shared.css`: the logo and
+"Blujay", which go to the home page, the site's tabs, the docs' search, GitHub and the theme picker, whose choice covers
+the whole site (`starlight-theme` in local storage). The docs have it in place of Starlight's header. On a phone the
+docs' menu holds the tabs and GitHub (`src/components/MenuFooter.astro`). Change the bar there, never for one side.
 
 **Keep them close to the docs.** What a page says sits in panels: dark, with a title strip like a Houdini pane's, which
 lights with its edge under the pointer. A program's picture sits in a panel too, in a thin border. Before adding an
@@ -287,7 +291,7 @@ BLUJAY_BASE=BlujayDocs npm run check-links
 
 - `scripts/`: the sync, the reference, the sidebar and the checks; `scripts/lib/` holds what they share,
   `scripts/sync/` and `scripts/reference/` their parts.
-- `src/`: the content config, the components that replace Starlight's title and footer, the route middleware and the
-  theme; `src/pages/`, `src/layouts/` and `src/landing/` hold the landing pages, their layout and their facts.
+- `src/`: the content config, the components that replace Starlight's header, title and footer, the route middleware and
+  the theme; `src/pages/`, `src/layouts/` and `src/landing/` hold the landing pages, their layout and their facts.
 - `tests/`: the tests and their fixtures.
 - `docs/code-style.md`: the code style. `AGENTS.md`: the rules for agents.

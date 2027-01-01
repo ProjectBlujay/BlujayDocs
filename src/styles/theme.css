@@ -273,7 +273,9 @@
     --sl-color-hairline-light: var(--blujay-line);
     --sl-color-hairline-shade: var(--blujay-bevel-dark);
     --sl-text-sm: 0.8125rem;
-    --sl-nav-height: 3rem;
+    --sl-nav-height: 3.25rem;
+    --sl-nav-pad-x: clamp(1rem, 3vw, 1.5rem);
+    --sl-nav-pad-y: 0rem;
 }
 
 body {
@@ -304,8 +306,15 @@ body {
         --sl-content-width: 61.5rem;
     }
 
-    .right-sidebar-container {
+    .right-sidebar-container,
+    .right-sidebar {
         width: var(--blujay-toc-width);
+    }
+
+    /* As wide as its column, or its longer lines run past the screen's edge. */
+    .right-sidebar-panel .sl-container {
+        width: auto;
+        max-width: none;
     }
 
     /* Starlight pushes the content against the right-hand column; here it sits centered between the two. */
@@ -406,6 +415,11 @@ body {
     border-radius: 6px;
     background: var(--blujay-sheet);
     box-shadow: 0 0 0 1px var(--blujay-sheet-edge);
+}
+
+/* The feather below reaches past a narrow screen's edge, which would make the page wider than the screen. */
+.main-frame {
+    overflow-x: clip;
 }
 
 /* Outside the outline, the fill's shade fades into the backdrop, eased, over a feather around the sheet. The layer
@@ -598,11 +612,6 @@ body {
     width: 6rem;
     height: 6rem;
     filter: drop-shadow(0 2px 8px var(--blujay-soft-edge));
-}
-
-/* The header's logo: the engine's, at a height its bird reads at, the site's title beside it. */
-.site-title img {
-    height: 2.35rem;
 }
 
 .page-banner-summary {
@@ -923,14 +932,23 @@ body {
 }
 
 .diagram-canvas {
-    overflow-x: auto;
     padding: 0.5rem 0;
 }
 
-/* The natural width when it fits; shrunk to fit only down to 80 % (13 px text), then the canvas scrolls. */
+/* Where its script runs, a click opens it full screen. */
+.diagram-canvas[data-opens] {
+    cursor: zoom-in;
+}
+
+/* A wide one takes the sheet's padding too, for larger text. */
+.sl-markdown-content .diagram-canvas {
+    margin-inline: -1.25rem;
+}
+
+/* The natural width when it fits, else all of it shrunk to fit: never a part to scroll to. */
 .diagram-canvas svg {
     display: block;
-    width: min(var(--diagram-width), max(100%, calc(var(--diagram-width) * 0.8))) !important;
+    width: min(var(--diagram-width), 100%) !important;
     max-width: none !important;
     height: auto;
     margin-inline: auto;

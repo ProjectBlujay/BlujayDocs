@@ -11,7 +11,6 @@
     --landing-gutter: clamp(1rem, 4vw, 3rem);
     --landing-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --landing-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    --landing-header-height: 3.25rem;
     /* Starlight's names, which the shared look and the diagram viewer use: only its own pages get them from it. */
     --sl-text-xs: 0.8125rem;
     --__sl-font: var(--landing-font);
@@ -33,9 +32,14 @@ body.landing {
     line-height: 1.6;
 }
 
-.landing a {
+.landing a:where(:not(site-search a)) {
     color: var(--blujay-link);
     transition: var(--blujay-fade);
+}
+
+/* The search box expects this of every page, as Starlight's own set it. */
+site-search * {
+    box-sizing: border-box;
 }
 
 .landing :focus-visible {
@@ -70,64 +74,12 @@ body.landing {
     top: 0.5rem;
 }
 
-/* The header: glass across the top, the brand, the tabs lit like selected outliner rows, and GitHub. ------------- */
+/* The top bar stays in view; shared.css has the bar itself. ------------------------------------------------------ */
 
-.landing-header {
+.landing > .header {
     position: sticky;
     top: 0;
     z-index: 10;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    min-height: var(--landing-header-height);
-    padding: 0 var(--landing-gutter);
-}
-
-.landing .landing-brand {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--blujay-text-strong);
-    font-size: 1.2rem;
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.landing-tabs {
-    flex: 1;
-    overflow-x: auto;
-}
-
-.landing-tabs ul {
-    display: flex;
-    gap: 0.25rem;
-    margin: 0;
-    padding: 0.4rem 0;
-    list-style: none;
-}
-
-.landing .landing-tabs a {
-    display: block;
-    padding: 0.2rem 0.8rem;
-    color: var(--blujay-text);
-    font-size: 0.875rem;
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-.landing .landing-github {
-    flex: none;
-    color: var(--blujay-text);
-    font-size: 0.875rem;
-    font-weight: 600;
-}
-
-/* The theme picker is Starlight's, in the header's font. */
-.landing-header select {
-    font: inherit;
-    font-size: var(--sl-text-sm);
 }
 
 /* Bands: each section spans the window, its content in one wide column; every other band is a faint glass strip. */
@@ -309,15 +261,6 @@ body.landing {
     .hero-title {
         flex-direction: column;
         align-items: start;
-    }
-
-    .landing-github {
-        display: none;
-    }
-
-    /* Only the picker's icon and arrow: the tabs need the room. */
-    .landing-header select {
-        width: 0;
     }
 }
 

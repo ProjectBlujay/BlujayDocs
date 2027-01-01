@@ -1,17 +1,18 @@
 ---
 // The landing pages' frame: the look they share with the docs (src/styles/shared.css), the docs' colors and backdrop
-// (theme.css) and the landing's own layout, with a glass header holding the logo, the tabs and the docs' own theme
-// picker, and a footer with the engine commit the facts come from. The script here applies the picker's stored scheme.
+// (theme.css) and the landing's own layout, the top bar every page has (src/components/SiteHeader.astro),
+// and a footer with the engine commit the facts come from. The script here applies the picker's stored scheme.
 import '@fontsource-variable/open-sans/wght.css';
 import '@fontsource-variable/source-code-pro/wght.css';
 import '../styles/shared.css';
+// What the search needs of Starlight's own styles, which only its pages get: the package doesn't export them by name.
+import '../../node_modules/@astrojs/starlight/dist/style/props.css';
+import '../../node_modules/@astrojs/starlight/dist/style/util.css';
 import '../styles/theme.css';
 import '../styles/landing.css';
 import '../styles/editor.css';
-import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
-import { docsBase } from '../../scripts/lib/settings.ts';
+import SiteHeader from '../components/SiteHeader.astro';
 import { landing } from '../landing/data.ts';
-import { repositoryUrl, siteUrl } from '../landing/facts.ts';
 
 interface Props {
     readonly title: string;
@@ -23,13 +24,6 @@ interface Props {
 const { title, description, current } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const logo = import.meta.env.BLUJAY_HOME_LOGO;
-const tabs = [
-    { label: 'Home', route: '' },
-    { label: 'Features', route: 'features' },
-    { label: 'Roadmap', route: 'roadmap' },
-    { label: 'Demos', route: 'demos' },
-    { label: 'Docs', route: docsBase },
-] as const;
 const pageTitle = current === '' ? 'Blujay: a C++23 game engine' : `${title} | Blujay`;
 ---
 
@@ -57,30 +51,7 @@ const pageTitle = current === '' ? 'Blujay: a C++23 game engine' : `${title} | B
     </head>
     <body class="landing">
         <a class="landing-skip" href="#main">Skip to the content</a>
-        <header class="landing-header">
-            <a class="landing-brand" href={siteUrl(base, '')}>
-                {logo && <img src={`${base}${logo}`} alt="" width="36" height="36" />}
-                <span>Blujay</span>
-            </a>
-            <nav class="landing-tabs" aria-label="Site">
-                <ul>
-                    {
-                        tabs.map((tab) => (
-                            <li>
-                                <a
-                                    href={siteUrl(base, tab.route)}
-                                    aria-current={tab.route === current ? 'page' : undefined}
-                                >
-                                    {tab.label}
-                                </a>
-                            </li>
-                        ))
-                    }
-                </ul>
-            </nav>
-            <a class="landing-github" href={repositoryUrl}>GitHub</a>
-            <ThemeSelect />
-        </header>
+        <header class="header"><SiteHeader current={current} /></header>
         <main id="main" class="landing-main">
             <slot />
         </main>

@@ -41,8 +41,7 @@ export function diagramLabel(source: string, headingAbove: string): string {
 
 /**
  * The figure that shows a drawn diagram, on one line so Markdown keeps it one HTML block: the SVG at its natural
- * width (never shrunk so far its text gets small; it scrolls instead), the full-screen button the viewer script
- * shows, and the source behind a "View source" toggle that works without scripts.
+ * width, or shrunk to fit the page, the full-screen button the viewer script shows, and the source behind a "View source" toggle that works without scripts.
  */
 export function diagramFigure(drawing: DrawnDiagram, source: string, label: string): string {
     const svg = drawing.svg.replace(/\s*\n\s*/g, ' ');
