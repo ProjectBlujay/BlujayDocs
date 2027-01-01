@@ -2,6 +2,7 @@
 // Deprecated label, the names pages may link, operator addresses, "Used in", and what the engine's CMake says about
 // linking a module.
 import assert from 'node:assert/strict';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { moduleCoverage, overall } from '../scripts/reference/coverage.ts';
@@ -282,6 +283,48 @@ test('"Used in" links each page and names each demo, and is empty when nothing n
         '## Used in\n\n- [Guide](../../../guides/guide/)\n- Demo: `Demos/Application/Hello/source/Main.cpp`',
     );
     assert.equal(usedInSection('Nothing', uses, route, ''), '');
+});
+
+test('a header none of whose declarations reached a module stops the run, read without its marks or as empty', (test) => {
+    const folder = temporaryFolder(test);
+    const header = (name: string): string => path.join(folder, 'Engine', 'Gauges', 'include', `${name}.h`);
+    mkdirSync(path.dirname(header('Empty')), { recursive: true });
+    writeFileSync(header('Empty'), '#pragma once\n\nnamespace Blu::Gauges\n{\n    struct Gone;\n}\n');
+    writeFileSync(header('Macros'), '#pragma once\n');
+    const compounds: [kind: string, name: string, file: string, content: string][] = [
+        ['group', 'Module_Gauges', '', '<title>Gauges</title><innerclass refid="Dial" prot="public">Dial</innerclass>'],
+        ['class', 'Blu::Gauges::Dial', header('Dial'), ''],
+        ['class', 'Blu::Dial', header('Dial'), ''],
+        ['struct', 'Blu::Gauges::Lost', header('Lost'), ''],
+        ['struct', 'Blu::Gauges::Private::Hidden', header('Hidden'), ''],
+        ['file', 'Empty.h', header('Empty'), ''],
+        ['file', 'Macros.h', header('Macros'), ''],
+    ];
+    // Doxygen's XML of those: an index, and a file for each. Blu::Dial is another name for the class the group has.
+    const write = (kept: typeof compounds): void => {
+        const refid = (name: string): string => (name === 'Blu::Gauges::Dial' ? 'Dial' : name.replace(/\W+/g, '_'));
+        const entries = kept.map(
+            ([kind, name]) => `<compound refid="${refid(name)}" kind="${kind}"><name>${name}</name></compound>`,
+        );
+        writeFileSync(path.join(folder, 'index.xml'), `<doxygenindex>${entries.join('')}</doxygenindex>`);
+        for (const [kind, name, file, content] of kept) {
+            const text =
+                `<doxygen><compounddef kind="${kind}"><compoundname>${name}</compoundname>${content}` +
+                `<location file="${file.replaceAll('\\', '/')}" line="1"/></compounddef></doxygen>`;
+            writeFileSync(path.join(folder, `${refid(name)}.xml`), text);
+        }
+    };
+
+    write(compounds);
+    const misread = loadModel(folder, new Map());
+    assert.match(
+        misread.ok ? '' : misread.error,
+        /^Doxygen misread these headers, .*: Engine\/Gauges\/include\/Empty\.h, Engine\/Gauges\/include\/Lost\.h\. /,
+    );
+
+    write(compounds.filter(([, name]) => !/Lost|Empty/.test(name)));
+    const whole = loadModel(folder, new Map());
+    assert.ok(whole.ok, whole.ok ? '' : whole.error);
 });
 
 test('a missing engine file is a failure, not a crash', (test) => {

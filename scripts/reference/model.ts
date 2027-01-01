@@ -1,6 +1,7 @@
 // Reads Doxygen's XML into each module's public declarations, with the route of every page and the anchor of every
 // entry. A module is a Doxygen group the engine's filter (docs/ModuleGroups.cmake) made for its public headers; only
 // declarations in namespace Blu, outside any Private or Detail namespace, and their public members are kept.
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fallbackModuleId, placementOfGroup } from '../lib/domains.ts';
 import { fail, ok, type Result } from '../lib/result.ts';
@@ -261,6 +262,16 @@ export function loadModel(xmlFolder: string, docsIds: ReadonlyMap<string, string
         (entry) => entry.attributes.kind === 'group' && textOfChild(entry, 'name').startsWith('Module_'),
     );
 
+    const misread = misreadHeaders(read, entries, groups);
+    if (!misread.ok) return misread;
+    if (misread.value.length > 0) {
+        return fail(
+            `Doxygen misread these headers, and the pages of what they declare would be missing: ` +
+                `${misread.value.join(', ')}. No page was changed. It can happen once by chance: run it again. If it ` +
+                "doesn't stop, look at what the engine's docs/doxygen/ModuleGroups.cmake prints for them.",
+        );
+    }
+
     const modules: ModuleModel[] = [];
     const warnings: string[] = [];
     for (const entry of groups) {
@@ -275,6 +286,63 @@ export function loadModel(xmlFolder: string, docsIds: ReadonlyMap<string, string
     }
 
     return ok({ modules, targets: targetsOf(modules), warnings });
+}
+
+/**
+ * The public headers that declare something while nothing of theirs is in any module. The filter marks each header's
+ * module, so Doxygen read such a one without its marks, or read nothing of it, and would leave its pages out unsaid.
+ */
+function misreadHeaders(
+    read: (refid: string) => Result<XmlNode>,
+    entries: readonly XmlNode[],
+    groups: readonly XmlNode[],
+): Result<string[]> {
+    const inModules = new Set<string>();
+    const declaring = new Set<string>();
+    const addMembers = (compound: XmlNode, files: Set<string>): void => {
+        for (const member of publicMembers(compound)) files.add(declarationLocation(member).file);
+    };
+
+    for (const entry of groups) {
+        const group = read(entry.attributes.refid ?? '');
+        if (!group.ok) return group;
+
+        addMembers(group.value, inModules);
+        for (const inner of [...childrenOf(group.value, 'innerclass'), ...childrenOf(group.value, 'innernamespace')]) {
+            const compound = read(inner.attributes.refid ?? '');
+            if (!compound.ok) return compound;
+
+            if (inner.tag === 'innerclass') inModules.add(declarationLocation(compound.value).file);
+            else addMembers(compound.value, inModules);
+        }
+    }
+
+    for (const entry of entries) {
+        const name = textOfChild(entry, 'name');
+        const kind = entry.attributes.kind ?? '';
+        const isHeader = kind === 'file' && /\.(h|hpp|inl)$/.test(name);
+        if (!isHeader && !(/^(class|struct|union|namespace)$/.test(kind) && isPublicName(`${name}::`))) continue;
+
+        const compound = read(entry.attributes.refid ?? '');
+        if (!compound.ok) return compound;
+
+        const { file } = declarationLocation(compound.value);
+        if (kind === 'namespace') addMembers(compound.value, declaring);
+        else if (!isHeader || isReadAsEmpty(compound.value, file)) declaring.add(file);
+    }
+
+    return ok(
+        [...declaring]
+            .filter((file) => isPublicHeader(file) && !inModules.has(file))
+            .map((file) => file.replace(/^.*?\/(Engine|Framework|Tools|Editor)\//, '$1/'))
+            .sort(),
+    );
+}
+
+/** Whether Doxygen found nothing in a header that does open one of the engine's namespaces. */
+function isReadAsEmpty(compound: XmlNode, file: string): boolean {
+    const hasContent = compound.children.some((node) => /^(inner|sectiondef)/.test(node.tag));
+    return !hasContent && existsSync(file) && /^namespace Blu\b/m.test(readFileSync(file, 'utf8'));
 }
 
 function moduleIdentity(

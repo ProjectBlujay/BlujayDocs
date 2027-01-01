@@ -132,6 +132,10 @@ filter, `ModuleGroups.cmake`, puts each public header's declarations in a group 
 it from the cache, with a random suffix on its scratch files (the engine's version names them by the header's path,
 so two Doxygen threads filtering one header at once can delete each other's file).
 
+Doxygen can misread a header by chance, and would leave out the pages of all it declares without a word. So the run
+stops, before it changes a page, when a public header declares something and none of it is in any group; running it
+again is enough if it was chance.
+
 Each Doxygen group becomes a module, its id from the module's docs folder (the engine's `ai/scripts/DocMap.txt`) or
 the domain table. Only the public API is written: declarations in namespace `Blu`, outside any `Private` or `Detail`
 namespace, declared in a public header (under an `include/` folder), and their public members. Under each module,
