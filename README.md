@@ -104,7 +104,9 @@ engine's `docs/`. An address, once published, never moves: a page that must move
 - A page without front matter gets its title from its first `#` heading, and every page's first heading goes, since
   the banner shows the title; a page without a `description` gets its first sentence as one.
 - Links to `.md` pages become the site's routes, relative so the site works under any base path, with their anchors.
-  Links into the engine's code follow `BLUJAY_SOURCE_URL`.
+  Links into the engine's code follow `BLUJAY_SOURCE_URL`. Without it, a link to a line of a file becomes a button
+  that shows the whole path when pointed at and copies it (`src/source-places.ts`): a small mark where the link only
+  stands in brackets after a word, the file's name and line anywhere else.
 - A page's first mention of a documented class, function or macro in inline code links its reference entry:
   qualified names always, short names only when one declaration has them (a class member's or an enum value's name
   counts), never in a heading or a code block.

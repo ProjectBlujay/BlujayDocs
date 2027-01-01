@@ -1,7 +1,7 @@
 ---
 // Starlight's footer (edit link, last update, previous and next), with the engine commit the site was built from. It
-// also loads the diagram viewer and the API names' hover cards, which a page without diagrams or API links skips at no
-// cost.
+// also loads the diagram viewer, the API names' hover cards and the places in the code to copy, each of which a page
+// without any skips at no cost.
 import Default from '@astrojs/starlight/components/Footer.astro';
 
 const builtFrom = import.meta.env.BLUJAY_BUILT_FROM;
@@ -13,7 +13,9 @@ const builtFrom = import.meta.env.BLUJAY_BUILT_FROM;
 <script>
     import { setupApiCards } from '../api-cards.ts';
     import { setupDiagramViewers } from '../diagram-viewer.ts';
+    import { setupSourcePlaces } from '../source-places.ts';
 
     setupDiagramViewers(document);
     setupApiCards(document, window);
+    setupSourcePlaces(document, window);
 </script>

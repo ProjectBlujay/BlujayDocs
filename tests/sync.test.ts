@@ -90,7 +90,7 @@ test('links into the code become code text without a source browser, and links w
     const withoutBrowser = convertPage('learn/tour.md', source, plain).text;
     assert.match(
         withoutBrowser,
-        /`Engine\/Launch\/include\/Blu\/Launch\/Main.h:26` and the loop \(`Editor\/source\/Main.cpp`\)/,
+        /data-source="Engine\/Launch\/include\/Blu\/Launch\/Main.h:26"[^>]*><code>Main.h:26<\/code><\/button> and the loop \(`Editor\/source\/Main.cpp`\)/,
     );
 
     const withBrowser = convertPage('learn/tour.md', source, {
@@ -100,6 +100,27 @@ test('links into the code become code text without a source browser, and links w
     assert.match(
         withBrowser,
         /\[Main.h:26\]\(https:\/\/code.example\/blob\/main\/Engine\/Launch\/include\/Blu\/Launch\/Main.h#L26\)/,
+    );
+});
+
+test('a place in the code that only stands in brackets becomes a mark, and its brackets go with it', () => {
+    const source =
+        '# Tour\n\n**The loop**\n([Run.cpp:5](../../Editor/source/Run.cpp#L5)) runs. It fits\n' +
+        '([:9](../../Editor/source/Run.cpp#L9), `Fit`): all. See ([Run.cpp:7](../../Editor/source/Run.cpp#L7) too) and ' +
+        '[the end](../../Editor/source/Run.cpp#L8).\n\n([Run.cpp:4](../../Editor/source/Run.cpp#L4)). Then\n';
+    const text = convertPage('learn/tour.md', source, plain).text.replace(
+        /<button type="button" class="source-place( is-mark)?" data-source="([^"]*)" aria-label="Copy \2">(.*?)<\/button>/g,
+        (_match, mark: string | undefined, place: string, shown: string) => `{${mark ? 'mark' : shown} ${place}}`,
+    );
+    assert.ok(
+        text.endsWith(
+            '**The loop**<span class="source-hold">&nbsp;{mark Editor/source/Run.cpp:5}</span> runs. It fits\n' +
+                '<span class="source-hold">({mark Editor/source/Run.cpp:9}</span>&nbsp;`Fit`): all. See (' +
+                '{<code>Run.cpp:7</code> Editor/source/Run.cpp:7} too) and ' +
+                'the end<span class="source-hold">&nbsp;{mark Editor/source/Run.cpp:8}</span>.\n\n(' +
+                '{<code>Run.cpp:4</code> Editor/source/Run.cpp:4}). Then\n',
+        ),
+        text,
     );
 });
 

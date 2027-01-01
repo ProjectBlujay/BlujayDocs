@@ -1,7 +1,7 @@
 // One engine docs page as a site page: its front matter completed (title, summary, last change, edit link), its first
 // heading dropped (Starlight shows the title), its links to .md pages turned into the site's routes, its links into
-// the engine's code into source-browser links or code text, and its first mention of each documented name linked to
-// that name's reference entry.
+// the engine's code into source-browser links or, without a browser, places to copy; and its first mention of each
+// documented name linked to that name's reference entry.
 import path from 'node:path';
 import { fenceRoles } from '../lib/fences.ts';
 import { codeLink, escapeHtml, firstSentence, formatFrontMatter, parsePage } from '../lib/markdown.ts';
@@ -90,7 +90,7 @@ export function rewriteLinks(body: string, docsPath: string, route: string, sett
                 const url = pageUrl(target, docsPath, route);
                 return url === undefined ? match : `${head}${url}`;
             });
-            return defined.replace(
+            const rewritten = defined.replace(
                 linkOrCode,
                 (match, ticks?: string, code?: string, bang?: string, label?: string, target?: string, ...rest) => {
                     if (ticks) {
@@ -117,6 +117,7 @@ export function rewriteLinks(body: string, docsPath: string, route: string, sett
                     );
                 },
             );
+            return withQuietSources(rewritten);
         })
         .join('\n');
 }
@@ -146,6 +147,36 @@ export function apiLink(url: string, code: string, card: ApiCard): string {
         `<a href="${attribute(url)}" class="api-link" data-api-signature="${attribute(card.signature)}" ` +
         `data-api-brief="${attribute(card.brief)}" data-api-module="${attribute(card.module)}">` +
         `<code>${escapeHtml(code.trim())}</code></a>`
+    );
+}
+
+/**
+ * A place in the engine's code, where there's no source browser to link to: a button that shows its whole path when
+ * pointed at and copies it (src/source-places.ts). It reads as the file's name and line, or as a small mark.
+ */
+function sourcePlace(place: string, isMark: boolean): string {
+    const shown = isMark ? '' : `<code>${escapeHtml(path.posix.basename(place))}</code>`;
+    const style = isMark ? 'source-place is-mark' : 'source-place';
+    return (
+        `<button type="button" class="${style}" data-source="${escapeHtml(place)}" ` +
+        `aria-label="Copy ${escapeHtml(place)}">${shown}</button>`
+    );
+}
+
+/** A place as a mark, held on the line of what's before it: a browser may break a line beside a button. */
+function sourceMark(before: string, place: string): string {
+    return `<span class="source-hold">${before}${sourcePlace(place, true)}</span>`;
+}
+
+/**
+ * The block with each place that only stands in brackets as a mark: "the loop (place)", and "(place, `Name`)" before the
+ * name. One that opens a block keeps its name: it says where the code above is from.
+ */
+function withQuietSources(block: string): string {
+    const bracketed =
+        /(?<=\S)(\s*)\(<button type="button" class="source-place" data-source="([^"]*)"[^>]*>.*?<\/button>(\)|,\s+)/g;
+    return block.replace(bracketed, (_match, space: string, place: string, end: string) =>
+        end === ')' ? sourceMark('&nbsp;', place) : `${space}${sourceMark('(', place)}&nbsp;`,
     );
 }
 
@@ -181,5 +212,10 @@ function rewriteLink(
     if (repoPath.startsWith('../')) return match;
     if (repoPath.startsWith('docs/') && imageFile.test(repoPath)) return match;
 
-    return codeLink(label, repoPath, hash, sourceUrl);
+    const line = /^#L(\d+)/.exec(hash)?.[1];
+    if (sourceUrl || !line) return codeLink(label, repoPath, hash, sourceUrl);
+
+    const place = `${repoPath}:${line}`;
+    const isPlaceItself = place.endsWith(label.replace(/`/g, '').trim());
+    return isPlaceItself ? sourcePlace(place, false) : `${label}${sourceMark('&nbsp;', place)}`;
 }

@@ -864,6 +864,80 @@ body {
     color: var(--blujay-link);
 }
 
+/* A place in the engine's code (src/source-places.ts): the file's name and line, or a small mark where the sentence
+   doesn't need them. The card has its whole path. */
+.source-place {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.source-place code {
+    text-decoration: underline dotted var(--blujay-api-link-underline);
+    text-underline-offset: 3px;
+}
+
+.source-hold {
+    white-space: nowrap;
+}
+
+.source-place.is-mark {
+    width: 1.1em;
+    height: 1.1em;
+    color: var(--blujay-text-quiet);
+    vertical-align: -0.2em;
+}
+
+.source-place.is-mark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    mask:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4.5 1.5 8 5 11.5M11 4.5 14.5 8 11 11.5'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+}
+
+/* More to point at and to tap than the mark itself. */
+.source-place.is-mark::after {
+    content: "";
+    position: absolute;
+    inset: -0.25em -0.2em;
+}
+
+.source-place:is(:hover, :focus-visible) {
+    color: var(--blujay-text-strong);
+}
+
+.source-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 0.9rem;
+}
+
+.source-card[hidden] {
+    display: none;
+}
+
+.source-card code {
+    color: var(--blujay-text-strong);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+}
+
+.source-card-hint {
+    color: var(--blujay-text-quiet);
+    font-size: var(--sl-text-xs);
+}
+
 /* The home page: tiles for each reader, and the modules' cards --------------------------------------------------- */
 
 .reader-tiles,
