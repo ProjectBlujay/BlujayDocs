@@ -6,7 +6,7 @@ import Search from '@astrojs/starlight/components/Search.astro';
 import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
 import { docsBase } from '../../scripts/lib/settings.ts';
 import { repositoryUrl, siteUrl } from '../landing/facts.ts';
-import { springTabGlow } from '../tab-glow.ts';
+import { moveTabGlow } from '../tab-glow.ts';
 import SiteTabs from './SiteTabs.astro';
 
 interface Props {
@@ -29,4 +29,4 @@ const logo = import.meta.env.BLUJAY_HOME_LOGO;
     <a class="site-github" href={repositoryUrl}>GitHub</a>
     <ThemeSelect />
 </div>
-<script is:inline set:html={`(${springTabGlow})();`} />
+<script is:inline set:html={`(${moveTabGlow})();`} />
