@@ -6,6 +6,17 @@
  * checks): change how one looks here, and the docs and the landing pages change together.
  */
 
+/* Starlight's layers in its own order, said before any part of it loads: a landing page's theme picker can bring some of
+   them first, and then the docs' resets would beat their layout. tests/styles.test.ts compares the two. */
+@layer starlight.base,
+    starlight.reset,
+    starlight.core,
+    starlight.content,
+    starlight.components,
+    starlight.components.icon,
+    starlight.components.aside,
+    starlight.utils;
+
 /* Glass: chrome only ---------------------------------------------------------------------------------------------- */
 
 header.header,

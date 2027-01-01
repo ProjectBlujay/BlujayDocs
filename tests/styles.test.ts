@@ -81,3 +81,13 @@ test('both halves of the site load the shared look before their own', () => {
         assert.ok(text.indexOf('styles/shared.css') < text.indexOf("styles/theme.css'"));
     }
 });
+
+test("the shared look puts Starlight's layers in Starlight's own order, before any rule", () => {
+    // Read from the package: an update that adds a layer fails here until shared.css has it too.
+    const layers = path.resolve(styles, '../../node_modules/@astrojs/starlight/dist/style/layers.css');
+    const order = (css: string): string => (/@layer ([^;{]+);/.exec(css)?.[1] ?? '').replace(/\s+/g, ' ');
+    const shared = read('shared.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.notEqual(order(readFileSync(layers, 'utf8')), '');
+    assert.equal(order(shared), order(readFileSync(layers, 'utf8')));
+    assert.ok(shared.trimStart().startsWith('@layer '));
+});
