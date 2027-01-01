@@ -8,6 +8,7 @@ import { captureAlt, captureOf } from '../landing/captures.ts';
 import { editorLog, logLevels } from '../landing/editor-log.ts';
 
 const icons = import.meta.glob<ImageMetadata>('../assets/editor/*.png', { eager: true, import: 'default' });
+// Shown with loading="eager": the Log pane starts hidden, and lazy icons would come after it when it opens.
 const icon = (name: string): ImageMetadata => icons[`../assets/editor/${name}.png`] as ImageMetadata;
 const loggers = [...new Set(editorLog.map((entry) => entry.logger))].sort();
 const still = captureOf('DebugOverlay');
@@ -64,7 +65,7 @@ const sliders = [
                         return (
                             <label class="log-level" title={level.label}>
                                 <input type="checkbox" name="level" value={level.id} checked autocomplete="off" />
-                                <Image src={icon(level.id)} alt={level.label} width={16} height={16} densities={[1, 2]} />
+                                <Image src={icon(level.id)} alt={level.label} width={16} height={16} densities={[1, 2]} loading="eager" />
                                 {count}
                             </label>
                         );
@@ -88,7 +89,7 @@ const sliders = [
                     editorLog.map((entry) => (
                         <li data-log-line data-level="info" data-logger={entry.logger}>
                             <time>{entry.time}</time>
-                            <Image src={icon('info')} alt="Info" width={16} height={16} densities={[1, 2]} />
+                            <Image src={icon('info')} alt="Info" width={16} height={16} densities={[1, 2]} loading="eager" />
                             <span class={`log-logger is-${loggers.indexOf(entry.logger) % 6}`}>{entry.logger}</span>
                             <div>
                                 {entry.text}
