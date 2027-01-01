@@ -36,17 +36,23 @@ site-search button[data-open-modal],
         0 1px 2px var(--blujay-bevel-dark);
 }
 
-/* What's behind it is blurred only where something passes behind. A button, a code header and a callout lie on the plain
-   backdrop, inside parts that fade in: there Firefox leaves the last blurred one out until the fade has ended. */
+/* What's behind it is blurred only where something passes behind. The rest lies on the plain backdrop, where a blur shows
+   nothing and costs much: a tall one halves the speed at which Firefox draws the tabs' moving light, and the last one
+   inside a part that fades in is left out until the fade has ended. */
 header.header::before,
 header.header::after,
-.sidebar-pane,
-.page-banner,
-.hero-panel,
 site-search button[data-open-modal],
 .diagram-dialog-toolbar {
     -webkit-backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
     backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+}
+
+/* On a phone the sidebar is the menu, which opens over the page. */
+@media (max-width: 49.99rem) {
+    .sidebar-pane {
+        -webkit-backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+        backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
+    }
 }
 
 /* The bar across the top. Its glass lies behind what's in it, in two pieces on an ultrawide screen: over 4,096 px wide,
@@ -131,12 +137,9 @@ site-search button[data-open-modal]:hover,
     background: var(--blujay-sidebar-glass);
 }
 
-/* "On this page" matches the sidebar: the same glass and blur. Only where it's a column: on a narrower screen it's a strip
-   under the top bar, which a blurred parent would hold in the page instead. */
+/* "On this page" matches the sidebar where it's a column. On a narrower screen it's a strip under the top bar. */
 @media (min-width: 72rem) {
     :root .right-sidebar {
-        -webkit-backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
-        backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
         border-inline-start: 1px solid var(--blujay-glass-edge);
         box-shadow: 0 0 24px 2px var(--blujay-soft-edge);
     }

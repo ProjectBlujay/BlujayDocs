@@ -1,38 +1,58 @@
-// The light behind the top bar's current tab moves to the one clicked, a streak on its way. It leaves at the click, on the
-// page the reader is leaving, so the bar answers before the next page has loaded; that page takes the move up where it
-// was, or finds it done. SiteHeader.astro writes this function's text into the page, to run before the first paint: it
-// must use nothing from outside itself (tests/tab-glow.test.ts runs it that way).
+// The light behind the top bar's current tab moves to the one clicked, a streak on its way. Each page has its own bar,
+// so a page that came in during the move would cut it short: the page being left plays all of it first, a tenth of a
+// second in which the next one is already being fetched. SiteHeader.astro writes this function's text into the page, to
+// run before the first paint: it must use nothing from outside itself (tests/tab-glow.test.ts runs it that way).
 
-/** Moves the light as a link to another tab is clicked, and as a page opens from another tab without one (Back). */
+/** Moves the light as a link to another tab is clicked, then opens it; and as a page opens from another tab by Back. */
 export function moveTabGlow(): void {
     const storageKey = 'blujay-tab';
     const tabs = [...document.querySelectorAll<HTMLAnchorElement>('.site-header .site-tabs a')];
     const current = tabs.findIndex((tab) => tab.getAttribute('aria-current') === 'page');
     /** The tab the light is at, or on its way to. */
     let lit = current;
-    /** The tab it left at the last click. */
-    let left = current;
     let moves: Animation[] = [];
+    const fetched = new Map<string, Promise<unknown>>();
 
-    /** Keeps the tab the light comes from for the next page, and how many milliseconds of its move have played. */
-    function remember(tab: number, played = 0): void {
+    /** The tab the last page left the light at, with this one kept in its place. */
+    function exchange(tab: number): number {
         try {
-            sessionStorage.setItem(storageKey, JSON.stringify({ tab, played }));
+            const last = Number(sessionStorage.getItem(storageKey) ?? -1);
+            sessionStorage.setItem(storageKey, String(tab));
+            return last;
         } catch {
-            // Storage is turned off: the next page shows its light in place, as on a first visit.
+            // Storage is turned off: Back shows the light in place, as a first visit does.
+            return -1;
         }
     }
 
-    function recall(): { tab: number; played: number } {
-        try {
-            return JSON.parse(sessionStorage.getItem(storageKey) ?? 'null') ?? { tab: -1, played: 0 };
-        } catch {
-            return { tab: -1, played: 0 };
-        }
+    /** Plays the moves by the frame, each worth 20 ms at most: a browser that's busy for longer delays them. */
+    function run(): void {
+        const playing = moves;
+        const end = (): void => {
+            if (playing === moves) for (const move of playing) move.finish();
+        };
+        let last = performance.now();
+        let played = 0;
+        const step = (now: number): void => {
+            if (playing !== moves || playing[0]?.playState === 'finished') return;
+
+            played += Math.min(Math.max(now - last, 0), 20);
+            last = now;
+            if (played >= Number(playing[0]?.effect?.getComputedTiming().duration)) {
+                end();
+                return;
+            }
+            for (const move of playing) move.currentTime = played;
+            requestAnimationFrame(step);
+        };
+        for (const move of playing) move.pause();
+        requestAnimationFrame(step);
+        // A tab in the background draws no frames, and the page still has to open.
+        setTimeout(end, 500);
     }
 
-    /** Plays the move from one tab to another, from so many milliseconds into it. The light is the current tab's own. */
-    function play(from: HTMLElement | undefined, to: HTMLElement | undefined, elapsed: number): void {
+    /** Plays the move from one tab to another, with the current tab's own light; nothing if it can't be seen. */
+    function play(from: HTMLElement | undefined, to: HTMLElement | undefined): void {
         for (const move of moves) move.cancel();
         moves = [];
         const owner = tabs[current];
@@ -53,8 +73,7 @@ export function moveTabGlow(): void {
         const start = place(from);
         const end = place(to);
         const distance = Math.abs(end.middle - start.middle);
-        const duration = 150 + distance * 0.15;
-        if (elapsed >= duration) return;
+        const duration = 90 + distance * 0.1;
 
         const pose = (middle: number, width: number, tall: number): string =>
             `translateX(${middle - home.middle}px) scale(${width / home.width}, ${tall})`;
@@ -77,39 +96,69 @@ export function moveTabGlow(): void {
         ];
         // The clicked tab lights its name at once, and gives up the faint light it had under the pointer.
         if (isLeaving) moves.push(to.animate([bright, bright], options), to.animate([{ opacity: 0 }], light));
-        for (const move of moves) move.currentTime = elapsed;
+        run();
     }
 
-    /** As a page opens: takes up a click's move where the last page left it, or plays all of it after no click. */
+    /** As a page opens: a click's move is done, so this is for Back, and for an address typed in. */
     function arrive(): void {
-        const { tab, played } = recall();
         lit = current;
-        remember(current);
-        play(tabs[tab], tabs[current], played);
+        play(tabs[exchange(current)], tabs[current]);
+    }
+
+    /** The address of the link an event is on and the tab it opens, if it's a page of this site's. */
+    function linkOf(event: Event): { address: string; tab: number } | undefined {
+        const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
+        if (!link || link.target || link.origin !== location.origin || !link.pathname.endsWith('/')) return undefined;
+
+        // The last one it's under: every address is under the first, the home page's.
+        const tab = tabs.findLastIndex((each) => link.pathname.startsWith(each.pathname));
+        return tab === -1 ? undefined : { address: link.href, tab };
+    }
+
+    /** Has the browser download and keep a page, and ends when it's there, or can't be: opening it then shows why. */
+    function fetchAhead(address: string): Promise<unknown> {
+        const fetching =
+            fetched.get(address) ??
+            fetch(address)
+                .then((page) => page.text())
+                .catch(() => fetched.delete(address));
+        fetched.set(address, fetching);
+        return fetching;
     }
 
     arrive();
     addEventListener('pageshow', (event) => {
         if (event.persisted) arrive();
     });
-    // What has played, not the time since the click: a page on its way out stands still while the next one's styles load.
-    addEventListener('pagehide', () => {
-        const played = moves[0]?.currentTime;
-        if (lit !== current && typeof played === 'number') remember(left, played);
+    addEventListener('pointerover', (event) => {
+        const link = linkOf(event);
+        if (link && link.tab !== lit) fetchAhead(link.address);
     });
     addEventListener('click', (event) => {
-        const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
-        if (!link || link.target || link.origin !== location.origin || !link.pathname.endsWith('/')) return;
-        if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+        const link = linkOf(event);
+        if (!link || event.defaultPrevented || event.button) return;
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+        if (link.tab === lit) {
+            // The second of a double click: the first one's move is still on its way.
+            if (lit !== current && moves[0]?.playState !== 'finished') event.preventDefault();
             return;
+        }
 
-        // The last one it's under: every address is under the first, the home page's.
-        const next = tabs.findLastIndex((tab) => link.pathname.startsWith(tab.pathname));
-        if (next === -1 || next === lit) return;
+        const from = tabs[lit];
+        lit = link.tab;
+        exchange(lit);
+        play(from, tabs[lit]);
+        const [light] = moves;
+        if (!light) return;
 
-        left = lit;
-        lit = next;
-        remember(next);
-        play(tabs[left], tabs[next], 0);
+        event.preventDefault();
+        // Both: a page opened halfway through its download may be downloaded again. A later click cancels this move.
+        Promise.all([light.finished, fetchAhead(link.address)]).then(
+            () => {
+                if (light === moves[0]) location.assign(link.address);
+            },
+            () => undefined,
+        );
     });
 }

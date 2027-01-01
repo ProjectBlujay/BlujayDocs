@@ -201,8 +201,8 @@ Every page, docs or landing, has one top bar, `src/components/SiteHeader.astro`,
 "Blujay", which go to the home page, the site's tabs, the docs' search, GitHub and the theme picker, whose choice covers
 the whole site (`starlight-theme` in local storage). The docs have it in place of Starlight's header. On a phone the
 docs' menu holds the tabs and GitHub (`src/components/MenuFooter.astro`). Change the bar there, never for one side.
-The light behind the current tab moves to the one clicked at the click, before its page loads, and the next page takes
-the move up where it was (`src/tab-glow.ts`).
+The light behind the current tab moves to the one clicked as the next page is fetched, and that page opens once it's
+there and the move, about a tenth of a second, is done (`src/tab-glow.ts`).
 
 **Keep them close to the docs.** What a page says sits in panels: dark, with a title strip like a Houdini pane's, which
 lights with its edge under the pointer. A program's picture sits in a panel too, in a thin border. Before adding an
