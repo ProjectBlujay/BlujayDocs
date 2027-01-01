@@ -24,6 +24,9 @@
     --blujay-surface-raised: #2c3139;
     --blujay-surface-code: #181b20;
 
+    /* The light behind the top bar's current tab. */
+    --blujay-tab-glow: oklch(0.78 0.09 var(--blujay-accent-hue) / 0.36);
+
     /* Text: headings, body, quiet. Each passes WCAG AA on the page and panel surfaces. */
     --blujay-text-strong: #f1f4f8;
     --blujay-text: #d3d9e1;
@@ -140,6 +143,8 @@
     --blujay-surface-panel: #e8eff6;
     --blujay-surface-raised: #dde6f0;
     --blujay-surface-code: #fbfcfe;
+
+    --blujay-tab-glow: oklch(0.76 0.12 var(--blujay-accent-hue) / 0.42);
 
     --blujay-text-strong: #0f1722;
     --blujay-text: #222c38;

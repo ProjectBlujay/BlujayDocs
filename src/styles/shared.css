@@ -19,7 +19,8 @@
 
 /* Glass: chrome only ---------------------------------------------------------------------------------------------- */
 
-header.header,
+header.header::before,
+header.header::after,
 .sidebar-pane,
 .page-banner,
 .hero-panel,
@@ -37,7 +38,8 @@ site-search button[data-open-modal],
 
 /* What's behind it is blurred only where something passes behind. A button, a code header and a callout lie on the plain
    backdrop, inside parts that fade in: there Firefox leaves the last blurred one out until the fade has ended. */
-header.header,
+header.header::before,
+header.header::after,
 .sidebar-pane,
 .page-banner,
 .hero-panel,
@@ -47,12 +49,36 @@ site-search button[data-open-modal],
     backdrop-filter: blur(var(--blujay-glass-blur)) saturate(1.3);
 }
 
-/* The bar across the top. */
+/* The bar across the top. Its glass lies behind what's in it, in two pieces on an ultrawide screen: over 4,096 px wide,
+   Firefox blurs a part's own text and no longer what's behind it. They meet beside the docs' sidebar, where nothing
+   passes behind. shortcut: a third piece, once windows are over 6,300 px wide. */
 header.header {
+    --seam: 0px;
+
+    border: 0 solid transparent;
+    border-bottom-width: 1px;
+    box-shadow: 0 0 24px 2px var(--blujay-soft-edge);
+}
+
+@media (min-width: 175rem) {
+    header.header {
+        --seam: round(calc(var(--blujay-gutter) + var(--sl-sidebar-width)), 1px);
+    }
+}
+
+header.header::before,
+header.header::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 -1px var(--seam);
+    z-index: -1;
     border-width: 0 0 1px;
-    box-shadow:
-        inset 0 1px 0 var(--blujay-bevel-light),
-        0 0 24px 2px var(--blujay-soft-edge);
+    box-shadow: inset 0 1px 0 var(--blujay-bevel-light);
+}
+
+header.header::before {
+    inset: 0 auto -1px 0;
+    width: var(--seam);
 }
 
 .sidebar-pane {
@@ -143,7 +169,8 @@ mobile-starlight-toc nav {
 
 /* Without backdrop-filter, or when the reader asks for less transparency, glass is a solid panel. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    header.header,
+    header.header::before,
+    header.header::after,
     .sidebar-pane,
     .page-banner,
     .hero-panel,
@@ -157,7 +184,8 @@ mobile-starlight-toc nav {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-    header.header,
+    header.header::before,
+    header.header::after,
     .sidebar-pane,
     .page-banner,
     .hero-panel,
@@ -314,8 +342,39 @@ a.site-brand {
     color: var(--blujay-text-strong);
 }
 
-:is(.site-header, .menu-footer) .site-tabs [aria-current="page"] {
-    box-shadow: inset 0 -2px 0 var(--blujay-accent);
+/* The page's own tab has a soft light behind its name, as a window's title has on Aero glass; the tab pointed at, a
+   fainter one. */
+.site-header :is(.site-tabs a, a.site-github) {
+    position: relative;
+    isolation: isolate;
+}
+
+.site-header :is(.site-tabs a, a.site-github)::before {
+    content: "";
+    position: absolute;
+    inset: -0.35rem -0.6rem;
+    z-index: -1;
+    background: radial-gradient(
+        closest-side,
+        var(--blujay-tab-glow),
+        color-mix(in oklab, var(--blujay-tab-glow), transparent 35%) 40%,
+        color-mix(in oklab, var(--blujay-tab-glow), transparent 80%) 75%,
+        transparent
+    );
+    opacity: 0;
+    transition: opacity var(--blujay-ease);
+}
+
+.site-header :is(.site-tabs a, a.site-github):hover::before {
+    opacity: 0.45;
+}
+
+.site-header .site-tabs a[aria-current="page"]::before {
+    opacity: 1;
+}
+
+.site-header .site-tabs a[aria-current="page"] {
+    text-shadow: 0 0 8px var(--blujay-glow-strong);
 }
 
 .site-search {
@@ -336,9 +395,16 @@ a.site-brand {
         gap: 0.5rem;
     }
 
+    /* Padded by as much as the light reaches past a tab, which scrolling would cut off. */
     .site-header .site-tabs {
+        margin-inline: -0.3rem;
+        padding: 0.35rem 0.3rem;
         overflow-x: auto;
         scrollbar-width: none;
+    }
+
+    .site-header .site-tabs a::before {
+        inset-inline: -0.3rem;
     }
 
     .site-header a.site-github,
