@@ -196,7 +196,7 @@ pages whole at 1600 and 1920 px and a phone's width. A change to the look is rev
 Astro pages of their own (`src/pages/`, on `src/layouts/Landing.astro`, laid out by `src/styles/landing.css`), with no
 sidebar: a glass header with the tabs (Home, Features, Roadmap, Demos, Docs) and the GitHub link, and full-width bands.
 Their look is the docs' ("The look" above): the same sheet styles both, reduced motion and transparency included. The
-theme follows the docs' choice (`starlight-theme` in local storage).
+header has the docs' own theme picker, and one choice covers both (`starlight-theme` in local storage).
 
 **Keep them close to the docs.** What a page says sits in panels: dark, with a title strip like a Houdini pane's, which
 lights with its edge under the pointer. A program's picture sits in a panel too, in a thin border. Before adding an

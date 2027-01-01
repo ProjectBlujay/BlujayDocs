@@ -1,13 +1,14 @@
 ---
 // The landing pages' frame: the look they share with the docs (src/styles/shared.css), the docs' colors and backdrop
-// (theme.css) and the landing's own layout, with a glass header holding the logo and the tabs, and a footer with the
-// engine commit the facts come from. The one script here applies the color scheme the docs' theme picker stored.
+// (theme.css) and the landing's own layout, with a glass header holding the logo, the tabs and the docs' own theme
+// picker, and a footer with the engine commit the facts come from. The script here applies the picker's stored scheme.
 import '@fontsource-variable/open-sans/wght.css';
 import '@fontsource-variable/source-code-pro/wght.css';
 import '../styles/shared.css';
 import '../styles/theme.css';
 import '../styles/landing.css';
 import '../styles/editor.css';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
 import { docsBase } from '../../scripts/lib/settings.ts';
 import { landing } from '../landing/data.ts';
 import { repositoryUrl, siteUrl } from '../landing/facts.ts';
@@ -43,7 +44,7 @@ const pageTitle = current === '' ? 'Blujay: a C++23 game engine' : `${title} | B
         {logo && <link rel="icon" type="image/png" href={`${base}${logo}`} />}
         {logo && <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />}
         <script is:inline>
-            // The scheme the docs' theme picker stored, or the system's: set before paint, so nothing flashes.
+            // The scheme the theme picker stored, or the system's: set before paint, so nothing flashes.
             try {
                 const stored = localStorage.getItem('starlight-theme');
                 const light = matchMedia('(prefers-color-scheme: light)').matches;
@@ -78,6 +79,7 @@ const pageTitle = current === '' ? 'Blujay: a C++23 game engine' : `${title} | B
                 </ul>
             </nav>
             <a class="landing-github" href={repositoryUrl}>GitHub</a>
+            <ThemeSelect />
         </header>
         <main id="main" class="landing-main">
             <slot />
