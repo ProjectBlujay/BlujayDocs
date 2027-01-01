@@ -341,7 +341,7 @@ a.site-brand {
         scrollbar-width: none;
     }
 
-    .site-header .site-github,
+    .site-header a.site-github,
     [data-has-sidebar] .site-header .site-tabs {
         display: none;
     }
