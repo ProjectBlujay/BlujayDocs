@@ -36,7 +36,7 @@ export interface LandingDemo {
     readonly description: string;
     /** Its description's first two sentences, for a card. */
     readonly summary: string;
-    /** The route of the docs page that quotes it most, or its module's page. */
+    /** The route of the docs page that quotes it most, its module's page, or the docs' list of demos (`demoList`). */
     readonly route: string;
 }
 
@@ -174,6 +174,9 @@ export function landingModules(
 
 const noLinks = { sourceUrl: '', editUrl: '', symbols: {}, cards: {}, lastUpdated: undefined } as const;
 
+/** The docs home's section on the demos: where a demo with no page of its own leads. */
+export const demoList: string = `${docsBase}#the-demos`;
+
 /** The demos under the engine's Demos/ folder, each with its description and docs page. */
 export function landingDemos(engineRoot: string, quotes: ReadonlyMap<string, string>): LandingDemo[] {
     const demosRoot = path.join(engineRoot, 'Demos');
@@ -190,7 +193,8 @@ export function landingDemos(engineRoot: string, quotes: ReadonlyMap<string, str
                         /[\\/]main\.(cpp|mm)$/i.test(file),
                     );
                     const quotedBy = quotes.get(folder);
-                    // A group that isn't a module (Games) has no module page; the docs' home lists every demo.
+                    // A group that isn't a module (Games) has no module page; the docs' home lists every demo, how it's run
+                    // and what it shows.
                     const moduleId = placementOfGroup(group.name)?.entry.id;
                     const source = main ? readFileSync(main, 'utf8') : '';
                     const description = demoDescription(source);
@@ -199,7 +203,7 @@ export function landingDemos(engineRoot: string, quotes: ReadonlyMap<string, str
                         name: demo.name,
                         description,
                         summary: firstSentences(description, 2),
-                        route: quotedBy ? docsRoute(quotedBy) : moduleId ? `${docsBase}/modules/${moduleId}` : docsBase,
+                        route: quotedBy ? docsRoute(quotedBy) : moduleId ? `${docsBase}/modules/${moduleId}` : demoList,
                     };
                 }),
         )

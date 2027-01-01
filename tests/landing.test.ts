@@ -126,7 +126,7 @@ test('demos are read from the engine’s Demos/ folder, each linked to its docs 
         [
             ['Framework', 'Hello', 'The smallest program.', 'docs/modules/framework'],
             ['RHI', 'Triangle', 'A triangle. Drawn directly.', 'docs/modules/rhi'],
-            ['Games', 'Blocks', 'A small game.', 'docs'],
+            ['Games', 'Blocks', 'A small game.', 'docs#the-demos'],
         ],
     );
     assert.deepEqual(landingDemos(path.join(engine, 'missing'), new Map()), []);
@@ -143,6 +143,7 @@ test('the facts read back only when they look like facts, and URLs sit under the
     assert.equal(siteUrl('/', ''), '/');
     assert.equal(siteUrl('/', 'docs/modules/rhi'), '/docs/modules/rhi/');
     assert.equal(siteUrl('/blujay', '/features/'), '/blujay/features/');
+    assert.equal(siteUrl('/blujay', 'docs#the-demos'), '/blujay/docs/#the-demos');
 });
 
 /** A roadmap page with a milestone table of as many steps as the site has words for, each in the given state. */

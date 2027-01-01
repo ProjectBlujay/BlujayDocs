@@ -29,9 +29,10 @@ export function landingDataOf(value: unknown): LandingData {
  */
 export const repositoryUrl = 'https://github.com/ProjectBlujay/BlujayDocs';
 
-/** A route from the site's root as a URL under the site's base, with a trailing slash ("" is the root). */
+/** A route from the site's root as a URL under the site's base, with a trailing slash before its anchor, if it has one ("" is the root). */
 export function siteUrl(base: string, route: string): string {
     const root = base.endsWith('/') ? base : `${base}/`;
-    const trimmed = route.replace(/^\/+|\/+$/g, '');
-    return trimmed ? `${root}${trimmed}/` : root;
+    const [page = '', anchor] = route.split('#');
+    const trimmed = page.replace(/^\/+|\/+$/g, '');
+    return `${root}${trimmed && `${trimmed}/`}${anchor ? `#${anchor}` : ''}`;
 }

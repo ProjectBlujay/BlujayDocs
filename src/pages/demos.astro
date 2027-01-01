@@ -3,7 +3,7 @@
 // module, each with what its own opening comment says it shows and the docs page that quotes it. All but the
 // pictures' order comes from the engine when the site is synced.
 import { docsBase } from '../../scripts/lib/settings.ts';
-import { firstSentences } from '../../scripts/sync/landing.ts';
+import { demoList, firstSentences } from '../../scripts/sync/landing.ts';
 import Capture from '../components/Capture.astro';
 import { captureOf } from '../landing/captures.ts';
 import { landing } from '../landing/data.ts';
@@ -80,7 +80,7 @@ const modules = [...new Set(examples.map((demo) => demo.module))];
                                 <Capture name={demo.name} sizes="(min-width: 64rem) 40rem, 100vw" />
                                 <p>{demo.summary}</p>
                                 <a class="panel-link action" href={siteUrl(base, demo.route)}>
-                                    {demo.route === docsBase ? 'The demos in the docs' : 'Read about it in the docs'}
+                                    {demo.route === demoList ? 'How to run it' : 'Read about it in the docs'}
                                 </a>
                             </div>
                         </li>

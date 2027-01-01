@@ -3,6 +3,7 @@
 // where the road to a first playable game stands, and a few demos. The words are hand-written from the engine's README
 // and status; the counts, the roadmap and the demos come from the engine when the site is synced.
 import { docsBase } from '../../scripts/lib/settings.ts';
+import { demoList } from '../../scripts/sync/landing.ts';
 import type { StepState } from '../../scripts/sync/roadmap.ts';
 import Areas from '../components/Areas.astro';
 import Capture from '../components/Capture.astro';
@@ -177,7 +178,7 @@ const titles = (state: StepState): string =>
                                     <Capture name={demo.name} sizes="(min-width: 60rem) 26rem, 100vw" />
                                     <p>{demo.summary}</p>
                                     <a class="panel-link action" href={siteUrl(base, demo.route)}>
-                                        In the docs
+                                        {demo.route === demoList ? 'How to run it' : 'In the docs'}
                                     </a>
                                 </div>
                             </li>
